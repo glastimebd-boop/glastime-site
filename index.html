@@ -553,6 +553,7 @@
   <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.61-.61a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></symbol>
   <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a19.86 19.86 0 015.06-6.06M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a19.86 19.86 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
   <symbol id="ic-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M2 15s0-4 4-4h12c4 0 4 4 4 4"/><line x1="10" y1="15" x2="14" y2="15"/></symbol>
   <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></symbol>
   <symbol id="ic-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
@@ -1035,6 +1036,10 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .af2{margin-bottom:11px;}
 .af2 label{display:block;font-size:.75rem;font-weight:700;margin-bottom:4px;color:var(--navy);}
 .fi{width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.83rem;outline:none;transition:border var(--ease);background:var(--white);}
+.pwd-wrap{position:relative;}
+.pwd-wrap input{padding-right:40px;}
+.pwd-toggle{position:absolute;right:1px;top:1px;bottom:1px;width:38px;background:none;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray);padding:0;}
+.pwd-toggle:active{color:var(--navy);}
 .fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(1,23,47,.1);}
 .ib{background:var(--blue3);border-left:3px solid var(--blue);border-radius:0 var(--r2) var(--r2) 0;padding:8px 11px;font-size:.77rem;color:var(--navy);line-height:1.6;margin-bottom:12px;display:flex;gap:6px;}
 .bblk{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;background:var(--navy);color:#fff;border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.83rem;cursor:pointer;transition:var(--ease);}
@@ -3027,7 +3032,7 @@ window.openAcc=async function(){
     <div style="display:flex;flex-direction:column;gap:8px">
       <div class="af2"><label>Name</label><input class="fi" id="pe-name" value="${ST.user.name}"></div>
       <div class="af2"><label>Phone Number</label><input class="fi" id="pe-phone" value="${ST.user.phone}"></div>
-      <div class="af2"><label>New Password <span style="color:var(--gray);font-weight:400">(leave blank to keep current)</span></label><input class="fi" id="pe-pass" type="password" placeholder="••••••••"></div>
+      <div class="af2"><label>New Password <span style="color:var(--gray);font-weight:400">(leave blank to keep current)</span></label><div class="pwd-wrap"><input class="fi" id="pe-pass" type="password" placeholder="••••••••"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
       <div id="pe-err" style="display:none;color:var(--red);font-size:.74rem"></div>
       <button class="bcnf" onclick="saveProfile()"><svg class="is"><use href="#ic-check"/></svg> Save Profile</button>
       <button onclick="deleteMyAccount()" style="background:var(--reds);color:var(--red);border:none;border-radius:var(--r2);padding:10px;font-family:var(--ff);font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px">
@@ -6139,10 +6144,30 @@ window.closeCustomerDetail=function(){
   navPop();
 };
 
+// ── PASSWORD SHOW/HIDE TOGGLE ──
+window.togglePwd=function(btn){
+  const input=btn.previousElementSibling;
+  if(!input)return;
+  const use=btn.querySelector('use');
+  if(input.type==='password'){
+    input.type='text';
+    if(use)use.setAttribute('href','#ic-eye-off');
+  }else{
+    input.type='password';
+    if(use)use.setAttribute('href','#ic-eye');
+  }
+};
+
 // ── HASH HANDLING ──
 function handleHash(){
   const h=window.location.hash;
   const ms=document.getElementById('ms'),alp=document.getElementById('alp'),ap=document.getElementById('ap');
+  // এডমিন লগইন করা অবস্থায় ব্যাক বাটন চাপলেও এডমিন প্যানেল থেকে বের হওয়া যাবে না —
+  // শুধু "Logout" বাটনেই বের হওয়া যাবে (adminLogout() আগে adminLoggedIn=false করে তারপর hash বদলায়)
+  if(ST.adminLoggedIn && h!=='#admin-dashboard'){
+    window.location.hash='#admin-dashboard';
+    return;
+  }
   if(h==='#admin-login'){ms.style.display='none';alp.style.display='flex';ap.style.display='none';}
   else if(h==='#admin-dashboard'){if(ST.adminLoggedIn){ms.style.display='none';alp.style.display='none';ap.style.display='block';laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laPaymentLogosAdmin();laQRAdmin();}else{window.location.hash='#admin-login';}}
   else{ms.style.display='block';alp.style.display='none';ap.style.display='none';}
@@ -6775,7 +6800,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div id="auth-l">
       <div class="aerr" id="lerr2"></div>
       <div class="af2"><label>Mobile Number</label><input class="fi" id="lph" placeholder="01XXXXXXXXX" type="tel"></div>
-      <div class="af2"><label>Password</label><input class="fi" id="lpw" type="password" placeholder="••••••••"></div>
+      <div class="af2"><label>Password</label><div class="pwd-wrap"><input class="fi" id="lpw" type="password" placeholder="••••••••"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
       <button class="bcnf" onclick="doLogin()">Login</button>
       <div style="text-align:center;margin-top:10px;font-size:.74rem;color:var(--gray);cursor:pointer" onclick="swAuth('signup')">No account? <strong style="color:var(--blue)">Sign up</strong></div>
     </div>
@@ -6783,7 +6808,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="aerr" id="serr"></div>
       <div class="af2"><label>Full Name</label><input class="fi" id="sn" placeholder="Your name"></div>
       <div class="af2"><label>Mobile Number</label><input class="fi" id="sph" placeholder="01XXXXXXXXX" type="tel"></div>
-      <div class="af2"><label>Password</label><input class="fi" id="spw" type="password" placeholder="Create password"></div>
+      <div class="af2"><label>Password</label><div class="pwd-wrap"><input class="fi" id="spw" type="password" placeholder="Create password"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
       <button class="bcnf" onclick="doSignup()">Create Account</button>
     </div>
     <button style="display:block;margin:10px auto 0;background:none;border:none;color:var(--gray);font-size:.72rem;cursor:pointer" onclick="closeAuth()">Cancel</button>
@@ -6909,7 +6934,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <p style="font-size:.78rem;color:var(--gray);text-align:center;margin-bottom:20px">Admin Control Panel</p>
     <div id="lerr"></div>
     <div class="lf2"><label>Admin Email</label><input type="email" id="au" placeholder=""></div>
-    <div class="lf2"><label>Password</label><input type="password" id="apw" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <div class="lf2"><label>Password</label><div class="pwd-wrap"><input type="password" id="apw" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
     <button class="bcnf" id="admin-login-btn" onclick="adminLogin()">Sign In <svg class="is"><use href="#ic-chevron-right"/></svg></button>
     <a href="#" class="lbk" onclick="window.location.hash=''"><svg class="is" style="width:12px;height:12px;vertical-align:-1px;margin-right:3px"><use href="#ic-chevron-left"/></svg>Back to website</a>
   </div>
