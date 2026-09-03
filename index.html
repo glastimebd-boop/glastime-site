@@ -431,6 +431,26 @@
     } catch(e) { return null; }
   };
 
+  // ── SAVE/LOAD CATEGORY LIST TO/FROM FIREBASE (banners/brands এর মতো একই প্যাটার্ন) ──
+  window.saveCategoriesToFirebase = async function(categories) {
+    try {
+      const snap = await getDocs(collection(db, 'categories'));
+      if(snap.empty) {
+        await addDoc(collection(db, 'categories'), { list: categories });
+      } else {
+        await updateDoc(doc(db, 'categories', snap.docs[0].id), { list: categories });
+      }
+      return true;
+    } catch(e) { console.error('Firebase save categories error:', e); return false; }
+  };
+  window.loadCategoriesFromFirebase = async function() {
+    try {
+      const snap = await getDocs(collection(db, 'categories'));
+      if(!snap.empty) return snap.docs[0].data().list || null;
+      return null;
+    } catch(e) { return null; }
+  };
+
   // ── DELETE ORDER FROM FIREBASE ──
   window.deleteOrderFromFirebase = async function(fbId) {
     if(!fbId) return false;
@@ -1479,6 +1499,7 @@ const ST={
   products:[],orders:[],customers:[],reviews:[],
   brands:[],
   banners:[],
+  categories:[],
   settings:{deliveryCharge:100,deliveryEnabled:true,contactNumber:'01317324720',glassPrices:{white:300,bluecut:500,photosun:600,bluecutPhotosun:800,custom:400},highIndexPrices:{i156:500,i161:1000,i167:1500,i174:2500},logoUrl:null,logoScale:100,menuBgUrl:null,discountCode:'GLASTIME10',discountPercent:10,footerTagline:'Vision & Precision',introVideoUrl:null,introVideoEnabled:false,introVideoButtonText:'Enter Website',introTagline:'',introTaglineScale:100,address:'',email:'',socialLinks:{facebook:{url:''},instagram:{url:''},whatsapp:{url:''},tiktok:{url:''},youtube:{url:''}},mapAddress:'',announcementEnabled:false,announcementText:'',lightLogoUrl:null,lightLogoScale:100,bkashNumber:'',nagadNumber:'',bkashLogoUrl:null,bkashLogoScale:100,nagadLogoUrl:null,nagadLogoScale:100,returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি গ্লাস রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।',
   // Per-category Thank You Card policy text (Return/Care/Warranty differ by product type).
   // The old flat returnPolicy/careInstructions/warrantyTerms fields above are kept as a fallback
@@ -3245,6 +3266,7 @@ window.adminLogin=async function(){
   if(btn){btn.disabled=false;btn.style.opacity='1';}
   if(res.ok){
     ST.adminLoggedIn=true;
+    if(window.location.hash!=='#admin-dashboard')window.location.hash='#admin-dashboard';
     document.getElementById('alp').style.display='none';
     document.getElementById('ms').style.display='none';
     document.getElementById('ap').style.display='block';
@@ -3262,6 +3284,7 @@ window.onAdminAuthChanged=function(user){
     ST.adminLoggedIn=true;
     const h=window.location.hash;
     if((h==='#admin-login'||h==='#admin-dashboard')&&document.getElementById('ap')){
+      if(h==='#admin-login')window.location.hash='#admin-dashboard';
       const alp=document.getElementById('alp');if(alp)alp.style.display='none';
       const ms=document.getElementById('ms');if(ms)ms.style.display='none';
       const ap=document.getElementById('ap');if(ap)ap.style.display='block';
@@ -4093,6 +4116,10 @@ window.delOrder=async function(id){
   const idx=ST.orders.findIndex(x=>x.id===id);
   ST.orders=ST.orders.filter(x=>x.id!==id);
   laOrders();
+  if(o&&window.logDeletedMediaBatch){
+    const rxUrls=(o.multi&&o.items&&o.items.length)?o.items.map(it=>it.rxImageUrl).filter(Boolean):[o.rxImageUrl].filter(Boolean);
+    if(rxUrls.length)window.logDeletedMediaBatch(rxUrls);
+  }
   if(o?.fbId&&window.deleteOrderFromFirebase){
     const ok=await window.deleteOrderFromFirebase(o.fbId);
     if(!ok){
@@ -4409,6 +4436,26 @@ const CATEGORIES=[
   {key:'accessory',sub:'accessory',label:'Accessories',icon:'#ic-package'},
 ];
 
+// ── নতুন ডাইনামিক ক্যাটাগরি সিস্টেম (ধাপ ১) ──
+// এটা পুরনো CATEGORIES লিস্টের সাথে একসাথে থাকবে — কোনো পুরনো কোড এখনই বদলানো হয়নি,
+// এটা শুধু Firestore-এ ভিত্তি তৈরি করছে পরের ধাপের জন্য (এডমিন Category Manager)।
+// প্রতিটা "মেইন ক্যাটাগরি" একটা অবজেক্ট, যার ভেতরে subs (সাব-ক্যাটাগরি) আছে।
+// পুরনো ৫টা ক্যাটাগরির policy (Return/Warranty/Care) টেক্সট এখনো Settings ট্যাব থেকেই আসবে
+// (tyGroupFor/policyGroups) — সেটা অক্ষুণ্ণ থাকছে, ভাঙছে না। নতুন ক্যাটাগরিগুলোর নিজস্ব policy
+// টেক্সট থাকবে (পরের ধাপে এডমিন প্যানেল থেকে লেখা যাবে)।
+const DEFAULT_CATEGORIES=[
+  {key:'sunglass',label:'Sunglasses',icon:'#ic-glasses',legacy:true,
+    subs:[{key:'gents',label:'Gents Sunglasses'},{key:'ladies',label:'Ladies Sunglasses'},{key:'baby',label:'Baby Sunglasses'}]},
+  {key:'power',label:'Power Frames',icon:'#ic-glasses',legacy:true,
+    subs:[{key:'gents',label:'Gents Frames'},{key:'ladies',label:'Ladies Frames'},{key:'baby',label:'Baby Frames'}]},
+  {key:'watch',label:'Watch',icon:'#ic-watch',legacy:true,
+    subs:[{key:'gents',label:'Gents Watch'},{key:'ladies',label:'Ladies Watch'},{key:'kids',label:'Kids Watch'}]},
+  {key:'contact',label:'Contact Lens',icon:'#ic-eye',legacy:true,
+    subs:[{key:'contact',label:'Contact Lens'}]},
+  {key:'accessory',label:'Accessories',icon:'#ic-package',legacy:true,
+    subs:[{key:'accessory',label:'Accessories'}]},
+];
+
 function laProds(){
   const c=document.getElementById('apl');
   if(!ST.products.length){c.innerHTML='<div class="ae">কোনো প্রোডাক্ট নেই</div>';return;}
@@ -4598,11 +4645,12 @@ window.npUploadTryOn=async function(field,files){
   let url=null;
   if(window.uploadToCloudinary)url=await window.uploadToCloudinary(f,'glastime/tryon');
   if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}
+  if(window.logDeletedMedia&&window._npStage[field])window.logDeletedMedia(window._npStage[field]);
   window._npStage[field]=url;
   renderNPDynamicFields();
   showToast('PNG যোগ হয়েছে','ok');
 };
-window.npDelTryOn=function(field){window._npStage[field]=null;renderNPDynamicFields();};
+window.npDelTryOn=function(field){if(window.logDeletedMedia&&window._npStage[field])window.logDeletedMedia(window._npStage[field]);window._npStage[field]=null;renderNPDynamicFields();};
 window.renderNPDynamicFields=function(){
   const host=document.getElementById('np-dynamic-fields');
   if(!host)return;
@@ -4698,11 +4746,12 @@ window.npUpDefaultImg=async function(files){
   let url=null;
   if(window.uploadToCloudinary)url=await window.uploadToCloudinary(f,'glastime/products');
   if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}
+  if(window.logDeletedMedia&&window._npStage.defaultImage)window.logDeletedMedia(window._npStage.defaultImage);
   window._npStage.defaultImage=url;
   renderNPDynamicFields();
   showToast('ছবি যোগ হয়েছে','ok');
 };
-window.npDelDefaultImg=function(){window._npStage.defaultImage=null;renderNPDynamicFields();};
+window.npDelDefaultImg=function(){if(window.logDeletedMedia&&window._npStage.defaultImage)window.logDeletedMedia(window._npStage.defaultImage);window._npStage.defaultImage=null;renderNPDynamicFields();};
 window.npAddColor=function(){
   const hex=document.getElementById('np-cv-hex')?.value||'#000000';
   const name=(document.getElementById('np-cv-name')?.value||'').trim();
@@ -4710,7 +4759,7 @@ window.npAddColor=function(){
   window._npStage.colorVariants.push({hex,name,images:[]});
   renderNPDynamicFields();
 };
-window.npDelColor=function(i){window._npStage.colorVariants.splice(i,1);renderNPDynamicFields();};
+window.npDelColor=function(i){const cv=window._npStage.colorVariants[i];if(cv&&cv.images&&window.logDeletedMediaBatch)window.logDeletedMediaBatch(cv.images);window._npStage.colorVariants.splice(i,1);renderNPDynamicFields();};
 window.npAddColorImg=async function(i,files){
   const cv=window._npStage.colorVariants[i];if(!cv)return;
   showToast('কালার ছবি আপলোড হচ্ছে...','ok');
@@ -4723,7 +4772,7 @@ window.npAddColorImg=async function(i,files){
   renderNPDynamicFields();
   showToast('কালার ছবি যোগ হয়েছে','ok');
 };
-window.npDelColorImg=function(i,ii){const cv=window._npStage.colorVariants[i];if(cv)cv.images.splice(ii,1);renderNPDynamicFields();};
+window.npDelColorImg=function(i,ii){const cv=window._npStage.colorVariants[i];if(cv){if(window.logDeletedMedia&&cv.images[ii])window.logDeletedMedia(cv.images[ii]);cv.images.splice(ii,1);}renderNPDynamicFields();};
 window.npToggleLinkedCat=function(key,checked){
   const s=window._npStage;
   if(checked){if(!s.linkedCategories.includes(key))s.linkedCategories.push(key);}
@@ -6506,6 +6555,17 @@ window.addEventListener('DOMContentLoaded',()=>{
         renderBrandRow();
         if(window.laBrands && document.getElementById('ap') && document.getElementById('ap').style.display==='block'){laBrands();}
       }
+    }
+    // Load categories from Firebase — প্রথমবার (কোনো ডেটা না থাকলে) পুরনো ৫টা ক্যাটাগরি
+    // স্বয়ংক্রিয়ভাবে মাইগ্রেট করে ফেলা হবে, যাতে পরের ধাপগুলোর জন্য ডেটা তৈরি থাকে।
+    // এই মুহূর্তে ST.categories ওয়েবসাইটের চেহারায় কোনো প্রভাব ফেলে না (শুধু ভিত্তি তৈরি হচ্ছে)।
+    if(window.loadCategoriesFromFirebase){
+      let fbCats=await window.loadCategoriesFromFirebase();
+      if(!fbCats){
+        fbCats=DEFAULT_CATEGORIES;
+        if(window.saveCategoriesToFirebase)await window.saveCategoriesToFirebase(fbCats);
+      }
+      ST.categories=fbCats;
     }
     // Load customers from Firebase
     if(window.loadCustomersFromFirebase){
