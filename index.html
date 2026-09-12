@@ -1787,7 +1787,7 @@ function renderProducts(filter,search='',keepContext){
 // Homepage: always-visible, category-wise horizontal-scroll product rows (replaces the old single "All Products" grid)
 function renderHomeCategorySections(){
   const wrap=document.getElementById('home-cat-sections');if(!wrap)return;
-  const secs=CATEGORIES.map(cat=>({...cat,list:sortByRating(ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub))})).filter(c=>c.list.length);
+  const secs=flatCategories().map(cat=>({...cat,list:sortByRating(ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub))})).filter(c=>c.list.length);
   if(!secs.length){wrap.innerHTML=`<div class="es"><svg class="il" style="color:var(--blue)"><use href="#ic-glasses"/></svg><p>No products found</p></div>`;return;}
   wrap.innerHTML=secs.map(cat=>{
     const secId='homecat-'+cat.key+'-'+cat.sub;
@@ -3209,7 +3209,9 @@ window.filterCat=function(cat,sub){
   // category currently has products or not, so every category (present and future) behaves
   // identically. Previously a category WITH products would just scroll to its homepage row
   // (no Filter/Sort), while only an EMPTY category opened this grid — the reverse of what's useful.
-  const label=CL[cat+'-'+sub]||'Products';
+  const dynCat=(ST.categories||[]).find(c=>c.key===cat);
+  const dynSub=dynCat&&(dynCat.subs||[]).find(s=>s.key===sub);
+  const label=(dynSub&&dynSub.label)||CL[cat+'-'+sub]||'Products';
   const st=document.getElementById('st');if(st)st.textContent=label;
   renderProducts({cat,sub});
   if(home)home.style.display='none';
@@ -3737,6 +3739,8 @@ function tyGroupFor(category){
   if(category==='watch')return 'watch';
   if(category==='contact')return 'contact';
   if(category==='sunglass'||category==='power')return 'sunglassFrame';
+  const catObj=(ST.categories||[]).find(c=>c.key===category);
+  if(catObj&&!catObj.legacy)return category; // নতুন ক্যাটাগরি — নিজের আলাদা গ্রুপ
   return 'sunglassFrame'; // legacy orders saved before category was recorded
 }
 function tyCategoryLabel(category){
@@ -3744,6 +3748,8 @@ function tyCategoryLabel(category){
   if(category==='power')return 'ফ্রেম';
   if(category==='watch')return 'ঘড়ি';
   if(category==='contact')return 'কন্টাক্ট লেন্স';
+  const catObj=(ST.categories||[]).find(c=>c.key===category);
+  if(catObj)return catObj.label;
   return '';
 }
 // Splits an order into its individual thank-you-card-eligible products — one entry per product,
@@ -3757,7 +3763,16 @@ function orderHasThankYouItems(o){ return tyItemsForOrder(o).length>0; }
 // Looks up the Return/Care/Warranty text for an item's category group, falling back to the
 // legacy flat settings fields if that group hasn't been filled in yet.
 function tyPolicyFor(item){
-  const s=ST.settings,grp=tyGroupFor(item.category);
+  const s=ST.settings;
+  const catObj=(ST.categories||[]).find(c=>c.key===item.category);
+  if(catObj&&!catObj.legacy&&catObj.policy){
+    return{
+      returnPolicy:catObj.policy.returnPolicy||s.returnPolicy||'',
+      careInstructions:catObj.policy.careInstructions||s.careInstructions||'',
+      warrantyTerms:catObj.policy.warrantyTerms||s.warrantyTerms||''
+    };
+  }
+  const grp=tyGroupFor(item.category);
   const pg=(s.policyGroups&&s.policyGroups[grp])||{};
   return{
     returnPolicy:pg.returnPolicy||s.returnPolicy||'',
@@ -4219,13 +4234,11 @@ window.stageProdWatchSpec=function(id,f,v){
 window.stageProdCat=function(id,val){
   const p=ST.products.find(x=>x.id===id);
   window.stageProdEdit(id,'category',val);
-  if(val==='contact'||val==='accessory'){
-    window.stageProdEdit(id,'subCategory',val);
-  } else {
-    const curSub=(window._prodEdits[id]&&('subCategory' in window._prodEdits[id]))?window._prodEdits[id].subCategory:(p&&p.subCategory);
-    const validSubs=val==='watch'?['gents','ladies','kids']:['gents','ladies','baby'];
-    if(!validSubs.includes(curSub))window.stageProdEdit(id,'subCategory','gents');
-  }
+  const cat=(ST.categories||[]).find(c=>c.key===val);
+  const subs=(cat&&cat.subs)||[];
+  const curSub=(window._prodEdits[id]&&('subCategory' in window._prodEdits[id]))?window._prodEdits[id].subCategory:(p&&p.subCategory);
+  const validKeys=subs.map(s=>s.key);
+  if(!validKeys.includes(curSub))window.stageProdEdit(id,'subCategory',(subs[0]&&subs[0].key)||'');
   renderSingleProdCard(id);
 };
 window.stageProdSub=function(id,val){window.stageProdEdit(id,'subCategory',val);};
@@ -4308,25 +4321,15 @@ function prodCard(p,isPreview){
         <input class="aoi" id="ap-name-${p.id}" value="${p.name}" placeholder="Product name" oninput="stageProdEdit('${p.id}','name',this.value)">
         <div class="apr">
           <select class="asel2" onchange="stageProdCat('${p.id}',this.value)">
-            <option ${p.category==='sunglass'?'selected':''} value="sunglass">Sunglass</option>
-            <option ${p.category==='power'?'selected':''} value="power">Power</option>
-            <option ${p.category==='watch'?'selected':''} value="watch">Watch</option>
-            <option ${p.category==='contact'?'selected':''} value="contact">Contact</option>
-            <option ${p.category==='accessory'?'selected':''} value="accessory">Accessory</option>
+            ${(ST.categories||[]).map(cat=>`<option ${p.category===cat.key?'selected':''} value="${cat.key}">${cat.label}</option>`).join('')}
           </select>
-          ${(p.category==='contact'||p.category==='accessory')?
-            `<select class="asel2" onchange="stageProdSub('${p.id}',this.value)"><option selected value="${p.category}">${p.category==='contact'?'Contact Lens':'Accessories'}</option></select>`:
-            p.category==='watch'?
-            `<select class="asel2" onchange="stageProdSub('${p.id}',this.value)">
-            <option ${p.subCategory==='gents'?'selected':''} value="gents">Gents</option>
-            <option ${p.subCategory==='ladies'?'selected':''} value="ladies">Ladies</option>
-            <option ${p.subCategory==='kids'?'selected':''} value="kids">Kids</option>
-          </select>`:
-            `<select class="asel2" onchange="stageProdSub('${p.id}',this.value)">
-            <option ${p.subCategory==='gents'?'selected':''} value="gents">Gents</option>
-            <option ${p.subCategory==='ladies'?'selected':''} value="ladies">Ladies</option>
-            <option ${p.subCategory==='baby'?'selected':''} value="baby">Baby</option>
-          </select>`}
+          ${(()=>{
+            const curCat=(ST.categories||[]).find(c=>c.key===p.category)||(ST.categories||[])[0];
+            const subs=(curCat&&curCat.subs)||[];
+            return `<select class="asel2" onchange="stageProdSub('${p.id}',this.value)">
+            ${subs.map(s=>`<option ${p.subCategory===s.key?'selected':''} value="${s.key}">${s.label}</option>`).join('')}
+          </select>`;
+          })()}
         </div>
         <div class="apr" style="margin-top:4px">
           <select class="asel2" id="ap-brand-${p.id}" onchange="stageProdEdit('${p.id}','brand',this.value)" style="flex:1">
@@ -4357,7 +4360,7 @@ function prodCard(p,isPreview){
         </div>
         ${p.category==='accessory'?`<div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
           <label style="font-size:.65rem;color:var(--blue);font-weight:700">কোন প্রোডাক্টের ডিটেলস পেজে এটা দেখাতে চান?</label>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${LINK_CATS.map(c=>`<label style="display:flex;align-items:center;gap:4px;font-size:.68rem;background:var(--white);padding:4px 8px;border-radius:20px;border:1.5px solid var(--border);cursor:pointer"><input type="checkbox" ${(p.linkedCategories||[]).includes(c.k)?'checked':''} onchange="toggleLinkedCat('${p.id}','${c.k}',this.checked)" style="margin:0"> ${c.l}</label>`).join('')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${accessoryLinkCats().map(c=>`<label style="display:flex;align-items:center;gap:4px;font-size:.68rem;background:var(--white);padding:4px 8px;border-radius:20px;border:1.5px solid var(--border);cursor:pointer"><input type="checkbox" ${(p.linkedCategories||[]).includes(c.k)?'checked':''} onchange="toggleLinkedCat('${p.id}','${c.k}',this.checked)" style="margin:0"> ${c.l}</label>`).join('')}</div>
         </div>`:''}
         <textarea class="aoi" id="ap-desc-${p.id}" rows="2" placeholder="Description" oninput="stageProdEdit('${p.id}','description',this.value)" style="margin-top:6px;font-size:.75rem;resize:vertical">${p.description||''}</textarea>
         <div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
@@ -4456,19 +4459,249 @@ const DEFAULT_CATEGORIES=[
     subs:[{key:'accessory',label:'Accessories'}]},
 ];
 
+// ── ক্যাটাগরি ম্যানেজার (ধাপ ২) — এডমিন প্যানেল ──
+const CAT_ICON_PRESETS=[
+  {id:'#ic-glasses',label:'চশমা/সানগ্লাস'},
+  {id:'#ic-watch',label:'ঘড়ি'},
+  {id:'#ic-eye',label:'কন্টাক্ট লেন্স'},
+  {id:'#ic-package',label:'প্যাকেজ/এক্সেসরি'},
+  {id:'#ic-star',label:'তারা'},
+  {id:'#ic-sun',label:'সূর্য/আউটডোর'},
+  {id:'#ic-shield',label:'শিল্ড/সুরক্ষা'},
+  {id:'#ic-headset',label:'হেডসেট'},
+  {id:'#ic-delivery',label:'ডেলিভারি'},
+  {id:'#ic-grid',label:'গ্রিড'},
+  {id:'#ic-image',label:'ছবি'},
+  {id:'#ic-info',label:'তথ্য'},
+];
+function slugifyCat(s){
+  let base=(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!base)base='cat'+Date.now();
+  return base;
+}
+// একটা আইকন রেফারেন্স (প্রিসেট '#ic-xxx' অথবা কাস্টম raw SVG কোড) দিয়ে HTML বানায়
+window.catIconHTML=function(icon,size){
+  size=size||20;
+  if(!icon)return '';
+  if(icon.startsWith('#')){
+    return `<svg class="is" style="width:${size}px;height:${size}px"><use href="${icon}"/></svg>`;
+  }
+  return `<span class="cat-icon-wrap" style="display:inline-flex;width:${size}px;height:${size}px;overflow:hidden">${icon}</span>`;
+};
+window._catStage=null; // এই মুহূর্তে ফর্মে যা এডিট হচ্ছে (নতুন হলে index=null)
+
+window.laCategories=function(){
+  const c=document.getElementById('catAdminList');if(!c)return;
+  const cats=ST.categories||[];
+  if(!cats.length){c.innerHTML='<p style="font-size:.76rem;color:var(--gray)">এখনো কোনো ক্যাটাগরি যোগ করা হয়নি।</p>';return;}
+  c.innerHTML=cats.map((cat,i)=>`
+    <div style="border:1.5px solid var(--border);border-radius:var(--r2);padding:12px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">${window.catIconHTML(cat.icon,20)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.85rem;color:var(--navy)">${cat.label}${cat.legacy?' <span style="font-size:.62rem;color:var(--gray);font-weight:400">(পুরনো)</span>':''}</div>
+          <div style="font-size:.68rem;color:var(--gray)">${(cat.subs||[]).map(s=>s.label).join(', ')||'কোনো সাব-ক্যাটাগরি নেই'}</div>
+        </div>
+        <button onclick="openCategoryForm(${i})" style="background:var(--gray2,#eee);border:none;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer" title="Edit"><svg class="ix"><use href="#ic-edit"/></svg></button>
+        <button onclick="delCategory(${i})" style="background:var(--reds);border:none;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer" title="Delete"><svg class="ix" style="color:var(--red)"><use href="#ic-trash"/></svg></button>
+      </div>
+    </div>`).join('');
+};
+
+window.openCategoryForm=function(index){
+  const wrap=document.getElementById('catFormWrap');if(!wrap)return;
+  wrap.style.display='block';
+  if(index===null||index===undefined){
+    window._catStage={index:null,key:null,label:'',icon:CAT_ICON_PRESETS[0].id,subs:[],policy:{returnPolicy:'',warrantyTerms:'',careInstructions:''}};
+    document.getElementById('catFormTitle').textContent='নতুন মেইন ক্যাটাগরি';
+  }else{
+    const cat=ST.categories[index];
+    window._catStage={index,key:cat.key,label:cat.label,icon:cat.icon,subs:JSON.parse(JSON.stringify(cat.subs||[])),policy:JSON.parse(JSON.stringify(cat.policy||{returnPolicy:'',warrantyTerms:'',careInstructions:''}))};
+    document.getElementById('catFormTitle').textContent='ক্যাটাগরি এডিট করুন';
+  }
+  const st=window._catStage;
+  document.getElementById('catLabelInput').value=st.label;
+  document.getElementById('catReturnPolicyInput').value=st.policy.returnPolicy||'';
+  document.getElementById('catWarrantyInput').value=st.policy.warrantyTerms||'';
+  document.getElementById('catCareInput').value=st.policy.careInstructions||'';
+  // কাস্টম SVG হলে টেক্সটবক্সে দেখাও, নাহলে প্রিসেট মোডে থাকো
+  const customWrap=document.getElementById('catCustomSvgWrap');
+  if(st.icon&&!st.icon.startsWith('#')){
+    customWrap.style.display='block';
+    document.getElementById('catCustomSvgInput').value=st.icon;
+  }else{
+    customWrap.style.display='none';
+    document.getElementById('catCustomSvgInput').value='';
+  }
+  renderCatIconPicker();
+  renderCatSubsList();
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.closeCategoryForm=function(){
+  window._catStage=null;
+  const wrap=document.getElementById('catFormWrap');if(wrap)wrap.style.display='none';
+};
+window.renderCatIconPicker=function(){
+  const c=document.getElementById('catIconPicker');if(!c||!window._catStage)return;
+  const st=window._catStage;
+  c.innerHTML=CAT_ICON_PRESETS.map(p=>`<button type="button" onclick="pickCatIcon('${p.id}')" title="${p.label}" style="width:40px;height:40px;border-radius:8px;border:2px solid ${st.icon===p.id?'var(--navy)':'var(--border)'};background:${st.icon===p.id?'var(--navy)':'#fff'};color:${st.icon===p.id?'#fff':'var(--navy)'};display:flex;align-items:center;justify-content:center;cursor:pointer">${window.catIconHTML(p.id,20)}</button>`).join('');
+};
+window.pickCatIcon=function(iconId){
+  if(!window._catStage)return;
+  window._catStage.icon=iconId;
+  document.getElementById('catCustomSvgWrap').style.display='none';
+  document.getElementById('catCustomSvgInput').value='';
+  renderCatIconPicker();
+};
+window.toggleCatCustomSvg=function(){
+  const w=document.getElementById('catCustomSvgWrap');
+  if(!w)return;
+  w.style.display=(w.style.display==='none')?'block':'none';
+};
+window.applyCatCustomSvg=function(){
+  if(!window._catStage)return;
+  const v=(document.getElementById('catCustomSvgInput').value||'').trim();
+  if(v)window._catStage.icon=v;
+};
+window.renderCatSubsList=function(){
+  const c=document.getElementById('catSubsList');if(!c||!window._catStage)return;
+  const subs=window._catStage.subs||[];
+  if(!subs.length){c.innerHTML='<p style="font-size:.7rem;color:var(--gray)">কোনো সাব-ক্যাটাগরি নেই</p>';return;}
+  c.innerHTML=subs.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+    <span style="flex:1;font-size:.76rem">${s.label}</span>
+    <button onclick="removeCategorySub(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;padding:2px"><svg class="ix" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>
+  </div>`).join('');
+};
+window.addCategorySub=function(){
+  if(!window._catStage)return;
+  const input=document.getElementById('catNewSubInput');
+  const label=(input.value||'').trim();
+  if(!label){showToast('সাব-ক্যাটাগরির নাম লিখুন','warn');return;}
+  let key=slugifyCat(label),existing=(window._catStage.subs||[]).map(s=>s.key),n=1;
+  while(existing.includes(key)){key=slugifyCat(label)+'-'+(++n);}
+  window._catStage.subs.push({key,label});
+  input.value='';
+  renderCatSubsList();
+};
+window.removeCategorySub=function(i){
+  if(!window._catStage)return;
+  window._catStage.subs.splice(i,1);
+  renderCatSubsList();
+};
+window.saveCategoryForm=async function(){
+  const st=window._catStage;if(!st)return;
+  st.label=(document.getElementById('catLabelInput').value||'').trim();
+  if(!st.label){showToast('ক্যাটাগরির নাম লিখুন','warn');return;}
+  applyCatCustomSvg();
+  if(!st.subs||!st.subs.length){showToast('অন্তত একটা সাব-ক্যাটাগরি যোগ করুন','warn');return;}
+  st.policy={
+    returnPolicy:(document.getElementById('catReturnPolicyInput').value||'').trim(),
+    warrantyTerms:(document.getElementById('catWarrantyInput').value||'').trim(),
+    careInstructions:(document.getElementById('catCareInput').value||'').trim()
+  };
+  if(st.index===null){
+    let key=slugifyCat(st.label),existing=(ST.categories||[]).map(c=>c.key),n=1;
+    while(existing.includes(key)){key=slugifyCat(st.label)+'-'+(++n);}
+    ST.categories.push({key,label:st.label,icon:st.icon,subs:st.subs,policy:st.policy,legacy:false});
+  }else{
+    const cat=ST.categories[st.index];
+    cat.label=st.label;cat.icon=st.icon;cat.subs=st.subs;cat.policy=st.policy;
+  }
+  const ok=window.saveCategoriesToFirebase?await window.saveCategoriesToFirebase(ST.categories):false;
+  if(!ok){showToast('সেভ ব্যর্থ হয়েছে — ইন্টারনেট চেক করুন','warn');return;}
+  showToast('ক্যাটাগরি সেভ হয়েছে','ok');
+  closeCategoryForm();
+  laCategories();
+  if(window.renderCatDD)window.renderCatDD();
+  if(window.renderMenuCategories)window.renderMenuCategories();
+  if(window.renderHomeCategorySections)window.renderHomeCategorySections();
+};
+window.delCategory=async function(index){
+  const cat=ST.categories[index];if(!cat)return;
+  const inUse=(ST.products||[]).some(p=>p.category===cat.key);
+  if(inUse){
+    showToast('এই ক্যাটাগরিতে প্রোডাক্ট আছে — আগে সেই প্রোডাক্টগুলো অন্য ক্যাটাগরিতে সরান','warn');
+    return;
+  }
+  if(!confirm(`"${cat.label}" ক্যাটাগরিটা মুছে ফেলবেন?`))return;
+  ST.categories.splice(index,1);
+  const ok=window.saveCategoriesToFirebase?await window.saveCategoriesToFirebase(ST.categories):false;
+  if(!ok){showToast('ডিলিট ব্যর্থ হয়েছে — ইন্টারনেট চেক করুন','warn');ST.categories.splice(index,0,cat);return;}
+  showToast('ক্যাটাগরি মুছে ফেলা হয়েছে','ok');
+  laCategories();
+  if(window.renderCatDD)window.renderCatDD();
+  if(window.renderMenuCategories)window.renderMenuCategories();
+  if(window.renderHomeCategorySections)window.renderHomeCategorySections();
+};
+
+// ── ক্যাটাগরি সিস্টেম — ধাপ ৩/৪: প্রোডাক্ট ফর্ম, মেনু, হোমপেজ সব এই ডেটা থেকে ডাইনামিকভাবে চলে ──
+// পুরনো ৫টা ক্যাটাগরি (legacy:true) হুবহু একই key/sub/label/icon নিয়ে DEFAULT_CATEGORIES থেকে
+// এসেছে, তাই flatCategories() ঠিক আগের হার্ডকোড করা CATEGORIES অ্যারের মতোই একই আকারের ডেটা দেয় —
+// কোনো পুরনো প্রোডাক্ট/অর্ডার ভাঙে না।
+function flatCategories(){
+  return (ST.categories||[]).flatMap(cat=>(cat.subs||[]).map(sub=>({key:cat.key,sub:sub.key,label:sub.label,icon:cat.icon})));
+}
+// এক্সেসরি প্রোডাক্টে "এটা কোন কোন ক্যাটাগরির সাথে রিলেটেড আইটেম হিসেবে দেখাবে" — এখন নতুন
+// ক্যাটাগরি যোগ করলে সেটাও স্বয়ংক্রিয়ভাবে এই চেকবক্স লিস্টে চলে আসবে। 'accessory' নিজেই বাদ,
+// কারণ একটা এক্সেসরি নিজের ক্যাটাগরির সাথে লিংক করার দরকার নেই।
+function accessoryLinkCats(){
+  return flatCategories().filter(c=>c.key!=='accessory').map(c=>({k:c.key+'-'+c.sub,l:c.label}));
+}
+// "Add New Product" ফর্মের ক্যাটাগরি ড্রপডাউন — ST.categories থেকে সব সময় রিফ্রেশ হয়
+window.renderCatDD=function(){
+  const menu=document.getElementById('cat-dd-menu');if(!menu)return;
+  const flat=flatCategories();if(!flat.length)return;
+  menu.innerHTML=flat.map((c,i)=>`<div class="cat-dd-item${i===0?' sel':''}" data-cat="${c.key}" data-sub="${c.sub}" onclick="selCatDD(this)"><span>${c.label}</span><svg><use href="#ic-check"/></svg></div>`).join('');
+  const first=flat[0];
+  const npc=document.getElementById('npc');if(npc)npc.value=first.key;
+  const nps=document.getElementById('nps');if(nps)nps.value=first.sub;
+  const label=document.getElementById('cat-dd-label');if(label)label.textContent=first.label;
+};
+// ওয়েবসাইটের সাইডবার মেনু — ST.categories থেকে সব সময় রিফ্রেশ হয়। একটামাত্র সাব-ক্যাটাগরি
+// থাকলে (এবং সেই সাবের key মেইন ক্যাটাগরির key-এর সমান হলে, যেমন Contact/Accessories) সরাসরি
+// ক্লিকযোগ্য লিংক হিসেবে দেখাবে, না হলে খোলা-বন্ধ করা যায় এমন accordion হিসেবে দেখাবে।
+window.renderMenuCategories=function(){
+  const wrap=document.getElementById('dynamic-menu-cats');if(!wrap)return;
+  const cats=ST.categories||[];
+  wrap.innerHTML=cats.map((cat,i)=>{
+    const subs=cat.subs||[];
+    if(!subs.length)return '';
+    const isSingle=subs.length===1&&subs[0].key===cat.key;
+    if(isSingle){
+      return `<div class="mg">
+        <div class="mr" onclick="filterCat('${cat.key}','${subs[0].key}')">
+          <div class="mrl">${window.catIconHTML(cat.icon,18)} ${cat.label}</div>
+          <svg class="ix"><use href="#ic-chevron-right"/></svg>
+        </div>
+      </div>`;
+    }
+    const subId='mcat-'+cat.key+'-'+i;
+    return `<div class="mg">
+      <div class="mr" onclick="toggleSub('${subId}')">
+        <div class="mrl">${window.catIconHTML(cat.icon,18)} ${cat.label}</div>
+        <svg class="ix"><use href="#ic-chevron-down"/></svg>
+      </div>
+      <div class="sub" id="${subId}">
+        ${subs.map(s=>`<div class="sr" onclick="filterCat('${cat.key}','${s.key}')">${s.label}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+};
+
 function laProds(){
   const c=document.getElementById('apl');
   if(!ST.products.length){c.innerHTML='<div class="ae">কোনো প্রোডাক্ট নেই</div>';return;}
   // Remember which accordions were open before re-render
+  const cats=flatCategories();
   const openIds=new Set(Array.from(document.querySelectorAll('.cat-acc-body.open')).map(el=>el.id));
   let html='';
-  CATEGORIES.forEach((cat,i)=>{
+  cats.forEach((cat,i)=>{
     const prods=ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub);
     const id='catacc'+i;
     const isOpen=openIds.has(id+'-body');
     html+=`<div class="cat-acc">
       <button type="button" class="cat-acc-head" onclick="toggleCatAcc('${id}')">
-        <span class="cat-acc-head-l"><svg class="is"><use href="${cat.icon}"/></svg> ${cat.label}</span>
+        <span class="cat-acc-head-l">${window.catIconHTML(cat.icon,16)} ${cat.label}</span>
         <span class="cat-acc-head-r"><span class="cat-acc-count">${prods.length}টি</span><svg class="is cat-acc-chev${isOpen?' rot':''}" id="${id}-chev"><use href="#ic-chevron-down"/></svg></span>
       </button>
       <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body">
@@ -4476,7 +4709,7 @@ function laProds(){
       </div>
     </div>`;
   });
-  const known=CATEGORIES.map(cat=>cat.key+'-'+cat.sub);
+  const known=cats.map(cat=>cat.key+'-'+cat.sub);
   const others=ST.products.filter(p=>!known.includes(p.category+'-'+p.subCategory));
   if(others.length){
     const id='catacc-other';
@@ -4724,7 +4957,7 @@ window.renderNPDynamicFields=function(){
   if(hasLinkedCats){
     html+=`<div style="margin-top:10px">
       <label style="font-size:.7rem;font-weight:700;color:var(--navy)">কোন প্রোডাক্টের ডিটেলস পেজে এটা দেখাতে চান?</label>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${LINK_CATS.map(c=>`<label style="display:flex;align-items:center;gap:4px;font-size:.68rem;background:var(--white);padding:4px 8px;border-radius:20px;border:1.5px solid var(--border);cursor:pointer"><input type="checkbox" ${stage.linkedCategories.includes(c.k)?'checked':''} onchange="npToggleLinkedCat('${c.k}',this.checked)" style="margin:0"> ${c.l}</label>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${accessoryLinkCats().map(c=>`<label style="display:flex;align-items:center;gap:4px;font-size:.68rem;background:var(--white);padding:4px 8px;border-radius:20px;border:1.5px solid var(--border);cursor:pointer"><input type="checkbox" ${stage.linkedCategories.includes(c.k)?'checked':''} onchange="npToggleLinkedCat('${c.k}',this.checked)" style="margin:0"> ${c.l}</label>`).join('')}</div>
     </div>`;
   }
 
@@ -6225,7 +6458,7 @@ window.addEventListener('hashchange',handleHash);
 
 // ── TOAST ──
 window.showToast=function(msg,type='ok'){const t=document.createElement('div');const cls={ok:'tok',warn:'twn',err:'terr'}[type]||'tok';t.className=`toast ${cls}`;t.innerHTML=`<svg class="ix"><use href="#ic-${type==='ok'?'check':'alert'}"/></svg> ${msg}`;document.body.appendChild(t);setTimeout(()=>t.style.opacity='1',10);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),320);},2400);};
-window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();}else{ST._expandedOrderIds=new Set();}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();};
+window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();}else{ST._expandedOrderIds=new Set();}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();};
 function gv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
 function gvEl(id){const e=document.getElementById(id);return e?e.value:'';}
 function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -6566,6 +6799,10 @@ window.addEventListener('DOMContentLoaded',()=>{
         if(window.saveCategoriesToFirebase)await window.saveCategoriesToFirebase(fbCats);
       }
       ST.categories=fbCats;
+      if(window.renderCatDD)window.renderCatDD();
+      if(window.renderMenuCategories)window.renderMenuCategories();
+      if(window.renderHomeCategorySections)window.renderHomeCategorySections();
+      if(window.laCategories && document.getElementById('ap') && document.getElementById('ap').style.display==='block'){laCategories();}
     }
     // Load customers from Firebase
     if(window.loadCustomersFromFirebase){
@@ -6665,50 +6902,8 @@ window.addEventListener('DOMContentLoaded',()=>{
       </div>
       <button class="mcb" onclick="closeMenu()"><svg class="is"><use href="#ic-close"/></svg></button>
     </div>
-    <div class="mg">
-      <div class="mr" onclick="toggleSub('ss')">
-        <div class="mrl"><svg class="is"><use href="#ic-sun"/></svg> Sunglasses</div>
-        <svg class="ix"><use href="#ic-chevron-down"/></svg>
-      </div>
-      <div class="sub" id="ss">
-        <div class="sr" onclick="filterCat('sunglass','gents')">Gents Sunglasses</div>
-        <div class="sr" onclick="filterCat('sunglass','ladies')">Ladies Sunglasses</div>
-        <div class="sr" onclick="filterCat('sunglass','baby')">Baby Sunglasses</div>
-      </div>
-    </div>
-    <div class="mg">
-      <div class="mr" onclick="toggleSub('sp')">
-        <div class="mrl"><svg class="is"><use href="#ic-glasses"/></svg> Power Frames</div>
-        <svg class="ix"><use href="#ic-chevron-down"/></svg>
-      </div>
-      <div class="sub" id="sp">
-        <div class="sr" onclick="filterCat('power','gents')">Gents Frames</div>
-        <div class="sr" onclick="filterCat('power','ladies')">Ladies Frames</div>
-        <div class="sr" onclick="filterCat('power','baby')">Baby Frames</div>
-      </div>
-    </div>
-    <div class="mg">
-      <div class="mr" onclick="toggleSub('sw')">
-        <div class="mrl"><svg class="is"><use href="#ic-watch"/></svg> Watch</div>
-        <svg class="ix"><use href="#ic-chevron-down"/></svg>
-      </div>
-      <div class="sub" id="sw">
-        <div class="sr" onclick="filterCat('watch','gents')">Gents Watch</div>
-        <div class="sr" onclick="filterCat('watch','ladies')">Ladies Watch</div>
-        <div class="sr" onclick="filterCat('watch','kids')">Kids Watch</div>
-      </div>
-    </div>
-    <div class="mg">
-      <div class="mr" onclick="filterCat('contact','contact')">
-        <div class="mrl"><svg class="is"><use href="#ic-eye"/></svg> Contact Lens</div>
-        <svg class="ix"><use href="#ic-chevron-right"/></svg>
-      </div>
-    </div>
-    <div class="mg">
-      <div class="mr" onclick="filterCat('accessory','accessory')">
-        <div class="mrl"><svg class="is"><use href="#ic-package"/></svg> Accessories</div>
-        <svg class="ix"><use href="#ic-chevron-right"/></svg>
-      </div>
+    <div class="mg" id="dynamic-menu-cats">
+      <!-- renderMenuCategories() এখানে ST.categories থেকে মেনু বসিয়ে দেয় -->
     </div>
     <div class="footer-social js-footer-social menu-social"></div>
   </div>
@@ -7020,6 +7215,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <button class="atb-btn" onclick="swAdminTab('prod',this)"><svg class="ix"><use href="#ic-glasses"/></svg> Products</button>
     <button class="atb-btn" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Banners</button>
     <button class="atb-btn" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
+    <button class="atb-btn" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
     <button class="atb-btn" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-video"/></svg> Intro Video</button>
     <button class="atb-btn" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
     <button class="atb-btn" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
@@ -7131,17 +7327,7 @@ window.addEventListener('DOMContentLoaded',()=>{
             <svg class="is cat-dd-chev"><use href="#ic-chevron-down"/></svg>
           </button>
           <div class="cat-dd-menu" id="cat-dd-menu">
-            <div class="cat-dd-item sel" data-cat="sunglass" data-sub="gents" onclick="selCatDD(this)"><span>Gents Sunglasses</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="sunglass" data-sub="ladies" onclick="selCatDD(this)"><span>Ladies Sunglasses</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="sunglass" data-sub="baby" onclick="selCatDD(this)"><span>Baby Sunglasses</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="power" data-sub="gents" onclick="selCatDD(this)"><span>Gents Frames</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="power" data-sub="ladies" onclick="selCatDD(this)"><span>Ladies Frames</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="power" data-sub="baby" onclick="selCatDD(this)"><span>Baby Frames</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="watch" data-sub="gents" onclick="selCatDD(this)"><span>Gents Watch</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="watch" data-sub="ladies" onclick="selCatDD(this)"><span>Ladies Watch</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="watch" data-sub="kids" onclick="selCatDD(this)"><span>Kids Watch</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="contact" data-sub="contact" onclick="selCatDD(this)"><span>Contact Lens</span><svg><use href="#ic-check"/></svg></div>
-            <div class="cat-dd-item" data-cat="accessory" data-sub="accessory" onclick="selCatDD(this)"><span>Accessories</span><svg><use href="#ic-check"/></svg></div>
+            <!-- renderCatDD() এখানে ST.categories থেকে অপশনগুলো বসিয়ে দেয় -->
           </div>
         </div>
         <input type="hidden" id="npc" value="sunglass">
@@ -7251,6 +7437,45 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="sc">
       <h3><svg class="is"><use href="#ic-grid"/></svg> সব ব্র্যান্ড</h3>
       <div id="brandAdminList" style="display:flex;flex-wrap:wrap;gap:12px"></div>
+    </div>
+  </div>
+  <div class="asec2" id="ascat">
+    <h2 class="ast">Categories & Menu</h2>
+    <div class="sc">
+      <h3><svg class="is"><use href="#ic-grid"/></svg> সব ক্যাটাগরি</h3>
+      <div id="catAdminList"></div>
+      <button onclick="openCategoryForm(null)" style="margin-top:10px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:.78rem;font-weight:700;cursor:pointer">+ নতুন মেইন ক্যাটাগরি যোগ করুন</button>
+    </div>
+    <div class="sc" id="catFormWrap" style="display:none">
+      <h3 id="catFormTitle"><svg class="is"><use href="#ic-plus"/></svg> নতুন ক্যাটাগরি</h3>
+
+      <label style="font-size:.72rem;font-weight:700;color:var(--navy)">ক্যাটাগরির নাম</label>
+      <input class="si" id="catLabelInput" placeholder="যেমনঃ Sunglasses" style="margin:6px 0 12px;width:100%">
+
+      <label style="font-size:.72rem;font-weight:700;color:var(--navy)">আইকন বাছাই করুন</label>
+      <div id="catIconPicker" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div>
+      <a href="#" onclick="event.preventDefault();toggleCatCustomSvg()" style="font-size:.7rem;color:var(--blue)">কাস্টম SVG কোড ব্যবহার করব (অ্যাডভান্সড, ঐচ্ছিক)</a>
+      <div id="catCustomSvgWrap" style="display:none;margin-top:8px">
+        <textarea class="si" id="catCustomSvgInput" rows="3" placeholder="<svg>...</svg> কোড এখানে পেস্ট করুন" style="font-family:monospace;font-size:.7rem;width:100%"></textarea>
+      </div>
+
+      <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">সাব-ক্যাটাগরি</h4>
+      <div id="catSubsList"></div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <input class="si" id="catNewSubInput" placeholder="নতুন সাব-ক্যাটাগরির নাম (যেমনঃ Gents)" style="flex:1">
+        <button onclick="addCategorySub()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:.75rem;cursor:pointer">যোগ</button>
+      </div>
+
+      <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">Return/Warranty/Care পলিসি (ঐচ্ছিক)</h4>
+      <p style="font-size:.68rem;color:var(--gray);margin-bottom:8px">খালি রাখলে ডিফল্ট সাধারণ টেক্সট দেখাবে থ্যাংক-ইউ পেজে।</p>
+      <textarea class="si" id="catReturnPolicyInput" rows="2" placeholder="Return Policy" style="margin-bottom:6px;width:100%"></textarea>
+      <textarea class="si" id="catWarrantyInput" rows="2" placeholder="Warranty Terms" style="margin-bottom:6px;width:100%"></textarea>
+      <textarea class="si" id="catCareInput" rows="2" placeholder="Care Instructions" style="margin-bottom:10px;width:100%"></textarea>
+
+      <div style="display:flex;gap:8px">
+        <button onclick="saveCategoryForm()" style="flex:1;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer">সেভ করুন</button>
+        <button onclick="closeCategoryForm()" style="flex:1;background:#eee;color:var(--navy);border:none;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer">বাতিল</button>
+      </div>
     </div>
   </div>
   <div class="asec2" id="asintro">
