@@ -3765,7 +3765,7 @@ function orderHasThankYouItems(o){ return tyItemsForOrder(o).length>0; }
 function tyPolicyFor(item){
   const s=ST.settings;
   const catObj=(ST.categories||[]).find(c=>c.key===item.category);
-  if(catObj&&!catObj.legacy&&catObj.policy){
+  if(catObj&&catObj.policy&&(catObj.policy.returnPolicy||catObj.policy.careInstructions||catObj.policy.warrantyTerms)){
     return{
       returnPolicy:catObj.policy.returnPolicy||s.returnPolicy||'',
       careInstructions:catObj.policy.careInstructions||s.careInstructions||'',
@@ -4354,7 +4354,7 @@ function prodCard(p,isPreview){
           <div style="margin:4px 0 6px">${colorVarBlocks||'<span style="font-size:.65rem;color:var(--gray2)">কোনো কালার নেই</span>'}</div>
           <div style="display:flex;gap:4px;align-items:center">
             <input type="color" id="cv-hex-${p.id}" value="#000000" style="width:28px;height:28px;border:none;border-radius:4px;cursor:pointer;padding:0">
-            <input class="aoi" id="cv-name-${p.id}" placeholder="কালারের নাম (যেমন: Black)" style="flex:1;font-size:.7rem">
+            <input class="aoi" id="cv-name-${p.id}" placeholder="কালারের নাম" style="flex:1;font-size:.7rem">
             <button onclick="addColorVar('${p.id}')" style="padding:4px 8px;background:var(--blue);color:#fff;border:none;border-radius:var(--r3);font-size:.7rem;font-family:var(--ff);cursor:pointer;display:flex;align-items:center;gap:3px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> যোগ</button>
           </div>
         </div>
@@ -4369,7 +4369,7 @@ function prodCard(p,isPreview){
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin-bottom:3px">Frame Description</div>
           <div class="apr">
             <input class="aoi" placeholder="Brand" value="${p.specBrand||''}" oninput="stageProdEdit('${p.id}','specBrand',this.value)" style="font-size:.7rem">
-            <input class="aoi" placeholder="Material (যেমনঃ Acetate)" value="${p.specMaterial||''}" oninput="stageProdEdit('${p.id}','specMaterial',this.value)" style="font-size:.7rem">
+            <input class="aoi" placeholder="Material" value="${p.specMaterial||''}" oninput="stageProdEdit('${p.id}','specMaterial',this.value)" style="font-size:.7rem">
           </div>
           <div class="apr" style="margin-top:4px">
             <select class="asel2" style="font-size:.7rem" onchange="stageProdEdit('${p.id}','specFrameType',this.value)">
@@ -4378,18 +4378,18 @@ function prodCard(p,isPreview){
               <option value="Half Frame" ${p.specFrameType==='Half Frame'?'selected':''}>Half Frame</option>
               <option value="Rimless" ${p.specFrameType==='Rimless'?'selected':''}>Rimless</option>
             </select>
-            <input class="aoi" placeholder="Shape (যেমনঃ Cat-Eye)" value="${p.specShape||''}" oninput="stageProdEdit('${p.id}','specShape',this.value)" style="font-size:.7rem">
+            <input class="aoi" placeholder="Shape" value="${p.specShape||''}" oninput="stageProdEdit('${p.id}','specShape',this.value)" style="font-size:.7rem">
           </div>
-          <input class="aoi" placeholder="Color (যেমনঃ Black Marble)" value="${p.specColor||''}" oninput="stageProdEdit('${p.id}','specColor',this.value)" style="margin-top:4px;font-size:.7rem">`:''}
+          <input class="aoi" placeholder="Color" value="${p.specColor||''}" oninput="stageProdEdit('${p.id}','specColor',this.value)" style="margin-top:4px;font-size:.7rem">`:''}
           ${p.category==='watch'?`
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin-bottom:3px">Watch Specification</div>
           <div class="apr">
-            <input class="aoi" placeholder="Case Size (যেমন: 42mm)" value="${p.watchSpec?.caseSize||''}" oninput="stageProdWatchSpec('${p.id}','caseSize',this.value)" style="font-size:.7rem">
+            <input class="aoi" placeholder="Case Size" value="${p.watchSpec?.caseSize||''}" oninput="stageProdWatchSpec('${p.id}','caseSize',this.value)" style="font-size:.7rem">
             <input class="aoi" placeholder="Strap Material" value="${p.watchSpec?.strapMaterial||''}" oninput="stageProdWatchSpec('${p.id}','strapMaterial',this.value)" style="font-size:.7rem">
           </div>
           <div class="apr" style="margin-top:4px">
             <input class="aoi" placeholder="Movement Type (Quartz/Automatic)" value="${p.watchSpec?.movementType||''}" oninput="stageProdWatchSpec('${p.id}','movementType',this.value)" style="font-size:.7rem">
-            <input class="aoi" placeholder="Water Resistance (যেমন: 30M)" value="${p.watchSpec?.waterResistance||''}" oninput="stageProdWatchSpec('${p.id}','waterResistance',this.value)" style="font-size:.7rem">
+            <input class="aoi" placeholder="Water Resistance" value="${p.watchSpec?.waterResistance||''}" oninput="stageProdWatchSpec('${p.id}','waterResistance',this.value)" style="font-size:.7rem">
           </div>`:''}
           ${p.category!=='accessory'&&p.category!=='watch'?`
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin:8px 0 3px">Lens Information</div>
@@ -4405,7 +4405,7 @@ function prodCard(p,isPreview){
             <input class="aoi" placeholder="Lens Color" value="${p.specLensColor||''}" oninput="stageProdEdit('${p.id}','specLensColor',this.value)" style="font-size:.7rem">
             <input class="aoi" placeholder="Lens Material" value="${p.specLensMaterial||''}" oninput="stageProdEdit('${p.id}','specLensMaterial',this.value)" style="font-size:.7rem">
           </div>
-          <input class="aoi" placeholder="Additional Info (যেমনঃ Water Content, Diameter, Base Curve...)" value="${p.specLensExtra||''}" oninput="stageProdEdit('${p.id}','specLensExtra',this.value)" style="margin-top:4px;font-size:.7rem">`:''}
+          <input class="aoi" placeholder="Additional Info" value="${p.specLensExtra||''}" oninput="stageProdEdit('${p.id}','specLensExtra',this.value)" style="margin-top:4px;font-size:.7rem">`:''}
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin:8px 0 3px">About This Product</div>
           <textarea class="aoi" rows="3" placeholder="বিস্তারিত বর্ণনা লিখুন..." oninput="stageProdEdit('${p.id}','aboutText',this.value)" style="font-size:.72rem;resize:vertical">${p.aboutText||''}</textarea>
         </div>
@@ -4524,16 +4524,10 @@ window.openCategoryForm=function(index){
   document.getElementById('catReturnPolicyInput').value=st.policy.returnPolicy||'';
   document.getElementById('catWarrantyInput').value=st.policy.warrantyTerms||'';
   document.getElementById('catCareInput').value=st.policy.careInstructions||'';
-  // কাস্টম SVG হলে টেক্সটবক্সে দেখাও, নাহলে প্রিসেট মোডে থাকো
-  const customWrap=document.getElementById('catCustomSvgWrap');
-  if(st.icon&&!st.icon.startsWith('#')){
-    customWrap.style.display='block';
-    document.getElementById('catCustomSvgInput').value=st.icon;
-  }else{
-    customWrap.style.display='none';
-    document.getElementById('catCustomSvgInput').value='';
-  }
-  renderCatIconPicker();
+  // টেক্সটবক্স সবসময় খালি শুরু হয় — নতুন কোড পেস্ট করলেই শুধু আইকন বদলাবে,
+  // খালি রেখে সেভ করলে আগের আইকনই (এডিট করার সময়) থেকে যাবে
+  document.getElementById('catCustomSvgInput').value='';
+  renderCatIconPreview();
   renderCatSubsList();
   wrap.scrollIntoView({behavior:'smooth',block:'start'});
 };
@@ -4541,22 +4535,11 @@ window.closeCategoryForm=function(){
   window._catStage=null;
   const wrap=document.getElementById('catFormWrap');if(wrap)wrap.style.display='none';
 };
-window.renderCatIconPicker=function(){
-  const c=document.getElementById('catIconPicker');if(!c||!window._catStage)return;
-  const st=window._catStage;
-  c.innerHTML=CAT_ICON_PRESETS.map(p=>`<button type="button" onclick="pickCatIcon('${p.id}')" title="${p.label}" style="width:40px;height:40px;border-radius:8px;border:2px solid ${st.icon===p.id?'var(--navy)':'var(--border)'};background:${st.icon===p.id?'var(--navy)':'#fff'};color:${st.icon===p.id?'#fff':'var(--navy)'};display:flex;align-items:center;justify-content:center;cursor:pointer">${window.catIconHTML(p.id,20)}</button>`).join('');
-};
-window.pickCatIcon=function(iconId){
-  if(!window._catStage)return;
-  window._catStage.icon=iconId;
-  document.getElementById('catCustomSvgWrap').style.display='none';
-  document.getElementById('catCustomSvgInput').value='';
-  renderCatIconPicker();
-};
-window.toggleCatCustomSvg=function(){
-  const w=document.getElementById('catCustomSvgWrap');
-  if(!w)return;
-  w.style.display=(w.style.display==='none')?'block':'none';
+// টেক্সটবক্সে কিছু লেখা থাকলে সেটার প্রিভিউ দেখায়, নাহলে বর্তমানে সেভ করা আইকনটাই দেখায়
+window.renderCatIconPreview=function(){
+  const box=document.getElementById('catIconPreview');if(!box||!window._catStage)return;
+  const typed=(document.getElementById('catCustomSvgInput').value||'').trim();
+  box.innerHTML=window.catIconHTML(typed||window._catStage.icon,22);
 };
 window.applyCatCustomSvg=function(){
   if(!window._catStage)return;
@@ -4593,7 +4576,7 @@ window.saveCategoryForm=async function(){
   st.label=(document.getElementById('catLabelInput').value||'').trim();
   if(!st.label){showToast('ক্যাটাগরির নাম লিখুন','warn');return;}
   applyCatCustomSvg();
-  if(!st.subs||!st.subs.length){showToast('অন্তত একটা সাব-ক্যাটাগরি যোগ করুন','warn');return;}
+  st.subs=st.subs||[];
   st.policy={
     returnPolicy:(document.getElementById('catReturnPolicyInput').value||'').trim(),
     warrantyTerms:(document.getElementById('catWarrantyInput').value||'').trim(),
@@ -4918,10 +4901,10 @@ window.renderNPDynamicFields=function(){
     html+=`<div style="margin-top:10px">
       <label style="font-size:.7rem;font-weight:700;color:var(--navy)">ঘড়ির স্পেসিফিকেশন (খালি রাখলে সেই লাইনটা দেখাবে না)</label>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
-        <input class="aoi" value="${stage.watchSpec.caseSize}" placeholder="Case Size (যেমন: 42mm)" oninput="window._npStage.watchSpec.caseSize=this.value">
-        <input class="aoi" value="${stage.watchSpec.strapMaterial}" placeholder="Strap Material (যেমন: Stainless Steel)" oninput="window._npStage.watchSpec.strapMaterial=this.value">
-        <input class="aoi" value="${stage.watchSpec.movementType}" placeholder="Movement Type (যেমন: Quartz / Automatic)" oninput="window._npStage.watchSpec.movementType=this.value">
-        <input class="aoi" value="${stage.watchSpec.waterResistance}" placeholder="Water Resistance (যেমন: 30M)" oninput="window._npStage.watchSpec.waterResistance=this.value">
+        <input class="aoi" value="${stage.watchSpec.caseSize}" placeholder="Case Size" oninput="window._npStage.watchSpec.caseSize=this.value">
+        <input class="aoi" value="${stage.watchSpec.strapMaterial}" placeholder="Strap Material" oninput="window._npStage.watchSpec.strapMaterial=this.value">
+        <input class="aoi" value="${stage.watchSpec.movementType}" placeholder="Movement Type" oninput="window._npStage.watchSpec.movementType=this.value">
+        <input class="aoi" value="${stage.watchSpec.waterResistance}" placeholder="Water Resistance" oninput="window._npStage.watchSpec.waterResistance=this.value">
       </div>
     </div>`;
   }
@@ -6147,14 +6130,8 @@ function laSettings(){
   const fM=document.getElementById('sfmap');if(fM)fM.value=s.mapAddress||'';
 }
 window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getElementById('sdc').value;ST.settings.deliveryEnabled=document.getElementById('sde').checked;ST.settings.contactNumber=document.getElementById('sct').value;ST.settings.bkashNumber=(document.getElementById('sbkn')?.value||'').trim();ST.settings.nagadNumber=(document.getElementById('sngn')?.value||'').trim();
-  ST.settings.policyGroups=ST.settings.policyGroups||{};
-  Object.keys(TY_POLICY_GROUP_LABELS).forEach(grp=>{
-    ST.settings.policyGroups[grp]={
-      returnPolicy:(document.getElementById(`typg-${grp}-return`)?.value||'').trim(),
-      careInstructions:(document.getElementById(`typg-${grp}-care`)?.value||'').trim(),
-      warrantyTerms:(document.getElementById(`typg-${grp}-warranty`)?.value||'').trim()
-    };
-  });
+  // নোট: Return/Care/Warranty টেক্সট এখন Categories ট্যাব থেকে ম্যানেজ হয় (per-category .policy field),
+  // তাই এখানে আর policyGroups টেক্সটবক্স রিড করা হয় না — আগের ডেটা (legacy fallback হিসেবে) অক্ষতই থাকে।
   ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};const fc=document.getElementById('fct');if(fc)fc.textContent=ST.settings.contactNumber;
   const sane=document.getElementById('sane');if(sane)ST.settings.announcementEnabled=sane.checked;
   const sant=document.getElementById('sant');if(sant)ST.settings.announcementText=sant.value.trim();
@@ -6799,6 +6776,23 @@ window.addEventListener('DOMContentLoaded',()=>{
         if(window.saveCategoriesToFirebase)await window.saveCategoriesToFirebase(fbCats);
       }
       ST.categories=fbCats;
+      // এককালীন মাইগ্রেশন: পুরনো Settings-এর Return/Care/Warranty টেক্সট legacy ক্যাটাগরির
+      // নিজস্ব policy ফিল্ডে কপি করা হচ্ছে, যাতে Category Manager-এ এডিট করতে গেলে খালি না দেখায়,
+      // বরং আগের লেখা আসল টেক্সটটাই দেখা যায়। এটা একবারই হবে (পরের বার policy ভরা থাকবে)।
+      let catsMigrated=false;
+      (ST.categories||[]).forEach(cat=>{
+        if(cat.legacy&&(!cat.policy||(!cat.policy.returnPolicy&&!cat.policy.careInstructions&&!cat.policy.warrantyTerms))){
+          const grp=tyGroupFor(cat.key);
+          const pg=(grp&&ST.settings.policyGroups&&ST.settings.policyGroups[grp])||{};
+          cat.policy={
+            returnPolicy:pg.returnPolicy||ST.settings.returnPolicy||'',
+            careInstructions:pg.careInstructions||ST.settings.careInstructions||'',
+            warrantyTerms:pg.warrantyTerms||ST.settings.warrantyTerms||''
+          };
+          catsMigrated=true;
+        }
+      });
+      if(catsMigrated&&window.saveCategoriesToFirebase)await window.saveCategoriesToFirebase(ST.categories);
       if(window.renderCatDD)window.renderCatDD();
       if(window.renderMenuCategories)window.renderMenuCategories();
       if(window.renderHomeCategorySections)window.renderHomeCategorySections();
@@ -7272,7 +7266,7 @@ window.addEventListener('DOMContentLoaded',()=>{
         <label style="font-size:.68rem;color:var(--gray);white-space:nowrap">নোটিফিকেশন লিমিট:</label>
         <input id="trash-limit-input" type="number" min="1" value="50" style="width:70px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:.72rem" onchange="setTrashLimit(this.value)">
       </div>
-      <button id="cloudinary-cleanup-btn" onclick="runCloudinaryCleanup()" style="width:100%;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:var(--ff)">এখনই ক্লিন করুন</button>
+      <button id="cloudinary-cleanup-btn" onclick="runCloudinaryCleanup()" style="width:100%;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:var(--ff)">এখনই ক্লিন করুন</button>
     </div>
   </div>
   <div class="asec2" id="asord">
@@ -7430,9 +7424,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     <h2 class="ast">Shop By Brand</h2>
     <div class="sc">
       <h3><svg class="is"><use href="#ic-star"/></svg> নতুন ব্র্যান্ড যোগ করুন</h3>
-      <input class="si" id="brandNameInput" placeholder="ব্র্যান্ডের নাম (যেমনঃ Ray-Ban)" style="margin-bottom:10px">
+      <input class="si" id="brandNameInput" placeholder="ব্র্যান্ডের নাম" style="margin-bottom:10px">
       <label class="aiul"><svg class="is"><use href="#ic-camera"/></svg> লোগো আপলোড করে যোগ করুন<input type="file" accept="image/*" onchange="addBrand(this.files)" style="display:none"></label>
-      <p style="font-size:.7rem;color:var(--gray);margin-top:6px">লোগো/ছবি বাছাই করার আগে উপরে ব্র্যান্ডের নাম লিখুন। Recommended: চারকোণা ছবি (যেমনঃ 300×300px)</p>
+      <p style="font-size:.7rem;color:var(--gray);margin-top:6px">লোগো/ছবি বাছাই করার আগে উপরে ব্র্যান্ডের নাম লিখুন। Recommended: চারকোণা ছবি (300×300px)</p>
     </div>
     <div class="sc">
       <h3><svg class="is"><use href="#ic-grid"/></svg> সব ব্র্যান্ড</h3>
@@ -7444,25 +7438,25 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="sc">
       <h3><svg class="is"><use href="#ic-grid"/></svg> সব ক্যাটাগরি</h3>
       <div id="catAdminList"></div>
-      <button onclick="openCategoryForm(null)" style="margin-top:10px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:.78rem;font-weight:700;cursor:pointer">+ নতুন মেইন ক্যাটাগরি যোগ করুন</button>
+      <button onclick="openCategoryForm(null)" style="margin-top:10px;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px 16px;font-size:.78rem;font-weight:700;cursor:pointer">+ নতুন মেইন ক্যাটাগরি যোগ করুন</button>
     </div>
     <div class="sc" id="catFormWrap" style="display:none">
       <h3 id="catFormTitle"><svg class="is"><use href="#ic-plus"/></svg> নতুন ক্যাটাগরি</h3>
 
       <label style="font-size:.72rem;font-weight:700;color:var(--navy)">ক্যাটাগরির নাম</label>
-      <input class="si" id="catLabelInput" placeholder="যেমনঃ Sunglasses" style="margin:6px 0 12px;width:100%">
+      <input class="si" id="catLabelInput" placeholder="ক্যাটাগরির নাম লিখুন" style="margin:6px 0 12px;width:100%">
 
-      <label style="font-size:.72rem;font-weight:700;color:var(--navy)">আইকন বাছাই করুন</label>
-      <div id="catIconPicker" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div>
-      <a href="#" onclick="event.preventDefault();toggleCatCustomSvg()" style="font-size:.7rem;color:var(--blue)">কাস্টম SVG কোড ব্যবহার করব (অ্যাডভান্সড, ঐচ্ছিক)</a>
-      <div id="catCustomSvgWrap" style="display:none;margin-top:8px">
-        <textarea class="si" id="catCustomSvgInput" rows="3" placeholder="<svg>...</svg> কোড এখানে পেস্ট করুন" style="font-family:monospace;font-size:.7rem;width:100%"></textarea>
+      <label style="font-size:.72rem;font-weight:700;color:var(--navy)">আইকন (SVG কোড)</label>
+      <div style="display:flex;align-items:center;gap:10px;margin:6px 0 8px">
+        <div id="catIconPreview" style="width:44px;height:44px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
+        <p style="font-size:.68rem;color:var(--gray);margin:0">নিচের বক্সে SVG কোড পেস্ট করলে বাম পাশে সাথে সাথে প্রিভিউ দেখাবে। এডিট করার সময় খালি রাখলে আগের আইকনই থাকবে।</p>
       </div>
+      <textarea class="si" id="catCustomSvgInput" rows="3" placeholder="<svg>...</svg> কোড এখানে পেস্ট করুন" style="font-family:monospace;font-size:.7rem;width:100%" oninput="renderCatIconPreview()"></textarea>
 
       <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">সাব-ক্যাটাগরি</h4>
       <div id="catSubsList"></div>
       <div style="display:flex;gap:6px;margin-top:6px">
-        <input class="si" id="catNewSubInput" placeholder="নতুন সাব-ক্যাটাগরির নাম (যেমনঃ Gents)" style="flex:1">
+        <input class="si" id="catNewSubInput" placeholder="নতুন সাব-ক্যাটাগরির নাম" style="flex:1">
         <button onclick="addCategorySub()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:.75rem;cursor:pointer">যোগ</button>
       </div>
 
@@ -7473,7 +7467,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <textarea class="si" id="catCareInput" rows="2" placeholder="Care Instructions" style="margin-bottom:10px;width:100%"></textarea>
 
       <div style="display:flex;gap:8px">
-        <button onclick="saveCategoryForm()" style="flex:1;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer">সেভ করুন</button>
+        <button onclick="saveCategoryForm()" style="flex:1;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer">সেভ করুন</button>
         <button onclick="closeCategoryForm()" style="flex:1;background:#eee;color:var(--navy);border:none;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer">বাতিল</button>
       </div>
     </div>
@@ -7507,7 +7501,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
       <div style="margin-top:14px">
         <label style="font-size:.78rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">লোগোর নিচে ট্যাগলাইন (ঐচ্ছিক, খালি রাখলে দেখাবে না)</label>
-        <input type="text" id="iv-tagline" placeholder="যেমন: আপনার দৃষ্টির নতুন স্টাইল" oninput="updateIvTaglinePreviewText(this.value)" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.85rem">
+        <input type="text" id="iv-tagline" placeholder="ট্যাগলাইন লিখুন" oninput="updateIvTaglinePreviewText(this.value)" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.85rem">
       </div>
 
       <div id="iv-tagline-scale-wrap" style="margin-top:14px">
@@ -7580,7 +7574,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <div style="flex:1">
           <label style="font-size:.68rem;color:var(--gray);font-weight:700;display:block;margin-bottom:3px">Discount Code</label>
-          <input class="si" id="set-disc-code" placeholder="যেমন: GLASTIME10" style="width:100%;font-weight:700;letter-spacing:1px">
+          <input class="si" id="set-disc-code" placeholder="ডিসকাউন্ট কোড লিখুন" style="width:100%;font-weight:700;letter-spacing:1px">
         </div>
         <div style="width:80px">
           <label style="font-size:.68rem;color:var(--gray);font-weight:700;display:block;margin-bottom:3px">Discount %</label>
@@ -7677,8 +7671,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       </div>
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-package"/></svg> Thank You Card</h3>
-      <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">All Orders পেজে প্রতিটা অর্ডারের পাশে "থ্যাঙ্ক ইউ কার্ড প্রিন্ট" বাটন থেকে আলাদাভাবে প্রিন্ট করা যায়। পণ্যের ধরন অনুযায়ী Return/Care/Warranty আলাদা — নিচে তিনটা গ্রুপের জন্য আলাদাভাবে লিখুন। (Accessories-এর জন্য কোনো কার্ড তৈরি হয় না।)</p>
-      <div id="ty-policy-groups"></div>
+      <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">All Orders পেজে প্রতিটা অর্ডারের পাশে "থ্যাঙ্ক ইউ কার্ড প্রিন্ট" বাটন থেকে আলাদাভাবে প্রিন্ট করা যায়। Return/Care/Warranty টেক্সট এখন <strong>Categories ট্যাব</strong>-এ প্রতিটা ক্যাটাগরি এডিট করার সময় লেখা যায় (আগে এখানে আলাদা ৩টা গ্রুপ ফর্ম ছিল, এখন একই জায়গায় সব ক্যাটাগরির জন্য একসাথে ম্যানেজ করা যায়)।</p>
       <div style="border-top:1.5px dashed var(--border);margin:14px 0 12px"></div>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">থ্যাঙ্ক ইউ কার্ডে দুটো QR কোড (Facebook পেজ ও ওয়েবসাইট) পাশাপাশি দেখানো হয় — আপনার নিজের তৈরি QR কোডের ছবি এখানে আপলোড করুন।</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -7715,7 +7708,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="sc"><h3><svg class="is"><use href="#ic-grid"/></svg> Header Announcement</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">এখানে যা লিখবেন তা সাইটের হেডারে (মোবাইল ও ডেক্সটপ দুই জায়গাতেই) স্ক্রল হয়ে দেখাবে। খালি রাখলে বা বন্ধ রাখলে হেডারে কিছু দেখাবে না।</p>
       <div class="sr2"><label>Announcement দেখাবে</label><input class="sch" type="checkbox" id="sane"></div>
-      <div class="sr2" style="align-items:flex-start"><label style="padding-top:6px">Text</label><textarea class="si" id="sant" rows="2" placeholder="যেমনঃ ঈদ উপলক্ষে সকল পণ্যে ১০% ছাড়! সারাদেশে ফ্রি ডেলিভারি।" style="width:220px;resize:vertical;font-family:var(--ff)"></textarea></div>
+      <div class="sr2" style="align-items:flex-start"><label style="padding-top:6px">Text</label><textarea class="si" id="sant" rows="2" placeholder="ঘোষণার টেক্সট লিখুন" style="width:220px;resize:vertical;font-family:var(--ff)"></textarea></div>
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-pin"/></svg> Footer — Address &amp; Email</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">খালি রাখলে ফুটারে সেই লাইনটা দেখাবে না।</p>
