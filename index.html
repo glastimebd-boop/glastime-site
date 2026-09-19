@@ -1932,9 +1932,19 @@ function productSpecsHTML(p){
       <h4>Watch Specification</h4>
       ${row('Case Size',ws.caseSize)}${row('Strap Material',ws.strapMaterial)}${row('Movement Type',ws.movementType)}${row('Water Resistance',ws.waterResistance)}
     </div>`:'';
+  // এডমিনের নিজের বানানো ক্যাটাগরির জন্য কাস্টম স্পেসিফিকেশন ফিল্ড (Category Manager থেকে সেট করা)
+  const catObjForSpec=(ST.categories||[]).find(c=>c.key===p.category);
+  const customFields=(catObjForSpec&&catObjForSpec.specFields)||[];
+  const cs=p.customSpecs||{};
+  const customRows=customFields.map(f=>row(f.label,cs[f.key])).join('');
+  const customCard=customRows?`<div class="pm-spec-card">
+      <div class="pm-spec-icon"><svg class="is"><use href="${catObjForSpec.icon&&catObjForSpec.icon.startsWith('#')?catObjForSpec.icon:'#ic-info'}"/></svg></div>
+      <h4>Specification</h4>
+      ${customRows}
+    </div>`:'';
   // Frame Measurements box removed — redundant with the separate measurement box already shown elsewhere on the page.
-  if(!frameCard&&!lensCard&&!watchCard)return'';
-  return `<div class="pm-specs">${frameCard}${lensCard}${watchCard}</div>`;
+  if(!frameCard&&!lensCard&&!watchCard&&!customCard)return'';
+  return `<div class="pm-specs">${frameCard}${lensCard}${watchCard}${customCard}</div>`;
 }
 // About This Product sits separately — placed in the right column under the
 // Continue button (filling that empty space) rather than with the other
@@ -4231,6 +4241,15 @@ window.stageProdWatchSpec=function(id,f,v){
   const btn=document.querySelector('#apc-'+id+' .apc-save');
   if(btn)btn.classList.add('dirty');
 };
+window.stageProdCustomSpec=function(id,fieldKey,v){
+  window._prodEdits[id]=window._prodEdits[id]||{};
+  const p=ST.products.find(x=>x.id===id);
+  const base=(window._prodEdits[id].customSpecs)||(p?{...p.customSpecs}:{});
+  base[fieldKey]=v;
+  window._prodEdits[id].customSpecs=base;
+  const btn=document.querySelector('#apc-'+id+' .apc-save');
+  if(btn)btn.classList.add('dirty');
+};
 window.stageProdCat=function(id,val){
   const p=ST.products.find(x=>x.id===id);
   window.stageProdEdit(id,'category',val);
@@ -4348,7 +4367,7 @@ function prodCard(p,isPreview){
             ${p.inStock!==false?`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> In Stock`:`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Out of Stock`}
           </button>
         </div>
-        ${p.sizes?`<div class="szr"><label>Lens</label><input class="szw" type="number" value="${p.sizes.lens}" oninput="stageProdSize('${p.id}','lens',this.value)"><label>Bridge</label><input class="szw" type="number" value="${p.sizes.bridge}" oninput="stageProdSize('${p.id}','bridge',this.value)"><label>Temple</label><input class="szw" type="number" value="${p.sizes.temple}" oninput="stageProdSize('${p.id}','temple',this.value)"></div>`:''}
+        ${(p.category==='sunglass'||p.category==='power')&&p.sizes?`<div class="szr"><label>Lens</label><input class="szw" type="number" value="${p.sizes.lens}" oninput="stageProdSize('${p.id}','lens',this.value)"><label>Bridge</label><input class="szw" type="number" value="${p.sizes.bridge}" oninput="stageProdSize('${p.id}','bridge',this.value)"><label>Temple</label><input class="szw" type="number" value="${p.sizes.temple}" oninput="stageProdSize('${p.id}','temple',this.value)"></div>`:''}
         <div style="margin-top:8px">
           <label style="font-size:.65rem;color:var(--gray);font-weight:700">কালার ভেরিয়েন্ট (+ প্রতি কালারের জন্য আলাদা মেইন ছবি)</label>
           <div style="margin:4px 0 6px">${colorVarBlocks||'<span style="font-size:.65rem;color:var(--gray2)">কোনো কালার নেই</span>'}</div>
@@ -4365,7 +4384,7 @@ function prodCard(p,isPreview){
         <textarea class="aoi" id="ap-desc-${p.id}" rows="2" placeholder="Description" oninput="stageProdEdit('${p.id}','description',this.value)" style="margin-top:6px;font-size:.75rem;resize:vertical">${p.description||''}</textarea>
         <div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
           <div style="font-size:.65rem;font-weight:700;color:var(--blue);margin-bottom:6px">প্রোডাক্ট ডিটেলস পেজের স্পেসিফিকেশন (খালি রাখলে সেই সেকশন দেখাবে না)</div>
-          ${(p.category!=='accessory'&&p.category!=='contact'&&p.category!=='watch')?`
+          ${(p.category==='sunglass'||p.category==='power')?`
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin-bottom:3px">Frame Description</div>
           <div class="apr">
             <input class="aoi" placeholder="Brand" value="${p.specBrand||''}" oninput="stageProdEdit('${p.id}','specBrand',this.value)" style="font-size:.7rem">
@@ -4391,7 +4410,7 @@ function prodCard(p,isPreview){
             <input class="aoi" placeholder="Movement Type (Quartz/Automatic)" value="${p.watchSpec?.movementType||''}" oninput="stageProdWatchSpec('${p.id}','movementType',this.value)" style="font-size:.7rem">
             <input class="aoi" placeholder="Water Resistance" value="${p.watchSpec?.waterResistance||''}" oninput="stageProdWatchSpec('${p.id}','waterResistance',this.value)" style="font-size:.7rem">
           </div>`:''}
-          ${p.category!=='accessory'&&p.category!=='watch'?`
+          ${(p.category==='sunglass'||p.category==='power'||p.category==='contact')?`
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin:8px 0 3px">Lens Information</div>
           <div class="apr">
             <input class="aoi" placeholder="Brand" value="${p.specLensBrand||''}" oninput="stageProdEdit('${p.id}','specLensBrand',this.value)" style="font-size:.7rem">
@@ -4406,10 +4425,20 @@ function prodCard(p,isPreview){
             <input class="aoi" placeholder="Lens Material" value="${p.specLensMaterial||''}" oninput="stageProdEdit('${p.id}','specLensMaterial',this.value)" style="font-size:.7rem">
           </div>
           <input class="aoi" placeholder="Additional Info" value="${p.specLensExtra||''}" oninput="stageProdEdit('${p.id}','specLensExtra',this.value)" style="margin-top:4px;font-size:.7rem">`:''}
+          ${(()=>{
+            const catObj=(ST.categories||[]).find(c=>c.key===p.category);
+            const specFields=(catObj&&catObj.specFields)||[];
+            if(!specFields.length)return'';
+            const cs=p.customSpecs||{};
+            return `<div style="font-size:.6rem;color:var(--gray);font-weight:700;margin:8px 0 3px">স্পেসিফিকেশন</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              ${specFields.map(f=>`<input class="aoi" placeholder="${f.label}" value="${cs[f.key]||''}" oninput="stageProdCustomSpec('${p.id}','${f.key}',this.value)" style="font-size:.7rem">`).join('')}
+            </div>`;
+          })()}
           <div style="font-size:.6rem;color:var(--gray);font-weight:700;margin:8px 0 3px">About This Product</div>
           <textarea class="aoi" rows="3" placeholder="বিস্তারিত বর্ণনা লিখুন..." oninput="stageProdEdit('${p.id}','aboutText',this.value)" style="font-size:.72rem;resize:vertical">${p.aboutText||''}</textarea>
         </div>
-        ${(p.category!=='contact'&&p.category!=='accessory'&&p.category!=='watch')?`<div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
+        ${(p.category==='sunglass'||p.category==='power')?`<div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
           <div style="font-size:.65rem;font-weight:700;color:var(--blue);margin-bottom:4px;display:flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><line x1="11" y1="12" x2="13" y2="12"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> Try-On PNG — ৩টি অ্যাঙ্গেল</div>
           <div style="font-size:.6rem;color:var(--gray2);margin-bottom:8px">প্রতিটি Background-free PNG হতে হবে — সোজা/৪৫°-৯০° কোণ থেকে তোলা ছবি, remove.bg দিয়ে বানান। "চোখে পরে দেখুন" বাটন শুধু সামনের ছবি থাকলেই দেখাবে; বাম/ডান ছবি না দিলে ইউজার শুধু সামনের ছবিটাই দেখবে।</div>
           ${tryOnSlotHTML(p,'tryOnPng','uploadTryOnPng','delTryOnPng','সামনের ছবি (Front) — আবশ্যক')}
@@ -4458,6 +4487,10 @@ const DEFAULT_CATEGORIES=[
   {key:'accessory',label:'Accessories',icon:'#ic-package',legacy:true,
     subs:[{key:'accessory',label:'Accessories'}]},
 ];
+// পেজ লোড হওয়ার সাথে সাথে (Firestore থেকে আসল ডেটা আসার আগেই) সঠিক ৫টা ক্যাটাগরি
+// ব্যবহারযোগ্য থাকুক — নাহলে ST.categories খালি থাকা অবস্থায় এডমিন প্যানেলের প্রোডাক্ট
+// গ্রুপিং সাময়িকভাবে ভুল দেখাতে পারে (সব প্রোডাক্ট "অন্যান্য"-তে চলে যাওয়া)।
+ST.categories=DEFAULT_CATEGORIES;
 
 // ── ক্যাটাগরি ম্যানেজার (ধাপ ২) — এডমিন প্যানেল ──
 const CAT_ICON_PRESETS=[
@@ -4499,7 +4532,7 @@ window.laCategories=function(){
       <div style="display:flex;align-items:center;gap:10px">
         <div style="width:36px;height:36px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">${window.catIconHTML(cat.icon,20)}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:.85rem;color:var(--navy)">${cat.label}${cat.legacy?' <span style="font-size:.62rem;color:var(--gray);font-weight:400">(পুরনো)</span>':''}</div>
+          <div style="font-weight:700;font-size:.85rem;color:var(--navy)">${cat.label}</div>
           <div style="font-size:.68rem;color:var(--gray)">${(cat.subs||[]).map(s=>s.label).join(', ')||'কোনো সাব-ক্যাটাগরি নেই'}</div>
         </div>
         <button onclick="openCategoryForm(${i})" style="background:var(--gray2,#eee);border:none;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer" title="Edit"><svg class="ix"><use href="#ic-edit"/></svg></button>
@@ -4512,11 +4545,11 @@ window.openCategoryForm=function(index){
   const wrap=document.getElementById('catFormWrap');if(!wrap)return;
   wrap.style.display='block';
   if(index===null||index===undefined){
-    window._catStage={index:null,key:null,label:'',icon:CAT_ICON_PRESETS[0].id,subs:[],policy:{returnPolicy:'',warrantyTerms:'',careInstructions:''}};
+    window._catStage={index:null,key:null,label:'',icon:CAT_ICON_PRESETS[0].id,subs:[],specFields:[],policy:{returnPolicy:'',warrantyTerms:'',careInstructions:''}};
     document.getElementById('catFormTitle').textContent='নতুন মেইন ক্যাটাগরি';
   }else{
     const cat=ST.categories[index];
-    window._catStage={index,key:cat.key,label:cat.label,icon:cat.icon,subs:JSON.parse(JSON.stringify(cat.subs||[])),policy:JSON.parse(JSON.stringify(cat.policy||{returnPolicy:'',warrantyTerms:'',careInstructions:''}))};
+    window._catStage={index,key:cat.key,label:cat.label,icon:cat.icon,subs:JSON.parse(JSON.stringify(cat.subs||[])),specFields:JSON.parse(JSON.stringify(cat.specFields||[])),policy:JSON.parse(JSON.stringify(cat.policy||{returnPolicy:'',warrantyTerms:'',careInstructions:''}))};
     document.getElementById('catFormTitle').textContent='ক্যাটাগরি এডিট করুন';
   }
   const st=window._catStage;
@@ -4527,19 +4560,13 @@ window.openCategoryForm=function(index){
   // টেক্সটবক্স সবসময় খালি শুরু হয় — নতুন কোড পেস্ট করলেই শুধু আইকন বদলাবে,
   // খালি রেখে সেভ করলে আগের আইকনই (এডিট করার সময়) থেকে যাবে
   document.getElementById('catCustomSvgInput').value='';
-  renderCatIconPreview();
   renderCatSubsList();
+  renderCatSpecFieldsList();
   wrap.scrollIntoView({behavior:'smooth',block:'start'});
 };
 window.closeCategoryForm=function(){
   window._catStage=null;
   const wrap=document.getElementById('catFormWrap');if(wrap)wrap.style.display='none';
-};
-// টেক্সটবক্সে কিছু লেখা থাকলে সেটার প্রিভিউ দেখায়, নাহলে বর্তমানে সেভ করা আইকনটাই দেখায়
-window.renderCatIconPreview=function(){
-  const box=document.getElementById('catIconPreview');if(!box||!window._catStage)return;
-  const typed=(document.getElementById('catCustomSvgInput').value||'').trim();
-  box.innerHTML=window.catIconHTML(typed||window._catStage.icon,22);
 };
 window.applyCatCustomSvg=function(){
   if(!window._catStage)return;
@@ -4571,12 +4598,41 @@ window.removeCategorySub=function(i){
   window._catStage.subs.splice(i,1);
   renderCatSubsList();
 };
+// কাস্টম স্পেসিফিকেশন ফিল্ড — এডমিন নিজে ঠিক করে দেয় এই ক্যাটাগরির প্রোডাক্টে
+// কী কী তথ্য (যেমন: Power Source, Material) দেখাবে
+window.renderCatSpecFieldsList=function(){
+  const c=document.getElementById('catSpecFieldsList');if(!c||!window._catStage)return;
+  const fields=window._catStage.specFields||[];
+  if(!fields.length){c.innerHTML='<p style="font-size:.7rem;color:var(--gray)">কোনো কাস্টম ফিল্ড নেই — শুধু "About This Product" ফ্রি-টেক্সট বক্স দেখাবে</p>';return;}
+  c.innerHTML=fields.map((f,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+    <span style="flex:1;font-size:.76rem">${f.label}</span>
+    <button onclick="removeCatSpecField(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;padding:2px"><svg class="ix" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>
+  </div>`).join('');
+};
+window.addCatSpecField=function(){
+  if(!window._catStage)return;
+  const input=document.getElementById('catNewSpecFieldInput');
+  const label=(input.value||'').trim();
+  if(!label){showToast('ফিল্ডের নাম লিখুন','warn');return;}
+  let key=slugifyCat(label),existing=(window._catStage.specFields||[]).map(f=>f.key),n=1;
+  while(existing.includes(key)){key=slugifyCat(label)+'-'+(++n);}
+  window._catStage.specFields=window._catStage.specFields||[];
+  window._catStage.specFields.push({key,label});
+  input.value='';
+  renderCatSpecFieldsList();
+};
+window.removeCatSpecField=function(i){
+  if(!window._catStage)return;
+  window._catStage.specFields.splice(i,1);
+  renderCatSpecFieldsList();
+};
 window.saveCategoryForm=async function(){
   const st=window._catStage;if(!st)return;
   st.label=(document.getElementById('catLabelInput').value||'').trim();
   if(!st.label){showToast('ক্যাটাগরির নাম লিখুন','warn');return;}
   applyCatCustomSvg();
   st.subs=st.subs||[];
+  st.specFields=st.specFields||[];
   st.policy={
     returnPolicy:(document.getElementById('catReturnPolicyInput').value||'').trim(),
     warrantyTerms:(document.getElementById('catWarrantyInput').value||'').trim(),
@@ -4585,10 +4641,10 @@ window.saveCategoryForm=async function(){
   if(st.index===null){
     let key=slugifyCat(st.label),existing=(ST.categories||[]).map(c=>c.key),n=1;
     while(existing.includes(key)){key=slugifyCat(st.label)+'-'+(++n);}
-    ST.categories.push({key,label:st.label,icon:st.icon,subs:st.subs,policy:st.policy,legacy:false});
+    ST.categories.push({key,label:st.label,icon:st.icon,subs:st.subs,specFields:st.specFields,policy:st.policy,legacy:false});
   }else{
     const cat=ST.categories[st.index];
-    cat.label=st.label;cat.icon=st.icon;cat.subs=st.subs;cat.policy=st.policy;
+    cat.label=st.label;cat.icon=st.icon;cat.subs=st.subs;cat.specFields=st.specFields;cat.policy=st.policy;
   }
   const ok=window.saveCategoriesToFirebase?await window.saveCategoriesToFirebase(ST.categories):false;
   if(!ok){showToast('সেভ ব্যর্থ হয়েছে — ইন্টারনেট চেক করুন','warn');return;}
@@ -4944,6 +5000,18 @@ window.renderNPDynamicFields=function(){
     </div>`;
   }
 
+  const catObjForSpec=(ST.categories||[]).find(c=>c.key===cat);
+  const specFields=(catObjForSpec&&catObjForSpec.specFields)||[];
+  if(specFields.length){
+    stage.customSpecs=stage.customSpecs||{};
+    html+=`<div style="margin-top:10px">
+      <label style="font-size:.7rem;font-weight:700;color:var(--navy)">স্পেসিফিকেশন (খালি রাখলে সেই লাইনটা দেখাবে না)</label>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+        ${specFields.map(f=>`<input class="aoi" value="${stage.customSpecs[f.key]||''}" placeholder="${f.label}" oninput="window._npStage.customSpecs['${f.key}']=this.value">`).join('')}
+      </div>
+    </div>`;
+  }
+
   if(hasSizes){
     html+=`<div style="margin-top:10px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
       <div style="font-size:.68rem;font-weight:700;color:var(--blue);margin-bottom:4px">Try-On PNG — ৩টি অ্যাঙ্গেল (ঐচ্ছিক, পরে এডিট থেকেও যোগ করা যাবে)</div>
@@ -5044,6 +5112,7 @@ window.addProd=async function(){
       variants:[],
       colorVariants:stage.colorVariants.map(cv=>({hex:cv.hex,name:cv.name,images:(cv.images||[]).slice()})),
       linkedCategories:(cat==='accessory')?stage.linkedCategories.slice():[],
+      customSpecs:Object.assign({},stage.customSpecs||{}),
       tryOnPng:stage.tryOnPng||null,tryOnPngSide:stage.tryOnPngSide||null,tryOnPngSide2:stage.tryOnPngSide2||null,tryOnPngSideAnchorX:50,tryOnPngSideAnchorY:50,tryOnPngSide2AnchorX:50,tryOnPngSide2AnchorY:50,frameShape:null,
       sizes:(cat==='sunglass'||cat==='power')?{lens:stage.sizes.lens,bridge:stage.sizes.bridge,temple:stage.sizes.temple}:null,
       watchSpec:cat==='watch'?{...stage.watchSpec}:null
@@ -7447,17 +7516,22 @@ window.addEventListener('DOMContentLoaded',()=>{
       <input class="si" id="catLabelInput" placeholder="ক্যাটাগরির নাম লিখুন" style="margin:6px 0 12px;width:100%">
 
       <label style="font-size:.72rem;font-weight:700;color:var(--navy)">আইকন (SVG কোড)</label>
-      <div style="display:flex;align-items:center;gap:10px;margin:6px 0 8px">
-        <div id="catIconPreview" style="width:44px;height:44px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
-        <p style="font-size:.68rem;color:var(--gray);margin:0">নিচের বক্সে SVG কোড পেস্ট করলে বাম পাশে সাথে সাথে প্রিভিউ দেখাবে। এডিট করার সময় খালি রাখলে আগের আইকনই থাকবে।</p>
-      </div>
-      <textarea class="si" id="catCustomSvgInput" rows="3" placeholder="<svg>...</svg> কোড এখানে পেস্ট করুন" style="font-family:monospace;font-size:.7rem;width:100%" oninput="renderCatIconPreview()"></textarea>
+      <p style="font-size:.68rem;color:var(--gray);margin:6px 0 8px">এডিট করার সময় খালি রাখলে আগের আইকনই থাকবে।</p>
+      <textarea class="si" id="catCustomSvgInput" rows="3" placeholder="<svg>...</svg> কোড এখানে পেস্ট করুন" style="font-family:monospace;font-size:.7rem;width:100%"></textarea>
 
       <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">সাব-ক্যাটাগরি</h4>
       <div id="catSubsList"></div>
       <div style="display:flex;gap:6px;margin-top:6px">
         <input class="si" id="catNewSubInput" placeholder="নতুন সাব-ক্যাটাগরির নাম" style="flex:1">
         <button onclick="addCategorySub()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:.75rem;cursor:pointer">যোগ</button>
+      </div>
+
+      <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">কাস্টম স্পেসিফিকেশন ফিল্ড (ঐচ্ছিক)</h4>
+      <p style="font-size:.68rem;color:var(--gray);margin-bottom:8px">এই ক্যাটাগরির প্রোডাক্ট ডিটেলস পেজে কী কী তথ্য দেখাবে তা নিজে ঠিক করুন (যেমন: Power Source, Material)।</p>
+      <div id="catSpecFieldsList"></div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <input class="si" id="catNewSpecFieldInput" placeholder="নতুন ফিল্ডের নাম (যেমন: Power Source)" style="flex:1">
+        <button onclick="addCatSpecField()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 14px;font-size:.75rem;cursor:pointer">যোগ</button>
       </div>
 
       <h4 style="margin:16px 0 6px;font-size:.75rem;color:var(--navy)">Return/Warranty/Care পলিসি (ঐচ্ছিক)</h4>
