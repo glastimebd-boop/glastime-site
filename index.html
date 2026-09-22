@@ -491,23 +491,74 @@
     } catch(e) { return null; }
   };
 
+  // ── PHONE CANONICALIZATION — একই নাম্বার বিভিন্নভাবে লেখা হতে পারে (01xxxxxxxxx,
+  // +8801xxxxxxxxx, 8801xxxxxxxxx) — কাস্টমার ডকুমেন্টের ID হিসেবে সবসময় একই ফরম্যাটে
+  // (স্থানীয় 01xxxxxxxxx) রাখা হচ্ছে, যাতে লগইন/সাইনআপ/ট্র্যাক সবখানে একই ডকুমেন্ট মেলে।
+  window.canonPhone = function(phone) {
+    const digits = (phone || '').toString().replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('0')) return digits;
+    if (digits.length === 13 && digits.startsWith('880')) return '0' + digits.slice(3);
+    if (digits.length === 10) return '0' + digits;
+    return digits || (phone || '').toString().trim();
+  };
+
   // ── SAVE CUSTOMER TO FIREBASE ──
+  // এখন থেকে প্রতিটা কাস্টমারের Firestore ডকুমেন্ট ID তার ফোন নাম্বার (আগে র‍্যান্ডম ID ছিল)।
+  // এতে করে "একজন নির্দিষ্ট কাস্টমারকে খোঁজা" (get) আর "সবাইকে একসাথে লিস্ট করা" (list) — এই
+  // দুটো Firebase Rules-এ আলাদা করে নিয়ন্ত্রণ করা যায়, যাতে পাবলিক ভিজিটর পুরো কাস্টমার
+  // লিস্ট ডাউনলোড করতে না পারে, কিন্তু নিজের ফোন নাম্বার দিয়ে লগইন/ট্র্যাক করতে পারে।
   window.saveCustomerToFirebase = async function(customer) {
     try {
-      // Check if customer with this phone already exists
-      const snap = await getDocs(collection(db, 'customers'));
-      const existing = snap.docs.find(d => d.data().phone === customer.phone);
-      if(existing) {
-        await updateDoc(doc(db, 'customers', existing.id), customer);
-        return existing.id;
+      const ph = window.canonPhone(customer.phone);
+      const toSave = { ...customer, phone: ph };
+      const ref = doc(db, 'customers', ph);
+      const existing = await getDoc(ref);
+      if(existing.exists()) {
+        await updateDoc(ref, toSave);
       } else {
-        const docRef = await addDoc(collection(db, 'customers'), { ...customer, createdAt: serverTimestamp() });
-        return docRef.id;
+        await setDoc(ref, { ...toSave, createdAt: serverTimestamp() });
       }
+      return ph;
     } catch(e) { console.error('Firebase save customer error:', e); return null; }
   };
 
-  // ── LOAD CUSTOMERS FROM FIREBASE ──
+  // ── GET ONE CUSTOMER BY PHONE (direct doc lookup — no need to list the whole collection) ──
+  window.getCustomerByPhoneFromFirebase = async function(phone) {
+    try {
+      const ph = window.canonPhone(phone);
+      if(!ph) return null;
+      const snap = await getDoc(doc(db, 'customers', ph));
+      if(snap.exists()) return { fbId: snap.id, id: snap.id, ...snap.data() };
+      return null;
+    } catch(e) { console.error('Firebase get customer error:', e); return null; }
+  };
+
+  // ── ONE-TIME MIGRATION: পুরনো কাস্টমার ডকুমেন্ট (র‍্যান্ডম ID) থেকে নতুন সিস্টেমে
+  // (ID = ফোন নাম্বার) নিয়ে আসা — এডমিন প্যানেলের Customers ট্যাব থেকে একবার চালাতে হবে।
+  // এটা admin-only "list" ব্যবহার করে বলেই আলাদা করে রাখা হয়েছে (public ফাংশন থেকে না)।
+  window.migrateCustomersToPhoneId = async function() {
+    try {
+      const snap = await getDocs(collection(db, 'customers'));
+      let migrated = 0, skipped = 0;
+      for (const d of snap.docs) {
+        const data = d.data();
+        if (!data.phone) { skipped++; continue; }
+        const ph = window.canonPhone(data.phone);
+        if (d.id === ph) { skipped++; continue; } // already migrated
+        const newRef = doc(db, 'customers', ph);
+        const newSnap = await getDoc(newRef);
+        if (!newSnap.exists()) {
+          await setDoc(newRef, { ...data, phone: ph });
+        }
+        await deleteDoc(doc(db, 'customers', d.id));
+        migrated++;
+      }
+      return { migrated, skipped };
+    } catch(e) { console.error('Customer migration error:', e); return { error: true }; }
+  };
+
+  // ── LOAD CUSTOMERS FROM FIREBASE (ADMIN ONLY — Firebase Rules-এ এই "list" অপারেশন
+  // request.auth থাকা অবস্থায়, মানে এডমিন লগইন করা অবস্থায়ই কাজ করবে) ──
   window.loadCustomersFromFirebase = async function() {
     try {
       const snap = await getDocs(collection(db, 'customers'));
@@ -1938,8 +1989,8 @@ function productSpecsHTML(p){
   const cs=p.customSpecs||{};
   const customRows=customFields.map(f=>row(f.label,cs[f.key])).join('');
   const customCard=customRows?`<div class="pm-spec-card">
-      <div class="pm-spec-icon"><svg class="is"><use href="${catObjForSpec.icon&&catObjForSpec.icon.startsWith('#')?catObjForSpec.icon:'#ic-info'}"/></svg></div>
-      <h4>Specification</h4>
+      <div class="pm-spec-icon">${window.catIconHTML(catObjForSpec.icon,20)}</div>
+      <h4>${catObjForSpec.label} Specification</h4>
       ${customRows}
     </div>`:'';
   // Frame Measurements box removed — redundant with the separate measurement box already shown elsewhere on the page.
@@ -1974,6 +2025,10 @@ function renderPM(p){
   const isC=p.category==='contact';
   const isA=p.category==='accessory';
   const isW=p.category==='watch';
+  // "শুধু সানগ্লাস" হিসেবে সেট করা প্রোডাক্টে Power/Plain Glass সিলেকশন স্টেপ স্কিপ হয়ে যাবে —
+  // এক্সেসরি/ঘড়ির মতো সরাসরি কোয়ান্টিটি সিলেক্ট করে অর্ডার করা যাবে, কোনো লেন্স অপশন ছাড়াই।
+  const isSunglassOnly=(p.category==='sunglass'&&!!p.sunglassOnly);
+  const isFrameLens=(p.category==='sunglass'||p.category==='power'||isC)&&!isSunglassOnly;
   const imgs=pmGalleryImages(p,0);
   ST.cur.galleryImgs=imgs;
   const opts=isC?
@@ -2071,11 +2126,11 @@ function renderPM(p){
         </div>`:''}
 
         <!-- Glass Type -->
-        ${(!isA&&!isW)?`<div style="font-size:.8rem;font-weight:600;margin-bottom:8px;color:var(--navy)">${isC?'Select Lens Type':'Select Glass Type'}</div>
+        ${isFrameLens?`<div style="font-size:.8rem;font-weight:600;margin-bottom:8px;color:var(--navy)">${isC?'Select Lens Type':'Select Glass Type'}</div>
         <div style="display:flex;gap:7px;margin-bottom:16px">${opts}</div>`:''}
 
-        <!-- Quantity (Accessories & Watch) -->
-        ${(isA||isW)?`<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <!-- Quantity (Accessories, Watch, and any new custom category) -->
+        ${!isFrameLens?`<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
           <span style="font-size:.8rem;font-weight:600;color:var(--navy)">Quantity</span>
           <div style="display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:50px;padding:4px 6px">
             <button onclick="changePmQty(-1)" style="width:28px;height:28px;border-radius:50%;border:none;background:var(--blue3);color:var(--blue);font-size:1rem;font-weight:800;cursor:pointer;display:grid;place-items:center">−</button>
@@ -2085,7 +2140,7 @@ function renderPM(p){
         </div>`:''}
 
         <!-- Continue button -->
-        <button class="bcnf" onclick="${(isA||isW)?'skipToAddrFromPM()':'proceedModal()'}">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
+        <button class="bcnf" onclick="${!isFrameLens?'skipToAddrFromPM()':'proceedModal()'}">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 
         <!-- About This Product — placed here (right column, under Continue)
              specifically to fill the empty space below the button on desktop -->
@@ -2901,6 +2956,20 @@ window.doTrackOrder=async function(){
   if(!phone){showToast('Please enter phone number','warn');return;}
   const res=document.getElementById('track-results');
   res.innerHTML='<div style="text-align:center;padding:30px;color:var(--gray);font-size:.84rem">Searching...</div>';
+  // সিকিউরিটি: আগে চেক করা হচ্ছে এই নাম্বারে কোনো অ্যাকাউন্ট আছে কিনা। অ্যাকাউন্ট না থাকলে
+  // সরাসরি অর্ডার দেখানো হবে না — অ্যাকাউন্ট খুলতে বলা হবে (Sign Up পেজে নাম্বারটা আগে থেকে বসানো থাকবে)।
+  // পুরো কাস্টমার লিস্ট টেনে না এনে সরাসরি এই একটা ফোন নাম্বারের ডকুমেন্ট খোঁজা হচ্ছে (প্রাইভেসি)।
+  const account=(window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(phone):null)
+    ||(ST.customers||[]).find(c=>c.phone===phone);
+  if(!account){
+    res.innerHTML=`<div style="text-align:center;padding:26px 14px;background:var(--white);border-radius:var(--r);border:1.5px solid var(--border)">
+      <svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg>
+      <p style="margin-top:10px;font-size:.84rem;color:var(--navy);font-weight:700">এই নাম্বারে কোনো অ্যাকাউন্ট খোলা নেই</p>
+      <p style="margin-top:4px;font-size:.76rem;color:var(--gray)">অর্ডার ট্র্যাক করতে হলে আগে একটা অ্যাকাউন্ট খুলে নিতে হবে</p>
+      <button class="bcnf" style="margin-top:14px" onclick="window._trackToSignupPhone='${phone.replace(/'/g,"\\'")}';showAuth('signup');setTimeout(()=>{const el=document.getElementById('sph');if(el)el.value=window._trackToSignupPhone;},50);">অ্যাকাউন্ট খুলুন</button>
+    </div>`;
+    return;
+  }
   let orders=[];
   if(window.loadOrdersByPhoneFromFirebase){
     orders=await window.loadOrdersByPhoneFromFirebase(phone);
@@ -3022,11 +3091,16 @@ window.proceedCartToOrder=function(){
 
 // ── AUTH ──
 window.showAuth=function(t='login'){document.getElementById('am').style.display='flex';swAuth(t);navPush('auth');updateInnerNav();};
-window.closeAuth=function(){document.getElementById('am').style.display='none';navPop();updateInnerNav();};
-window.swAuth=function(t){document.querySelectorAll('.atab2').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));document.getElementById('auth-l').style.display=t==='login'?'block':'none';document.getElementById('auth-s').style.display=t==='signup'?'block':'none';};
+window.closeAuth=function(){document.getElementById('am').style.display='none';navPop();updateInnerNav();window.doSignupBackToDetails&&window.doSignupBackToDetails();};
+window.swAuth=function(t){document.querySelectorAll('.atab2').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));document.getElementById('auth-l').style.display=t==='login'?'block':'none';document.getElementById('auth-s').style.display=t==='signup'?'block':'none';if(t==='signup'&&window.doSignupBackToDetails)window.doSignupBackToDetails();};
 window.doLogin=async function(){
   const ph=gv('lph'),pw=gv('lpw'),err=document.getElementById('lerr2');
-  const cu=ST.customers.find(c=>c.phone===ph);
+  err.style.display='none';
+  // পুরো কাস্টমার লিস্ট আর প্রিলোড করা হয় না (প্রাইভেসি সিকিউরিটির জন্য) — তাই এখানে সরাসরি
+  // Firebase থেকে এই একটা ফোন নাম্বারের ডকুমেন্ট খোঁজা হচ্ছে।
+  const btn=document.getElementById('login-btn');if(btn)btn.disabled=true;
+  const cu=(window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(ph):null)||ST.customers.find(c=>c.phone===ph);
+  if(btn)btn.disabled=false;
   if(!cu){err.style.display='block';err.textContent='Wrong phone or password';return;}
   const pwHash=await hashPass(pw);
   let ok=cu.password===pwHash;
@@ -3038,19 +3112,80 @@ window.doLogin=async function(){
   }
   if(!ok){err.style.display='block';err.textContent='Wrong phone or password';return;}
   ST.user=cu;
+  if(!ST.customers.find(c=>c.phone===cu.phone))ST.customers.push(cu);
   persistSession(cu.phone);
   closeAuth();showToast(`Welcome back, ${cu.name}!`,'ok');
 };
-window.doSignup=async function(){
-  const name=gv('sn'),ph=gv('sph'),pw=gv('spw'),err=document.getElementById('serr');
-  if(!name||!ph||!pw){err.style.display='block';err.textContent='All fields required';return;}
-  if(ST.customers.find(c=>c.phone===ph)){err.style.display='block';err.textContent='Phone already registered';return;}
+// ── SIGNUP — STEP 1: ডিটেলস যাচাই করে ইমেইলে ৬ সংখ্যার কোড পাঠানো ──
+window._signupOTP=null; // {code, name, phone, email, passHash, expires}
+window.doSignupBackToDetails=function(){
+  const s1=document.getElementById('auth-s-step1'),s2=document.getElementById('auth-s-step2');
+  if(s1)s1.style.display='block';if(s2)s2.style.display='none';
+  const err=document.getElementById('serr');if(err)err.style.display='none';
+  window._signupOTP=null;
+  clearTimeout(window._signupResendTimer);
+  const rb=document.getElementById('signup-resend-btn');if(rb){rb.disabled=false;rb.textContent='Resend code';}
+};
+window.doSignupSendOTP=async function(isResend){
+  const name=gv('sn'),ph=gv('sph'),email=gv('se'),pw=gv('spw'),err=document.getElementById('serr');
+  err.style.display='none';
+  if(!isResend){
+    if(!name||!ph||!email||!pw){err.style.display='block';err.textContent='All fields required';return;}
+    if(!/^\S+@\S+\.\S+$/.test(email)){err.style.display='block';err.textContent='সঠিক ইমেইল দিন';return;}
+    if(pw.length<4){err.style.display='block';err.textContent='পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে';return;}
+    const already=(window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(ph):null)||ST.customers.find(c=>c.phone===ph);
+    if(already){err.style.display='block';err.textContent='Phone already registered';return;}
+  }
+  if(!window.emailjs||!window.EMAILJS_PUBLIC_KEY||window.EMAILJS_PUBLIC_KEY==='YOUR_EMAILJS_PUBLIC_KEY'){
+    err.style.display='block';err.textContent='ইমেইল ভেরিফিকেশন এখনো সেটআপ করা হয়নি (EmailJS কী বসানো হয়নি)';return;
+  }
+  const btn=document.getElementById(isResend?'signup-resend-btn':'signup-send-otp-btn');
+  if(btn){btn.disabled=true;btn.textContent=isResend?'পাঠানো হচ্ছে...':'Sending...';}
+  const code=Math.floor(100000+Math.random()*900000).toString();
   const pwHash=await hashPass(pw);
-  const cu={id:'USR'+(Date.now()+'').slice(-6),name,phone:ph,password:pwHash,orders:[],createdAt:new Date().toISOString()};
+  try{
+    await emailjs.send(window.EMAILJS_SERVICE_ID, window.EMAILJS_TEMPLATE_ID, {
+      to_email:email, to_name:name, otp_code:code
+    });
+    window._signupOTP={code,name,phone:ph,email,passHash:pwHash,expires:Date.now()+10*60*1000};
+    document.getElementById('auth-s-step1').style.display='none';
+    document.getElementById('auth-s-step2').style.display='block';
+    document.getElementById('auth-s-email-shown').textContent=email;
+    const otpEl=document.getElementById('s-otp');if(otpEl){otpEl.value='';otpEl.focus();}
+    showToast(isResend?'নতুন কোড পাঠানো হয়েছে':'কোড পাঠানো হয়েছে','ok');
+    // ৬০ সেকেন্ড রিসেন্ড কুলডাউন — স্প্যাম/দ্রুত রিসেন্ড আটকাতে
+    const rb=document.getElementById('signup-resend-btn');
+    if(rb){
+      rb.disabled=true;let secs=60;rb.textContent=`Resend in ${secs}s`;
+      window._signupResendTimer=setInterval(()=>{secs--;if(secs<=0){clearInterval(window._signupResendTimer);rb.disabled=false;rb.textContent='Resend code';}else{rb.textContent=`Resend in ${secs}s`;}},1000);
+    }
+  }catch(e){
+    console.error('EmailJS error:',e);
+    err.style.display='block';err.textContent='কোড পাঠানো যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন';
+  }
+  if(btn){btn.disabled=false;btn.textContent=isResend?'Resend code':'Send Verification Code';}
+};
+// ── SIGNUP — STEP 2: কোড মিলিয়ে ফাইনাল অ্যাকাউন্ট তৈরি ──
+window.doSignupVerifyOTP=async function(){
+  const entered=gv('s-otp').trim();
+  const err=document.getElementById('serr');err.style.display='none';
+  const pend=window._signupOTP;
+  if(!pend){err.style.display='block';err.textContent='আগে কোড পাঠান';return;}
+  if(Date.now()>pend.expires){err.style.display='block';err.textContent='কোডের মেয়াদ শেষ — আবার পাঠান';return;}
+  if(entered!==pend.code){err.style.display='block';err.textContent='ভুল কোড — আবার চেষ্টা করুন';return;}
+  const cu={id:'USR'+(Date.now()+'').slice(-6),name:pend.name,phone:pend.phone,email:pend.email,password:pend.passHash,orders:[],createdAt:new Date().toISOString()};
+  if(window.saveCustomerToFirebase){const fbId=await window.saveCustomerToFirebase(cu);if(fbId){cu.fbId=fbId;cu.phone=fbId;}}
   ST.customers.push(cu);ST.user=cu;
-  if(window.saveCustomerToFirebase){const fbId=await window.saveCustomerToFirebase(cu);if(fbId)cu.fbId=fbId;}
   persistSession(cu.phone);
-  closeAuth();showToast(`Welcome, ${name}!`,'ok');
+  window._signupOTP=null;
+  closeAuth();showToast(`Welcome, ${cu.name}!`,'ok');
+  // Track Order থেকে "অ্যাকাউন্ট খুলুন" বাটনে চেপে সাইনআপ পেজে আসা হলে, অ্যাকাউন্ট খোলার সাথে
+  // সাথে আবার Track Order পেজে ফিরিয়ে নিয়ে গিয়ে ওই নাম্বারের অর্ডার দেখিয়ে দেওয়া হচ্ছে।
+  if(window._trackToSignupPhone){
+    const backPhone=window._trackToSignupPhone;window._trackToSignupPhone=null;
+    openTrackOrder(false);
+    setTimeout(()=>{const el=document.getElementById('track-phone');if(el){el.value=backPhone;doTrackOrder();}},80);
+  }
 };
 window.logoutUser=function(){ST.user=null;clearSession();showToast('Logged out','ok');};
 window.openAcc=async function(){
@@ -3132,14 +3267,30 @@ window.saveProfile=async function(){
   const pw=document.getElementById('pe-pass')?.value;
   const err=document.getElementById('pe-err');
   if(!name||!phone){err.style.display='block';err.textContent='Name and phone number required';return;}
-  if(phone!==ST.user.phone&&ST.customers.find(c=>c.phone===phone&&c.id!==ST.user.id)){err.style.display='block';err.textContent='This phone number is already in use';return;}
+  const oldPhone=ST.user.phone;
+  const phoneChanged=window.canonPhone?window.canonPhone(phone)!==window.canonPhone(oldPhone):(phone!==oldPhone);
+  if(phoneChanged){
+    const dupe=(window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(phone):null);
+    if(dupe){err.style.display='block';err.textContent='This phone number is already in use';return;}
+  }
   err.style.display='none';
   const cu=ST.customers.find(c=>c.id===ST.user.id)||ST.user;
   cu.name=name;cu.phone=phone;
   if(pw&&pw.trim()){cu.password=await hashPass(pw.trim());}
+  if(window.saveCustomerToFirebase){
+    const newFbId=await window.saveCustomerToFirebase(cu);
+    if(newFbId){
+      cu.phone=newFbId;
+      // ফোন নাম্বার বদলালে Firestore ডকুমেন্ট ID-ও বদলাতে হয় (ID = ফোন) — তাই নতুন
+      // নাম্বারে নতুন ডকুমেন্ট বানানোর পর পুরনো নাম্বারের ডকুমেন্টটা মুছে ফেলা হচ্ছে।
+      if(phoneChanged&&window.canonPhone&&window.canonPhone(oldPhone)!==newFbId&&window.deleteCustomerFromFirebase){
+        await window.deleteCustomerFromFirebase(window.canonPhone(oldPhone));
+      }
+      cu.fbId=newFbId;
+    }
+  }
   ST.user=cu;
   persistSession(cu.phone);
-  if(window.saveCustomerToFirebase)await window.saveCustomerToFirebase(cu);
   showToast('Profile saved!','ok');
   openAcc();
 };
@@ -4368,6 +4519,17 @@ function prodCard(p,isPreview){
           </button>
         </div>
         ${(p.category==='sunglass'||p.category==='power')&&p.sizes?`<div class="szr"><label>Lens</label><input class="szw" type="number" value="${p.sizes.lens}" oninput="stageProdSize('${p.id}','lens',this.value)"><label>Bridge</label><input class="szw" type="number" value="${p.sizes.bridge}" oninput="stageProdSize('${p.id}','bridge',this.value)"><label>Temple</label><input class="szw" type="number" value="${p.sizes.temple}" oninput="stageProdSize('${p.id}','temple',this.value)"></div>`:''}
+        ${p.category==='sunglass'?`<div style="margin-top:8px;padding:8px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
+          <label style="font-size:.65rem;font-weight:700;color:var(--navy);display:block;margin-bottom:5px">অর্ডার টাইপ</label>
+          <label style="display:flex;align-items:flex-start;gap:5px;font-size:.68rem;color:var(--navy);margin-bottom:5px;cursor:pointer">
+            <input type="radio" name="ap-sg-mode-${p.id}" ${!p.sunglassOnly?'checked':''} onchange="stageProdEdit('${p.id}','sunglassOnly',false)" style="margin-top:1px">
+            <span>গ্লাস সহ অর্ডার (Power/Plain Glass অপশন দেখাবে)</span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:5px;font-size:.68rem;color:var(--navy);cursor:pointer">
+            <input type="radio" name="ap-sg-mode-${p.id}" ${p.sunglassOnly?'checked':''} onchange="stageProdEdit('${p.id}','sunglassOnly',true)" style="margin-top:1px">
+            <span>শুধু সানগ্লাস (লেন্স/পাওয়ার অপশন থাকবে না)</span>
+          </label>
+        </div>`:''}
         <div style="margin-top:8px">
           <label style="font-size:.65rem;color:var(--gray);font-weight:700">কালার ভেরিয়েন্ট (+ প্রতি কালারের জন্য আলাদা মেইন ছবি)</label>
           <div style="margin:4px 0 6px">${colorVarBlocks||'<span style="font-size:.65rem;color:var(--gray2)">কোনো কালার নেই</span>'}</div>
@@ -4545,11 +4707,11 @@ window.openCategoryForm=function(index){
   const wrap=document.getElementById('catFormWrap');if(!wrap)return;
   wrap.style.display='block';
   if(index===null||index===undefined){
-    window._catStage={index:null,key:null,label:'',icon:CAT_ICON_PRESETS[0].id,subs:[],specFields:[],policy:{returnPolicy:'',warrantyTerms:'',careInstructions:''}};
+    window._catStage={index:null,key:null,label:'',icon:CAT_ICON_PRESETS[0].id,subs:[],specFields:[],legacy:false,policy:{returnPolicy:'',warrantyTerms:'',careInstructions:''}};
     document.getElementById('catFormTitle').textContent='নতুন মেইন ক্যাটাগরি';
   }else{
     const cat=ST.categories[index];
-    window._catStage={index,key:cat.key,label:cat.label,icon:cat.icon,subs:JSON.parse(JSON.stringify(cat.subs||[])),specFields:JSON.parse(JSON.stringify(cat.specFields||[])),policy:JSON.parse(JSON.stringify(cat.policy||{returnPolicy:'',warrantyTerms:'',careInstructions:''}))};
+    window._catStage={index,key:cat.key,label:cat.label,icon:cat.icon,subs:JSON.parse(JSON.stringify(cat.subs||[])),specFields:JSON.parse(JSON.stringify(cat.specFields||[])),legacy:!!cat.legacy,policy:JSON.parse(JSON.stringify(cat.policy||{returnPolicy:'',warrantyTerms:'',careInstructions:''}))};
     document.getElementById('catFormTitle').textContent='ক্যাটাগরি এডিট করুন';
   }
   const st=window._catStage;
@@ -4603,7 +4765,14 @@ window.removeCategorySub=function(i){
 window.renderCatSpecFieldsList=function(){
   const c=document.getElementById('catSpecFieldsList');if(!c||!window._catStage)return;
   const fields=window._catStage.specFields||[];
-  if(!fields.length){c.innerHTML='<p style="font-size:.7rem;color:var(--gray)">কোনো কাস্টম ফিল্ড নেই — শুধু "About This Product" ফ্রি-টেক্সট বক্স দেখাবে</p>';return;}
+  if(!fields.length){
+    if(window._catStage.legacy){
+      c.innerHTML='<p style="font-size:.7rem;color:var(--gray)">এই ক্যাটাগরির স্পেসিফিকেশন (Brand, Material, Lens Info, Watch Spec ইত্যাদি) এখানে না, বরং প্রতিটি প্রোডাক্ট এডিট করার সময় সরাসরি বসাতে হয় — তাই এখানে ফাঁকা দেখাচ্ছে, এটা স্বাভাবিক। চাইলে নিচে নতুন অতিরিক্ত কাস্টম ফিল্ডও যোগ করতে পারেন।</p>';
+    }else{
+      c.innerHTML='<p style="font-size:.7rem;color:var(--gray)">কোনো কাস্টম ফিল্ড নেই — শুধু "About This Product" ফ্রি-টেক্সট বক্স দেখাবে</p>';
+    }
+    return;
+  }
   c.innerHTML=fields.map((f,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
     <span style="flex:1;font-size:.76rem">${f.label}</span>
     <button onclick="removeCatSpecField(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;padding:2px"><svg class="ix" style="width:16px;height:16px"><use href="#ic-close"/></svg></button>
@@ -4885,9 +5054,9 @@ window.toggleCatDD=function(){
   btn.classList.toggle('open',open);
 };
 // ── ADD-PRODUCT FORM: ONE-STEP STAGING (images/colors/sizes set up before the product even exists) ──
-window._npStage={defaultImage:null,colorVariants:[],linkedCategories:[],sizes:{lens:52,bridge:18,temple:140},tryOnPng:null,tryOnPngSide:null,tryOnPngSide2:null,watchSpec:{caseSize:'',strapMaterial:'',movementType:'',waterResistance:''}};
+window._npStage={defaultImage:null,colorVariants:[],linkedCategories:[],sizes:{lens:52,bridge:18,temple:140},tryOnPng:null,tryOnPngSide:null,tryOnPngSide2:null,watchSpec:{caseSize:'',strapMaterial:'',movementType:'',waterResistance:''},sunglassOnly:false};
 function resetNPStage(){
-  window._npStage={defaultImage:null,colorVariants:[],linkedCategories:[],sizes:{lens:52,bridge:18,temple:140},tryOnPng:null,tryOnPngSide:null,tryOnPngSide2:null,watchSpec:{caseSize:'',strapMaterial:'',movementType:'',waterResistance:''}};
+  window._npStage={defaultImage:null,colorVariants:[],linkedCategories:[],sizes:{lens:52,bridge:18,temple:140},tryOnPng:null,tryOnPngSide:null,tryOnPngSide2:null,watchSpec:{caseSize:'',strapMaterial:'',movementType:'',waterResistance:''},sunglassOnly:false};
   const dp=document.getElementById('npdisc');if(dp)dp.value='';
   const prev=document.getElementById('np-disc-preview');if(prev)prev.textContent='';
 }
@@ -4932,6 +5101,7 @@ window.renderNPDynamicFields=function(){
   const hasWatchSpec=(cat==='watch');
   const hasColorVar=true;
   const hasLinkedCats=(cat==='accessory');
+  const isSunglassCat=(cat==='sunglass');
   let html='';
 
   html+=`<div style="margin-top:10px">
@@ -4949,6 +5119,21 @@ window.renderNPDynamicFields=function(){
         <input class="aoi" type="number" value="${stage.sizes.bridge}" placeholder="Bridge" oninput="window._npStage.sizes.bridge=+this.value" style="flex:1">
         <input class="aoi" type="number" value="${stage.sizes.temple}" placeholder="Temple" oninput="window._npStage.sizes.temple=+this.value" style="flex:1">
       </div>
+    </div>`;
+  }
+
+  if(isSunglassCat){
+    if(stage.sunglassOnly===undefined)stage.sunglassOnly=false;
+    html+=`<div style="margin-top:10px;padding:10px;background:var(--blue3);border-radius:var(--r3);border:1.5px dashed var(--blue4)">
+      <label style="font-size:.7rem;font-weight:700;color:var(--navy);display:block;margin-bottom:6px">অর্ডার টাইপ</label>
+      <label style="display:flex;align-items:flex-start;gap:6px;font-size:.72rem;color:var(--navy);margin-bottom:6px;cursor:pointer">
+        <input type="radio" name="np-sg-mode" ${!stage.sunglassOnly?'checked':''} onchange="window._npStage.sunglassOnly=false" style="margin-top:2px">
+        <span>গ্লাস সহ অর্ডার (Power/Plain Glass অপশন দেখাবে) — ডিফল্ট</span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:6px;font-size:.72rem;color:var(--navy);cursor:pointer">
+        <input type="radio" name="np-sg-mode" ${stage.sunglassOnly?'checked':''} onchange="window._npStage.sunglassOnly=true" style="margin-top:2px">
+        <span>শুধু সানগ্লাস (কোনো লেন্স/পাওয়ার অপশন থাকবে না)</span>
+      </label>
     </div>`;
   }
 
@@ -5115,7 +5300,8 @@ window.addProd=async function(){
       customSpecs:Object.assign({},stage.customSpecs||{}),
       tryOnPng:stage.tryOnPng||null,tryOnPngSide:stage.tryOnPngSide||null,tryOnPngSide2:stage.tryOnPngSide2||null,tryOnPngSideAnchorX:50,tryOnPngSideAnchorY:50,tryOnPngSide2AnchorX:50,tryOnPngSide2AnchorY:50,frameShape:null,
       sizes:(cat==='sunglass'||cat==='power')?{lens:stage.sizes.lens,bridge:stage.sizes.bridge,temple:stage.sizes.temple}:null,
-      watchSpec:cat==='watch'?{...stage.watchSpec}:null
+      watchSpec:cat==='watch'?{...stage.watchSpec}:null,
+      sunglassOnly:(cat==='sunglass')?!!stage.sunglassOnly:false
     };
     ST.products.push(p);laProds();renderProducts();
     ['npn','npp','npd'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
@@ -6018,7 +6204,9 @@ function initIntroVideo(){
   const txt=document.getElementById('intro-enter-txt');
   const tagline=document.getElementById('intro-tagline');
   if(!ov||!vid)return;
-  if(ST.settings.introVideoEnabled && ST.settings.introVideoUrl && !sessionStorage.getItem('gt_intro_seen')){
+  // ইন্ট্রো ভিডিও শুধু ওয়েবসাইটে দেখাবে — অ্যাডমিন প্যানেলের কোনো রুটে (#admin-...) কখনো না
+  const isAdminRoute=(window.location.hash||'').indexOf('#admin')===0;
+  if(!isAdminRoute && ST.settings.introVideoEnabled && ST.settings.introVideoUrl && !sessionStorage.getItem('gt_intro_seen')){
     vid.src=ST.settings.introVideoUrl;
     if(txt)txt.textContent=ST.settings.introVideoButtonText||'Enter Website';
     if(tagline){
@@ -6395,6 +6583,15 @@ window.delPrebook=async function(fbId){
 async function laCustomers(){const c=document.getElementById('acl');if(!c)return;if(window.loadCustomersFromFirebase){const fbC=await window.loadCustomersFromFirebase();if(fbC.length>0)ST.customers=fbC;}if(!ST.customers.length){c.innerHTML='<div class="ae">No customer accounts yet</div>';return;}c.innerHTML=ST.customers.map(cu=>`<div class="accrd" style="cursor:pointer" onclick="openCustomerDetail('${cu.id}')"><div class="acrh"><span>${cu.name}</span><div style="display:flex;align-items:center;gap:6px"><span style="font-size:.68rem;color:var(--gray)">${formatDateOnly(cu.createdAt)!=='—'?formatDateOnly(cu.createdAt):new Date().toLocaleDateString()}</span><button onclick="event.stopPropagation();resetCustomerPassword('${cu.id}')" style="background:var(--blue3);border:none;color:var(--blue);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Reset Password"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></button><button onclick="event.stopPropagation();delCustomer('${cu.id}')" style="background:var(--reds);border:none;color:var(--red);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Delete Customer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></div><div class="acrm">${cu.phone} — অর্ডার ডিটেলস দেখতে চাপুন <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><polyline points="9 18 15 12 9 6"/></svg></div></div>`).join('');}
 // Lets admin set a NEW password for a customer who forgot theirs — the old one is hashed and
 // unrecoverable by design, so this overwrites it rather than revealing anything.
+window.runCustomerMigration=async function(){
+  const btn=document.getElementById('migrate-cust-btn');
+  if(btn){btn.disabled=true;btn.textContent='মাইগ্রেট হচ্ছে...';}
+  const res=window.migrateCustomersToPhoneId?await window.migrateCustomersToPhoneId():{error:true};
+  if(btn){btn.disabled=false;btn.textContent='পুরনো কাস্টমার অ্যাকাউন্ট মাইগ্রেট করুন';}
+  if(res.error){showToast('মাইগ্রেশন ব্যর্থ হয়েছে — ইন্টারনেট/Firebase Rules চেক করুন','warn');return;}
+  showToast(`মাইগ্রেশন শেষ — ${res.migrated}টা আপডেট হয়েছে, ${res.skipped}টা আগে থেকেই ঠিক ছিল`,'ok');
+  laCustomers();
+};
 window.resetCustomerPassword=async function(id){
   const cu=ST.customers.find(c=>c.id===id);
   if(!cu)return;
@@ -6490,6 +6687,19 @@ window.togglePwd=function(btn){
 function handleHash(){
   const h=window.location.hash;
   const ms=document.getElementById('ms'),alp=document.getElementById('alp'),ap=document.getElementById('ap');
+  // এডমিন প্যানেলের কোনো রুটে গেলে ইন্ট্রো ভিডিও (যদি খোলা অবস্থায় থাকে) সাথে সাথে বন্ধ করে দিতে
+  // হবে — ইন্ট্রো ভিডিও শুধু ওয়েবসাইটের জন্য, অ্যাডমিন প্যানেলের জন্য না
+  if((h||'').indexOf('#admin')===0){
+    const introOv=document.getElementById('intro-video-ov');
+    if(introOv&&introOv.classList.contains('iv-show')){
+      sessionStorage.setItem('gt_intro_seen','1');
+      introOv.classList.remove('iv-show','iv-fade-out');
+      introOv.style.display='none';
+      document.body.classList.remove('gt-intro-active');
+      const introVid=document.getElementById('intro-video-el');
+      if(introVid){introVid.pause();introVid.removeAttribute('src');introVid.load();}
+    }
+  }
   // এডমিন লগইন করা অবস্থায় ব্যাক বাটন চাপলেও এডমিন প্যানেল থেকে বের হওয়া যাবে না —
   // শুধু "Logout" বাটনেই বের হওয়া যাবে (adminLogout() আগে adminLoggedIn=false করে তারপর hash বদলায়)
   if(ST.adminLoggedIn && h!=='#admin-dashboard'){
@@ -6535,10 +6745,15 @@ async function hashPass(pw){
 // ── LOGIN SESSION PERSISTENCE ──
 function persistSession(phone){ try{localStorage.setItem('gt_session_phone',phone);}catch(e){} }
 function clearSession(){ try{localStorage.removeItem('gt_session_phone');}catch(e){} }
-function restoreSession(){
+async function restoreSession(){
   try{
     const phone=localStorage.getItem('gt_session_phone');
-    if(phone){const cu=ST.customers.find(c=>c.phone===phone);if(cu)ST.user=cu;}
+    if(!phone)return;
+    // পুরো কাস্টমার লিস্ট প্রিলোড হয় না — শুধু সেশনে থাকা নাম্বারটার ডকুমেন্ট সরাসরি আনা হচ্ছে
+    const cu=window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(phone):null;
+    if(cu){ST.user=cu;if(!ST.customers.find(c=>c.phone===cu.phone))ST.customers.push(cu);}
+    // cu না পেলে সেশন মুছে ফেলা হচ্ছে না — মাইগ্রেশনের আগে সাময়িকভাবে না মেলাটা স্বাভাবিক,
+    // মাইগ্রেশনের পর পরের ভিজিটে ঠিকই লগইন অবস্থা ফিরে আসবে।
   }catch(e){}
 }
 
@@ -6865,15 +7080,20 @@ window.addEventListener('DOMContentLoaded',()=>{
       if(window.renderCatDD)window.renderCatDD();
       if(window.renderMenuCategories)window.renderMenuCategories();
       if(window.renderHomeCategorySections)window.renderHomeCategorySections();
-      if(window.laCategories && document.getElementById('ap') && document.getElementById('ap').style.display==='block'){laCategories();}
+      if(document.getElementById('ap') && document.getElementById('ap').style.display==='block'){
+        // ক্যাটাগরি Firebase থেকে দেরিতে লোড হয় (প্রোডাক্টের পরে), তাই প্রোডাক্ট লিস্টের প্রথম
+        // রেন্ডার তখনও পুরনো ৫টা ক্যাটাগরি দিয়েই হয়ে যায় — নতুন ক্যাটাগরির প্রোডাক্ট ভুলভাবে
+        // "অন্যান্য"-তে চলে যায়। ক্যাটাগরি লোড শেষ হওয়ার পর প্রোডাক্ট লিস্ট আবার রিফ্রেশ করা হচ্ছে।
+        if(window.laProds)laProds();
+        if(window.laCategories)laCategories();
+      }
     }
-    // Load customers from Firebase
-    if(window.loadCustomersFromFirebase){
-      const fbCusts=await window.loadCustomersFromFirebase();
-      if(fbCusts.length>0){ST.customers=fbCusts;}
-    }
+    // পুরো কাস্টমার লিস্ট আর এখানে প্রিলোড করা হয় না — এটাই ছিল সবচেয়ে বড় প্রাইভেসি সমস্যা
+    // (প্রতিটা ভিজিটরের ব্রাউজারে সব কাস্টমারের নাম/ফোন/পাসওয়ার্ড হ্যাশ চলে যেত)। এখন
+    // restoreSession() শুধু লগইন থাকা কাস্টমারের নিজের ডকুমেন্টটাই আনে (Firebase Rules-এও
+    // এখন এটাই লাগে, পুরো লিস্ট আনার permission এডমিন ছাড়া নেই)।
     if(window.flushPendingOrders)await window.flushPendingOrders();
-    restoreSession();
+    await restoreSession();
   }
   async function initApp(){
     await loadFromFirebase();
@@ -7124,14 +7344,37 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
     <div id="auth-s" style="display:none">
       <div class="aerr" id="serr"></div>
-      <div class="af2"><label>Full Name</label><input class="fi" id="sn" placeholder="Your name"></div>
-      <div class="af2"><label>Mobile Number</label><input class="fi" id="sph" placeholder="01XXXXXXXXX" type="tel"></div>
-      <div class="af2"><label>Password</label><div class="pwd-wrap"><input class="fi" id="spw" type="password" placeholder="Create password"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
-      <button class="bcnf" onclick="doSignup()">Create Account</button>
+      <div id="auth-s-step1">
+        <div class="af2"><label>Full Name</label><input class="fi" id="sn" placeholder="Your name"></div>
+        <div class="af2"><label>Mobile Number</label><input class="fi" id="sph" placeholder="01XXXXXXXXX" type="tel"></div>
+        <div class="af2"><label>Email <span style="color:var(--gray);font-weight:400">(ভেরিফিকেশন কোড এখানে যাবে)</span></label><input class="fi" id="se" placeholder="you@email.com" type="email"></div>
+        <div class="af2"><label>Password</label><div class="pwd-wrap"><input class="fi" id="spw" type="password" placeholder="Create password"><button type="button" class="pwd-toggle" onclick="togglePwd(this)"><svg class="is"><use href="#ic-eye"/></svg></button></div></div>
+        <button class="bcnf" id="signup-send-otp-btn" onclick="doSignupSendOTP()">Send Verification Code</button>
+      </div>
+      <div id="auth-s-step2" style="display:none">
+        <p style="font-size:.76rem;color:var(--gray);margin-bottom:10px">আপনার ইমেইলে (<strong id="auth-s-email-shown" style="color:var(--navy)"></strong>) একটা ৬ সংখ্যার কোড পাঠানো হয়েছে — এখানে বসান</p>
+        <div class="af2"><label>Verification Code</label><input class="fi" id="s-otp" placeholder="000000" maxlength="6" inputmode="numeric" style="letter-spacing:4px;font-weight:800;text-align:center"></div>
+        <button class="bcnf" onclick="doSignupVerifyOTP()">Verify &amp; Create Account</button>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <button type="button" style="background:none;border:none;color:var(--gray);font-size:.7rem;cursor:pointer" onclick="doSignupBackToDetails()">← Edit details</button>
+          <button type="button" id="signup-resend-btn" style="background:none;border:none;color:var(--blue);font-size:.7rem;font-weight:700;cursor:pointer" onclick="doSignupSendOTP(true)">Resend code</button>
+        </div>
+      </div>
     </div>
     <button style="display:block;margin:10px auto 0;background:none;border:none;color:var(--gray);font-size:.72rem;cursor:pointer" onclick="closeAuth()">Cancel</button>
   </div>
 </div>
+
+<!-- EmailJS — সাইনআপ ইমেইল ভেরিফিকেশন কোড পাঠানোর জন্য (নিচের ৩টা মান EmailJS ড্যাশবোর্ড থেকে বসাতে হবে) -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  window.EMAILJS_PUBLIC_KEY  = 'MQ90SWCvt7hILnn6Y';
+  window.EMAILJS_SERVICE_ID  = 'service_wdar5v3';
+  window.EMAILJS_TEMPLATE_ID = 'template_gkl6bhv';
+  if(window.emailjs && window.EMAILJS_PUBLIC_KEY && window.EMAILJS_PUBLIC_KEY!=='YOUR_EMAILJS_PUBLIC_KEY'){
+    emailjs.init({ publicKey: window.EMAILJS_PUBLIC_KEY });
+  }
+</script>
 
 <!-- LIVE NEW-ORDER ALERT (toast) + scroll-to-top pill, shown while admin panel is open -->
 <div id="new-order-toast" onclick="handleNewOrderToastClick()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="new-order-toast-text">নতুন অর্ডার এসেছে!</span></div>
@@ -7598,7 +7841,13 @@ window.addEventListener('DOMContentLoaded',()=>{
       <p style="font-size:.68rem;color:var(--gray);margin-top:8px">Recommended: MP4, vertical/landscape, under 15MB, 6–12 সেকেন্ড দৈর্ঘ্য দ্রুত লোডিং এর জন্য ভালো।</p>
     </div>
   </div>
-  <div class="asec2" id="ascust"><h2 class="ast">Customer Accounts</h2><div id="acl"></div></div>
+  <div class="asec2" id="ascust"><h2 class="ast">Customer Accounts</h2>
+    <div style="background:var(--blue3);border:1.5px dashed var(--blue4);border-radius:var(--r2);padding:10px 12px;margin-bottom:12px">
+      <div style="font-size:.72rem;color:var(--navy);margin-bottom:6px">সিকিউরিটি আপডেট: পুরনো কাস্টমার অ্যাকাউন্টগুলো নতুন সিস্টেমে আনতে একবার এই বাটনে চাপ দিন (একবার চাপলেই যথেষ্ট, বারবার চাপলেও সমস্যা নেই)।</div>
+      <button onclick="runCustomerMigration()" id="migrate-cust-btn" style="background:var(--blue);color:#fff;border:none;border-radius:var(--r3);padding:7px 12px;font-family:var(--ff);font-weight:700;font-size:.72rem;cursor:pointer">পুরনো কাস্টমার অ্যাকাউন্ট মাইগ্রেট করুন</button>
+    </div>
+    <div id="acl"></div>
+  </div>
   <div class="asec2" id="aspbk"><h2 class="ast">Out-of-Stock Pre-Books</h2><div id="pbkl"></div></div>
   <div class="asec2" id="asrev">
     <h2 class="ast">Customer Reviews</h2>
