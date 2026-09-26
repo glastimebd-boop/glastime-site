@@ -1214,8 +1214,51 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 .atb-btn{background:none;border:none;color:rgba(255,255,255,.55);padding:0 10px;height:48px;cursor:pointer;font-family:var(--ff);font-weight:700;font-size:.76rem;border-bottom:3px solid transparent;display:flex;align-items:center;gap:4px;transition:var(--ease);white-space:nowrap;flex-shrink:0;position:relative;}
 .atb-btn:hover,.atb-btn.on{color:#fff;border-bottom-color:var(--blue);}
 .alo-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:5px 10px;border-radius:var(--r3);cursor:pointer;font-weight:700;font-size:.72rem;display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;}
+.atb-hdr-search-wrap{display:none;}
+/* ── ডেস্কটপ এডমিন লেআউট: বাম পাশে ফিক্সড সাইডবার, হেডারে মাঝখানে সার্চ, প্রোডাক্ট পেজে দ্বিতীয় সাইডবার ── */
+@media(min-width:980px){
+  .atb-nav{
+    display:flex!important;flex-direction:column;gap:0;
+    position:fixed;left:0;top:48px;bottom:0;width:220px;
+    background:var(--navy);overflow-y:auto;padding:8px 0;z-index:490;
+  }
+  .atb-nav .atb-btn{width:100%;height:44px;padding:0 18px;justify-content:flex-start;border-bottom:none;border-left:3px solid transparent;}
+  .atb-nav .atb-btn:hover,.atb-nav .atb-btn.on{border-bottom-color:transparent;border-left-color:var(--blue);background:rgba(255,255,255,.06);}
+  .atb-hdr-search-wrap{
+    display:flex;align-items:center;gap:8px;flex:1;max-width:440px;margin:0 auto;
+    background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;
+    padding:0 16px;height:36px;color:rgba(255,255,255,.55);transition:var(--ease);
+  }
+  .atb-hdr-search-wrap:focus-within{background:rgba(255,255,255,.14);border-color:var(--blue);color:#fff;}
+  .atb-hdr-search-wrap .is{width:15px;height:15px;flex-shrink:0;}
+  .atb-hdr-search{background:none;border:none;outline:none;color:#fff;font-family:var(--ff);font-size:.8rem;flex:1;min-width:0;}
+  .atb-hdr-search::placeholder{color:rgba(255,255,255,.4);}
+  .asec2{margin-left:220px;margin-right:0;max-width:900px;padding:22px 28px;}
+  #ao-search-toggle{display:none!important;}
+  #ao-search-wrap{display:none!important;}
+
+  #asprod{margin-left:430px!important;padding:22px 28px 22px 0;}
+  .prod-side{
+    display:flex!important;flex-direction:column;
+    position:fixed;left:220px;top:48px;bottom:0;width:210px;
+    background:var(--white);border-right:1.5px solid var(--border);overflow-y:auto;
+    padding:16px 0;z-index:480;
+  }
+  .prod-side-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 18px;background:none;border:none;text-align:left;font-family:var(--ff);font-size:.78rem;font-weight:700;color:var(--navy);cursor:pointer;border-left:3px solid transparent;white-space:nowrap;}
+  .prod-side-btn:hover{background:var(--blue3);}
+  .prod-side-btn.on{background:var(--blue3);color:var(--blue);border-left-color:var(--blue);}
+  .prod-side-btn .is,.prod-side-btn .ix{flex-shrink:0;}
+  .prod-side-count{margin-left:auto;font-size:.64rem;background:var(--bg);color:var(--gray);padding:1px 7px;border-radius:20px;font-weight:800;flex-shrink:0;}
+  .prod-side-sep{height:1px;background:var(--border);margin:10px 18px;flex-shrink:0;}
+  #asprod>.ast{display:none;}
+  #prod-empty{display:block;text-align:center;color:var(--gray);font-size:.86rem;padding:90px 20px;}
+  #prod-feed-box,#prod-add-box,#apl{display:none;}
+  #prod-feed-box.show,#prod-add-box.show,#apl.show{display:block;}
+}
 .asec2{display:none;padding:16px 14px;max-width:780px;margin:0 auto;}
 .asec2.on{display:block;}
+.prod-side{display:none;}
+#prod-empty{display:none;}
 .ast{font-size:1.1rem;font-weight:800;margin-bottom:12px;color:var(--navy);}
 .aoc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:18px;box-shadow:var(--sh1);}
 .aoh{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-bottom:9px;border-bottom:1.5px dashed var(--border2);}
@@ -4919,11 +4962,33 @@ window.renderMenuCategories=function(){
   }).join('');
 };
 
-function laProds(){
+window._prodDesktopCatIdx=null; // null = ডেস্কটপে কোনো নির্দিষ্ট ক্যাটাগরি সিলেক্ট করা নেই (মোবাইলে অপ্রাসঙ্গিক)
+function laProds(filterIdx){
+  // ডেস্কটপে যদি আগে থেকে কোনো ক্যাটাগরি খোলা থাকে, আর্গুমেন্ট ছাড়া কল হলেও (যেমন প্রোডাক্ট
+  // এডিট করার পর ডেটা রিফ্রেশ করতে) সেই একই ক্যাটাগরিই আবার দেখানো হবে, পুরো লিস্টে ফিরে যাবে না।
+  if(filterIdx===undefined&&window._prodDesktopCatIdx!==null)filterIdx=window._prodDesktopCatIdx;
+  if(window.renderProdSideCats)window.renderProdSideCats();
   const c=document.getElementById('apl');
   if(!ST.products.length){c.innerHTML='<div class="ae">কোনো প্রোডাক্ট নেই</div>';return;}
-  // Remember which accordions were open before re-render
   const cats=flatCategories();
+  const known=cats.map(cat=>cat.key+'-'+cat.sub);
+  const others=ST.products.filter(p=>!known.includes(p.category+'-'+p.subCategory));
+
+  if(filterIdx!==undefined&&filterIdx!==null){
+    // ডেস্কটপ: বাম দিকের দ্বিতীয় সাইডবার থেকে বেছে নেওয়া একটামাত্র ক্যাটাগরির প্রোডাক্ট দেখানো
+    let label,icon,prods;
+    if(filterIdx==='other'){label='অন্যান্য';icon=null;prods=others;}
+    else{
+      const cat=cats[filterIdx];
+      if(!cat){c.innerHTML='';return;}
+      label=cat.label;icon=cat.icon;prods=ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub);
+    }
+    c.innerHTML=`<h3 style="font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px">${icon?window.catIconHTML(icon,18):'<svg class="is"><use href="#ic-grid"/></svg>'} ${label} <span class="cat-acc-count">${prods.length}টি</span></h3>
+      ${prods.length?prods.map(p=>prodCard(p)).join(''):'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}`;
+    return;
+  }
+
+  // মোবাইল (ও ডেস্কটপে কোনো ফিল্টার সিলেক্ট না করা অবস্থায়): সব ক্যাটাগরি অ্যাকর্ডিয়ন আকারে
   const openIds=new Set(Array.from(document.querySelectorAll('.cat-acc-body.open')).map(el=>el.id));
   let html='';
   cats.forEach((cat,i)=>{
@@ -4940,8 +5005,6 @@ function laProds(){
       </div>
     </div>`;
   });
-  const known=cats.map(cat=>cat.key+'-'+cat.sub);
-  const others=ST.products.filter(p=>!known.includes(p.category+'-'+p.subCategory));
   if(others.length){
     const id='catacc-other';
     const isOpen=openIds.has(id+'-body');
@@ -4955,6 +5018,58 @@ function laProds(){
   }
   c.innerHTML=html;
 }
+// ── ডেস্কটপ Products পেজের দ্বিতীয় সাইডবার: Add Product / Catalog Feed / প্রতিটা ক্যাটাগরি ──
+window.renderProdSideCats=function(){
+  const wrap=document.getElementById('prod-side-cats');
+  if(!wrap)return;
+  const cats=flatCategories();
+  const known=cats.map(cat=>cat.key+'-'+cat.sub);
+  let html='';
+  cats.forEach((cat,i)=>{
+    const cnt=ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub).length;
+    html+=`<button type="button" class="prod-side-btn prod-side-cat-btn" data-idx="${i}" onclick="showProdPane('cat',${i})">${window.catIconHTML(cat.icon,15)} <span>${cat.label}</span><span class="prod-side-count">${cnt}</span></button>`;
+  });
+  const othersCount=ST.products.filter(p=>!known.includes(p.category+'-'+p.subCategory)).length;
+  if(othersCount){
+    html+=`<button type="button" class="prod-side-btn prod-side-cat-btn" data-idx="other" onclick="showProdPane('cat','other')"><svg class="is"><use href="#ic-grid"/></svg> <span>অন্যান্য</span><span class="prod-side-count">${othersCount}</span></button>`;
+  }
+  wrap.innerHTML=html;
+  document.querySelectorAll('.prod-side-btn').forEach(b=>b.classList.remove('on'));
+  if(window._prodDesktopCatIdx!==null){
+    const btn=wrap.querySelector(`.prod-side-cat-btn[data-idx="${window._prodDesktopCatIdx}"]`);
+    if(btn)btn.classList.add('on');
+  }else{
+    const addBtn=document.getElementById('prod-side-add-btn'),feedBtn=document.getElementById('prod-side-feed-btn');
+    if(window._prodDesktopPane==='add'&&addBtn)addBtn.classList.add('on');
+    if(window._prodDesktopPane==='feed'&&feedBtn)feedBtn.classList.add('on');
+  }
+};
+window._prodDesktopPane=null; // 'add' | 'feed' | null(=empty), শুধু ডেস্কটপে প্রাসঙ্গিক
+window.showProdPane=function(which,idx){
+  const emptyEl=document.getElementById('prod-empty');
+  const feedEl=document.getElementById('prod-feed-box');
+  const addEl=document.getElementById('prod-add-box');
+  const aplEl=document.getElementById('apl');
+  if(feedEl)feedEl.classList.remove('show');
+  if(addEl)addEl.classList.remove('show');
+  if(aplEl)aplEl.classList.remove('show');
+  if(emptyEl)emptyEl.style.display='none';
+  if(which==='add'){
+    window._prodDesktopCatIdx=null;window._prodDesktopPane='add';
+    if(addEl)addEl.classList.add('show');
+  }else if(which==='feed'){
+    window._prodDesktopCatIdx=null;window._prodDesktopPane='feed';
+    if(feedEl)feedEl.classList.add('show');
+  }else if(which==='cat'){
+    window._prodDesktopCatIdx=idx;window._prodDesktopPane=null;
+    if(aplEl)aplEl.classList.add('show');
+    laProds(idx);
+  }else{
+    window._prodDesktopCatIdx=null;window._prodDesktopPane=null;
+    if(emptyEl)emptyEl.style.display='block';
+  }
+  if(window.renderProdSideCats)window.renderProdSideCats();
+};
 window.toggleCatAcc=function(id){
   const body=document.getElementById(id+'-body');
   const chev=document.getElementById(id+'-chev');
@@ -6743,7 +6858,23 @@ window.addEventListener('hashchange',handleHash);
 
 // ── TOAST ──
 window.showToast=function(msg,type='ok'){const t=document.createElement('div');const cls={ok:'tok',warn:'twn',err:'terr'}[type]||'tok';t.className=`toast ${cls}`;t.innerHTML=`<svg class="ix"><use href="#ic-${type==='ok'?'check':'alert'}"/></svg> ${msg}`;document.body.appendChild(t);setTimeout(()=>t.style.opacity='1',10);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),320);},2400);};
-window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();}else{ST._expandedOrderIds=new Set();}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();};
+window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value=ST._orderSearchQuery||'';}else{ST._expandedOrderIds=new Set();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value='';}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();};
+// ── হেডারের (ডেস্কটপ) সার্চ বার — Orders পেজের পুরনো সার্চ বক্সের কাজটাই করে, যে ট্যাবেই থাকুন
+// না কেন সরাসরি Orders ট্যাবে নিয়ে গিয়ে ফোন নাম্বার/অর্ডার আইডি দিয়ে সার্চ করে দেয়।
+window.adminHeaderSearch=function(val){
+  ST._orderSearchQuery=val;
+  const ordSec=document.getElementById('asord');
+  if(ordSec&&!ordSec.classList.contains('on')){
+    document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));
+    document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));
+    ordSec.classList.add('on');
+    const ordBtn=document.querySelector('.atb-btn[data-tab="ord"]');
+    if(ordBtn)ordBtn.classList.add('on');
+    ST._expandedOrderIds=new Set();
+    laOrders();
+  }
+  if(typeof renderOrdersList==='function')renderOrdersList();
+};
 function gv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
 function gvEl(id){const e=document.getElementById(id);return e?e.value:'';}
 function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -7547,17 +7678,23 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div class="atb">
     <span class="brand-font js-light-logo-text" style="font-size:.85rem;font-weight:800;color:#fff;letter-spacing:2px;margin-right:28px;flex-shrink:0">GLASTIME</span>
     <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:29px;object-fit:contain;margin-right:28px;flex-shrink:0">
-    <button class="atb-btn on" onclick="swAdminTab('dash',this)"><svg class="ix"><use href="#ic-chart"/></svg> Dashboard</button>
-    <button class="atb-btn" onclick="swAdminTab('ord',this)"><svg class="ix"><use href="#ic-package"/></svg> Orders<span id="ord-tab-badge" class="atb-badge" style="display:none">0</span></button>
-    <button class="atb-btn" onclick="swAdminTab('prod',this)"><svg class="ix"><use href="#ic-glasses"/></svg> Products</button>
-    <button class="atb-btn" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Banners</button>
-    <button class="atb-btn" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
-    <button class="atb-btn" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
-    <button class="atb-btn" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-video"/></svg> Intro Video</button>
-    <button class="atb-btn" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
-    <button class="atb-btn" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
-    <button class="atb-btn" onclick="swAdminTab('set',this)"><svg class="ix"><use href="#ic-settings"/></svg> Settings</button>
-    <button class="atb-btn" onclick="swAdminTab('rev',this)"><svg class="ix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Reviews</button>
+    <div class="atb-hdr-search-wrap">
+      <svg class="is"><use href="#ic-search"/></svg>
+      <input type="text" id="admin-hdr-search" class="atb-hdr-search" placeholder="Order ID বা ফোন নাম্বার দিয়ে সার্চ করুন..." oninput="adminHeaderSearch(this.value)" autocomplete="off">
+    </div>
+    <nav class="atb-nav" id="atb-nav">
+      <button class="atb-btn on" data-tab="dash" onclick="swAdminTab('dash',this)"><svg class="ix"><use href="#ic-chart"/></svg> Dashboard</button>
+      <button class="atb-btn" data-tab="ord" onclick="swAdminTab('ord',this)"><svg class="ix"><use href="#ic-package"/></svg> Orders<span id="ord-tab-badge" class="atb-badge" style="display:none">0</span></button>
+      <button class="atb-btn" data-tab="prod" onclick="swAdminTab('prod',this)"><svg class="ix"><use href="#ic-glasses"/></svg> Products</button>
+      <button class="atb-btn" data-tab="ban" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Banners</button>
+      <button class="atb-btn" data-tab="brand" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
+      <button class="atb-btn" data-tab="cat" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
+      <button class="atb-btn" data-tab="intro" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-video"/></svg> Intro Video</button>
+      <button class="atb-btn" data-tab="cust" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
+      <button class="atb-btn" data-tab="pbk" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
+      <button class="atb-btn" data-tab="set" onclick="swAdminTab('set',this)"><svg class="ix"><use href="#ic-settings"/></svg> Settings</button>
+      <button class="atb-btn" data-tab="rev" onclick="swAdminTab('rev',this)"><svg class="ix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Reviews</button>
+    </nav>
     <button class="alo-btn" onclick="adminLogout()"><svg class="ix"><use href="#ic-logout"/></svg> Logout</button>
   </div>
   <div class="asec2 on" id="asdash">
@@ -7650,12 +7787,20 @@ window.addEventListener('DOMContentLoaded',()=>{
   </div>
   <div class="asec2" id="asprod">
     <h2 class="ast">Products</h2>
-    <div class="sc" style="margin-bottom:14px">
+    <nav class="prod-side" id="prod-side">
+      <button type="button" class="prod-side-btn" id="prod-side-add-btn" onclick="showProdPane('add')"><svg class="is"><use href="#ic-plus"/></svg> <span>Add Product</span></button>
+      <button type="button" class="prod-side-btn" id="prod-side-feed-btn" onclick="showProdPane('feed')"><svg class="is"><use href="#ic-package"/></svg> <span>Catalog Feed</span></button>
+      <div class="prod-side-sep"></div>
+      <div id="prod-side-cats"></div>
+    </nav>
+    <div class="prod-main" id="prod-main">
+    <div id="prod-empty">বাম পাশের মেনু থেকে একটা ক্যাটাগরি অথবা "Add Product" বেছে নিন</div>
+    <div class="sc" id="prod-feed-box" style="margin-bottom:14px">
       <h3><svg class="is"><use href="#ic-package"/></svg> Facebook Catalog Feed</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">Meta Commerce Manager-এ আপলোড করার জন্য সব প্রোডাক্টের একটা CSV ফাইল তৈরি করে ডাউনলোড করুন। "link" কলামে প্রতিটা প্রোডাক্টের নিজস্ব সরাসরি লিংক থাকবে।</p>
       <button class="bcnf" style="max-width:260px" onclick="exportProductFeedCSV()"><svg class="is"><use href="#ic-package"/></svg> Export Product Feed (CSV)</button>
     </div>
-    <div class="npb"><h3><svg class="is"><use href="#ic-plus"/></svg> Add New Product</h3>
+    <div class="npb" id="prod-add-box"><h3><svg class="is"><use href="#ic-plus"/></svg> Add New Product</h3>
       <div style="margin-bottom:10px">
         <div style="font-size:.72rem;font-weight:700;color:var(--navy);margin-bottom:6px">ক্যাটাগরি বেছে নিন</div>
         <div class="cat-dd-wrap" id="cat-dd-wrap">
@@ -7679,6 +7824,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="bblk" id="add-prod-btn" style="background:var(--gold);color:var(--navy)" onclick="addProd()"><svg class="is"><use href="#ic-plus"/></svg> Add Product</button>
     </div>
     <div id="apl"></div>
+    </div>
   </div>
   <div class="asec2" id="asban">
     <h2 class="ast">Hero Banners</h2>
