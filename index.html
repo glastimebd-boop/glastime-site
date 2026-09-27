@@ -1215,46 +1215,8 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 .atb-btn:hover,.atb-btn.on{color:#fff;border-bottom-color:var(--blue);}
 .alo-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:5px 10px;border-radius:var(--r3);cursor:pointer;font-weight:700;font-size:.72rem;display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;}
 .atb-hdr-search-wrap{display:none;}
-/* ── ডেস্কটপ এডমিন লেআউট: বাম পাশে ফিক্সড সাইডবার, হেডারে মাঝখানে সার্চ, প্রোডাক্ট পেজে দ্বিতীয় সাইডবার ── */
-@media(min-width:980px){
-  .atb-nav{
-    display:flex!important;flex-direction:column;gap:0;
-    position:fixed;left:0;top:48px;bottom:0;width:220px;
-    background:var(--navy);overflow-y:auto;padding:8px 0;z-index:490;
-  }
-  .atb-nav .atb-btn{width:100%;height:44px;padding:0 18px;justify-content:flex-start;border-bottom:none;border-left:3px solid transparent;}
-  .atb-nav .atb-btn:hover,.atb-nav .atb-btn.on{border-bottom-color:transparent;border-left-color:var(--blue);background:rgba(255,255,255,.06);}
-  .atb-hdr-search-wrap{
-    display:flex;align-items:center;gap:8px;flex:1;max-width:440px;margin:0 auto;
-    background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;
-    padding:0 16px;height:36px;color:rgba(255,255,255,.55);transition:var(--ease);
-  }
-  .atb-hdr-search-wrap:focus-within{background:rgba(255,255,255,.14);border-color:var(--blue);color:#fff;}
-  .atb-hdr-search-wrap .is{width:15px;height:15px;flex-shrink:0;}
-  .atb-hdr-search{background:none;border:none;outline:none;color:#fff;font-family:var(--ff);font-size:.8rem;flex:1;min-width:0;}
-  .atb-hdr-search::placeholder{color:rgba(255,255,255,.4);}
-  .asec2{margin-left:220px;margin-right:0;max-width:900px;padding:22px 28px;}
-  #ao-search-toggle{display:none!important;}
-  #ao-search-wrap{display:none!important;}
 
-  #asprod{margin-left:430px!important;padding:22px 28px 22px 0;}
-  .prod-side{
-    display:flex!important;flex-direction:column;
-    position:fixed;left:220px;top:48px;bottom:0;width:210px;
-    background:var(--white);border-right:1.5px solid var(--border);overflow-y:auto;
-    padding:16px 0;z-index:480;
-  }
-  .prod-side-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 18px;background:none;border:none;text-align:left;font-family:var(--ff);font-size:.78rem;font-weight:700;color:var(--navy);cursor:pointer;border-left:3px solid transparent;white-space:nowrap;}
-  .prod-side-btn:hover{background:var(--blue3);}
-  .prod-side-btn.on{background:var(--blue3);color:var(--blue);border-left-color:var(--blue);}
-  .prod-side-btn .is,.prod-side-btn .ix{flex-shrink:0;}
-  .prod-side-count{margin-left:auto;font-size:.64rem;background:var(--bg);color:var(--gray);padding:1px 7px;border-radius:20px;font-weight:800;flex-shrink:0;}
-  .prod-side-sep{height:1px;background:var(--border);margin:10px 18px;flex-shrink:0;}
-  #asprod>.ast{display:none;}
-  #prod-empty{display:block;text-align:center;color:var(--gray);font-size:.86rem;padding:90px 20px;}
-  #prod-feed-box,#prod-add-box,#apl{display:none;}
-  #prod-feed-box.show,#prod-add-box.show,#apl.show{display:block;}
-}
+.atb-nav{display:contents;}
 .asec2{display:none;padding:16px 14px;max-width:780px;margin:0 auto;}
 .asec2.on{display:block;}
 .prod-side{display:none;}
@@ -1325,6 +1287,19 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 .cat-acc-chev.rot{transform:rotate(180deg);}
 .cat-acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 12px;}
 .cat-acc-body.open{max-height:200000px;padding:12px;}
+/* ── প্রোডাক্ট কমপ্যাক্ট গ্রিড: ছোট থাম্বনেইল কার্ড, ক্লিক করলে নিচের পুরো এডিট ফর্ম খোলে (মোবাইল+ডেস্কটপ) ── */
+.apc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
+.apc-item.open{grid-column:1/-1;}
+.apc-compact{display:flex;flex-direction:column;width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);padding:7px;cursor:pointer;font-family:var(--ff);text-align:left;transition:.15s;}
+.apc-compact:hover{border-color:var(--blue);}
+.apc-item.open .apc-compact{display:none;}
+.apc-compact-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;background:var(--bg2);margin-bottom:5px;}
+.apc-compact-noimg{display:flex;align-items:center;justify-content:center;color:var(--gray);}
+.apc-compact-noimg svg{width:22px;height:22px;}
+.apc-compact-name{font-size:.66rem;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.apc-compact-price{font-size:.7rem;font-weight:800;color:var(--blue);margin-top:2px;}
+.apc-full{display:none;}
+.apc-item.open .apc-full{display:block;}
 .apc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:7px;display:flex;flex-direction:column;gap:0;}
 .apc-foot{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
 .apc-save{flex:1;background:var(--green);color:#fff;border:none;border-radius:var(--r3);padding:9px;font-family:var(--ff);font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
@@ -1564,6 +1539,52 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 }
 @media(min-width:980px){
   .pg{grid-template-columns:repeat(4,1fr);}
+}
+/* ── ডেস্কটপ এডমিন লেআউট: বাম পাশে ফিক্সড সাইডবার, হেডারে মাঝখানে সার্চ, প্রোডাক্ট পেজে দ্বিতীয় সাইডবার ── */
+@media(min-width:980px){
+  .atb-nav{
+    display:flex!important;flex-direction:column;gap:0;
+    position:fixed;left:0;top:48px;bottom:0;width:220px;
+    background:var(--navy);overflow-y:auto;padding:8px 0;z-index:490;
+  }
+  .atb-nav .atb-btn{width:100%;height:44px;padding:0 18px;justify-content:flex-start;border-bottom:none;border-left:3px solid transparent;}
+  .atb-nav .atb-btn:hover,.atb-nav .atb-btn.on{border-bottom-color:transparent;border-left-color:var(--blue);background:rgba(255,255,255,.06);}
+  .atb-hdr-search-wrap{
+    display:flex;align-items:center;gap:8px;flex:1;max-width:440px;margin:0 auto;
+    background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:999px;
+    padding:0 16px;height:36px;color:rgba(255,255,255,.55);transition:var(--ease);
+  }
+  .atb-hdr-search-wrap:focus-within{background:rgba(255,255,255,.14);border-color:var(--blue);color:#fff;}
+  .atb-hdr-search-wrap .is{width:15px;height:15px;flex-shrink:0;}
+  .atb-hdr-search{background:none;border:none;outline:none;color:#fff;font-family:var(--ff);font-size:.8rem;flex:1;min-width:0;}
+  .atb-hdr-search::placeholder{color:rgba(255,255,255,.4);}
+  .asec2{margin-left:220px;margin-right:0;max-width:900px;padding:22px 28px;}
+  #ao-search-toggle{display:none!important;}
+  #ao-search-wrap{display:none!important;}
+
+  #asprod{margin-left:430px!important;padding:22px 28px 22px 0;}
+  .prod-side{
+    display:flex!important;flex-direction:column;
+    position:fixed;left:220px;top:48px;bottom:0;width:210px;
+    background:var(--white);border-right:1.5px solid var(--border);overflow-y:auto;
+    padding:16px 0;z-index:480;
+  }
+  .prod-side-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 18px;background:none;border:none;text-align:left;font-family:var(--ff);font-size:.78rem;font-weight:700;color:var(--navy);cursor:pointer;border-left:3px solid transparent;white-space:nowrap;}
+  .prod-side-btn:hover{background:var(--blue3);}
+  .prod-side-btn.on{background:var(--blue3);color:var(--blue);border-left-color:var(--blue);}
+  .prod-side-btn .is,.prod-side-btn .ix{flex-shrink:0;}
+  .prod-side-count{margin-left:auto;font-size:.64rem;background:var(--bg);color:var(--gray);padding:1px 7px;border-radius:20px;font-weight:800;flex-shrink:0;}
+  .prod-side-sep{height:1px;background:var(--border);margin:10px 18px;flex-shrink:0;}
+  #asprod>.ast{display:none;}
+  #prod-empty{display:block;text-align:center;color:var(--gray);font-size:.86rem;padding:90px 20px;}
+  #prod-feed-box,#prod-add-box,#apl{display:none;}
+  #prod-feed-box.show,#prod-add-box.show,#apl.show{display:block;}
+
+  /* ── Orders পেজের দ্বিতীয় সাইডবার (স্ট্যাটাস ফিল্টার + বাল্ক প্রিন্ট বাটন) — .prod-side ক্লাসটাই পুনর্ব্যবহার করা হয়েছে, তাই আলাদা পজিশনিং লাগেনি ── */
+  #asord{margin-left:430px!important;padding:22px 28px 22px 0;}
+  #ao-sticky-head{position:static!important;margin:0!important;padding:0 0 14px!important;box-shadow:none!important;}
+  #asord #of-tabs{display:none;}
+  #ao-bulkbar .aoprint-bulk-btn{display:none;}
 }
 </style>
 
@@ -3761,14 +3782,23 @@ window.setOrderSearch=function(val){
 };
 function renderOrderFilterTabs(){
   const wrap=document.getElementById('of-tabs');
-  if(!wrap)return;
+  const wrapSide=document.getElementById('of-tabs-side');
+  if(!wrap&&!wrapSide)return;
   const cur=ST._orderFilter||'all';
   const counts={all:ST.orders.length,pending:0,processing:0,shipped:0,delivered:0};
   ST.orders.forEach(o=>{const s=o.status||'pending';if(counts[s]!=null)counts[s]++;});
   const tabs=[['all','সব'],['pending','Pending'],['processing','Processing'],['shipped','Shipped'],['delivered','Delivered']];
-  wrap.innerHTML=tabs.map(([key,label])=>
-    `<button class="of-tab${cur===key?' on':''}" onclick="setOrderFilter('${key}')">${label}<span class="of-cnt">${counts[key]}</span></button>`
-  ).join('');
+  if(wrap){
+    wrap.innerHTML=tabs.map(([key,label])=>
+      `<button class="of-tab${cur===key?' on':''}" onclick="setOrderFilter('${key}')">${label}<span class="of-cnt">${counts[key]}</span></button>`
+    ).join('');
+  }
+  // ডেস্কটপে অর্ডার পেজের দ্বিতীয় সাইডবারে একই ফিল্টার — শুধু ভার্টিক্যাল স্টাইলে
+  if(wrapSide){
+    wrapSide.innerHTML=tabs.map(([key,label])=>
+      `<button type="button" class="prod-side-btn${cur===key?' on':''}" onclick="setOrderFilter('${key}')"><span>${label}</span><span class="prod-side-count">${counts[key]}</span></button>`
+    ).join('');
+  }
 }
 // ── Collapse/expand a Delivered order card ──
 window.toggleOrderCollapse=function(id,ev){
@@ -4241,9 +4271,14 @@ window.updateBulkPrintBar=function(){
   const cnt=document.getElementById('ao-selcount');
   if(cnt)cnt.textContent=ids.length+'টি সিলেক্ট করা হয়েছে';
   const stBtn=document.getElementById('ao-bulk-sticker-btn'),shBtn=document.getElementById('ao-bulk-sheet-btn'),tyBtn=document.getElementById('ao-bulk-ty-btn');
+  const stBtnS=document.getElementById('ao-bulk-sticker-btn-side'),shBtnS=document.getElementById('ao-bulk-sheet-btn-side'),tyBtnS=document.getElementById('ao-bulk-ty-btn-side');
   if(stBtn)stBtn.disabled=!ids.length;
   if(shBtn)shBtn.disabled=!ids.length;
   if(tyBtn)tyBtn.disabled=!ids.length;
+  // ডেস্কটপের দ্বিতীয় সাইডবারে থাকা একই বাটনের কপি — একই সিলেকশন অনুযায়ী enable/disable হবে
+  if(stBtnS)stBtnS.disabled=!ids.length;
+  if(shBtnS)shBtnS.disabled=!ids.length;
+  if(tyBtnS)tyBtnS.disabled=!ids.length;
   const all=document.querySelectorAll('.ao-select');
   const allCb=document.getElementById('ao-selectall');
   if(allCb)allCb.checked=all.length>0&&ids.length===all.length;
@@ -4525,6 +4560,29 @@ window.saveProdCard=async function(id){
   if(p.fbId&&window.updateProductInFirebase){
     const ok=await window.updateProductInFirebase(p.fbId,edits);
     showToast(ok?'প্রোডাক্ট সেভ হয়েছে!':'সেভ ব্যর্থ হয়েছে — ইন্টারনেট চেক করে আবার চেষ্টা করুন',ok?'ok':'warn');
+  }
+};
+// ── কমপ্যাক্ট গ্রিড কার্ড: ছোট থাম্বনেইল+নাম+দাম, ক্লিক করলে নিচের পুরো এডিট ফর্ম (prodCard) খুলবে ──
+// একসাথে একটাই প্রোডাক্ট বড় থাকতে পারবে — নতুন একটা খুললে আগেরটা নিজে থেকেই ছোট হয়ে যাবে।
+function prodCardWrap(p){
+  const img=(p.images&&p.images[0])||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].images&&p.colorVariants[0].images[0])||'';
+  return `<div class="apc-item" id="apc-item-${p.id}">
+    <button type="button" class="apc-compact" onclick="toggleProdCard('${p.id}')">
+      ${img?`<img src="${img}" class="apc-compact-img" loading="lazy">`:`<div class="apc-compact-img apc-compact-noimg"><svg class="is"><use href="#ic-glasses"/></svg></div>`}
+      <div class="apc-compact-name">${p.name||'নাম নেই'}</div>
+      <div class="apc-compact-price">৳${p.price||0}</div>
+    </button>
+    <div class="apc-full">${prodCard(p)}</div>
+  </div>`;
+}
+window.toggleProdCard=function(id){
+  const item=document.getElementById('apc-item-'+id);
+  if(!item)return;
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.apc-item.open').forEach(el=>el.classList.remove('open'));
+  if(!wasOpen){
+    item.classList.add('open');
+    setTimeout(()=>item.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
   }
 };
 function prodCard(p,isPreview){
@@ -4984,7 +5042,7 @@ function laProds(filterIdx){
       label=cat.label;icon=cat.icon;prods=ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub);
     }
     c.innerHTML=`<h3 style="font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px">${icon?window.catIconHTML(icon,18):'<svg class="is"><use href="#ic-grid"/></svg>'} ${label} <span class="cat-acc-count">${prods.length}টি</span></h3>
-      ${prods.length?prods.map(p=>prodCard(p)).join(''):'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}`;
+      ${prods.length?`<div class="apc-grid">${prods.map(p=>prodCardWrap(p)).join('')}</div>`:'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}`;
     return;
   }
 
@@ -5001,7 +5059,7 @@ function laProds(filterIdx){
         <span class="cat-acc-head-r"><span class="cat-acc-count">${prods.length}টি</span><svg class="is cat-acc-chev${isOpen?' rot':''}" id="${id}-chev"><use href="#ic-chevron-down"/></svg></span>
       </button>
       <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body">
-        ${prods.length?prods.map(p=>prodCard(p)).join(''):'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}
+        ${prods.length?`<div class="apc-grid">${prods.map(p=>prodCardWrap(p)).join('')}</div>`:'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}
       </div>
     </div>`;
   });
@@ -5013,7 +5071,7 @@ function laProds(filterIdx){
         <span class="cat-acc-head-l"><svg class="is"><use href="#ic-grid"/></svg> অন্যান্য</span>
         <span class="cat-acc-head-r"><span class="cat-acc-count">${others.length}টি</span><svg class="is cat-acc-chev${isOpen?' rot':''}" id="${id}-chev"><use href="#ic-chevron-down"/></svg></span>
       </button>
-      <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body">${others.map(p=>prodCard(p)).join('')}</div>
+      <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body"><div class="apc-grid">${others.map(p=>prodCardWrap(p)).join('')}</div></div>
     </div>`;
   }
   c.innerHTML=html;
@@ -7750,6 +7808,23 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
   <div class="asec2" id="asord">
+    <nav class="prod-side" id="ord-side">
+      <div id="of-tabs-side"></div>
+      <div class="prod-side-sep"></div>
+      <button onclick="printBulkStickers()" id="ao-bulk-sticker-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
+        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>স্টিকার প্রিন্ট</span>
+      </button>
+      <button onclick="printBulkOrderSheets()" id="ao-bulk-sheet-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
+        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>অর্ডার শিট প্রিন্ট</span>
+      </button>
+      <button onclick="printBulkThankYouCards()" id="ao-bulk-ty-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
+        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        <span>থ্যাঙ্ক ইউ কার্ড প্রিন্ট</span>
+      </button>
+    </nav>
+    <div class="prod-main" id="ord-main">
     <div id="ao-sticky-head" style="position:sticky;top:48px;z-index:400;background:var(--white);padding-top:16px;margin:0 -14px;padding-left:14px;padding-right:14px;box-shadow:0 4px 10px -6px rgba(1,23,47,.15)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
         <h2 class="ast" style="margin:0">All Orders</h2>
@@ -7770,20 +7845,21 @@ window.addEventListener('DOMContentLoaded',()=>{
         <input type="checkbox" id="ao-selectall" onchange="toggleSelectAllOrders(this)" style="width:16px;height:16px;cursor:pointer"> সব সিলেক্ট
       </label>
       <span id="ao-selcount" style="font-size:.76rem;color:var(--gray)">০টি সিলেক্ট করা হয়েছে</span>
-      <button onclick="printBulkStickers()" id="ao-bulk-sticker-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
+      <button onclick="printBulkStickers()" id="ao-bulk-sticker-btn" class="aoprint-bulk-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
         স্টিকার প্রিন্ট
       </button>
-      <button onclick="printBulkOrderSheets()" id="ao-bulk-sheet-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
+      <button onclick="printBulkOrderSheets()" id="ao-bulk-sheet-btn" class="aoprint-bulk-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         অর্ডার শিট প্রিন্ট
       </button>
-      <button onclick="printBulkThankYouCards()" id="ao-bulk-ty-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
+      <button onclick="printBulkThankYouCards()" id="ao-bulk-ty-btn" class="aoprint-bulk-btn" disabled style="width:auto;padding:0 12px;height:30px;gap:6px;display:inline-flex;align-items:center;background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;font-family:inherit">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
         থ্যাঙ্ক ইউ কার্ড প্রিন্ট
       </button>
     </div>
     <div id="aol"></div>
+    </div>
   </div>
   <div class="asec2" id="asprod">
     <h2 class="ast">Products</h2>
