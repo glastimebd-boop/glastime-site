@@ -876,6 +876,11 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
 #st{font-size:1.1rem;font-weight:800;color:var(--navy);}
 .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;align-items:start;}
+/* ── ব্র্যান্ড পেজ: গোল্ডেন টাইটেল + ক্যাটাগরি-ভিত্তিক সেকশন ── */
+#st.brand-page-title{color:var(--gold);}
+#prodgrid.prodgrid-grouped{display:block;}
+.brand-cat-sec{margin-bottom:24px;}
+.brand-cat-title{font-size:1rem;font-weight:800;color:var(--navy);margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border);}
 @media(min-width:480px){.pg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}}
 
 /* ─── HOMEPAGE CATEGORY-WISE ROWS (always-on, replaces old single All Products grid) ─── */
@@ -1584,7 +1589,11 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
   #asord{margin-left:430px!important;padding:22px 28px 22px 0;}
   #ao-sticky-head{position:static!important;margin:0!important;padding:0 0 14px!important;box-shadow:none!important;}
   #asord #of-tabs{display:none;}
-  #ao-bulkbar .aoprint-bulk-btn{display:none;}
+  #ao-bulkbar{display:none!important;}
+  .prod-side-btn:disabled{opacity:.42;cursor:not-allowed;}
+  .prod-side-btn:disabled:hover{background:none;}
+  .ord-selectall-row{cursor:pointer;}
+  .ord-sel-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--green);color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 }
 </style>
 
@@ -1847,6 +1856,11 @@ window.resetPriceFilter=function(){
 };
 function renderProducts(filter,search='',keepContext){
   const g=document.getElementById('prodgrid');if(!g)return;
+  // সাধারণ ক্যাটাগরি/সার্চ ভিউতে ফিরলে ব্র্যান্ড পেজের বিশেষ স্টাইলিং (গোল্ডেন টাইটেল, Filter/Sort
+  // লুকানো, ক্যাটাগরি-ভিত্তিক গ্রুপিং) রিসেট করে দেওয়া হচ্ছে — নাহলে আগের ব্র্যান্ড ভিউয়ের রেশ থেকে যেত।
+  const stEl=document.getElementById('st');if(stEl)stEl.classList.remove('brand-page-title');
+  const ctrls=document.getElementById('ps-controls');if(ctrls)ctrls.style.display='flex';
+  g.classList.remove('prodgrid-grouped');
   // A NEW browsing context (different category/brand/search) always starts with a clean price
   // filter, since each category's range is independent — sort/price-filter re-renders pass
   // keepContext=true to reuse the same context without resetting the range the customer picked.
@@ -3465,8 +3479,12 @@ window.filterCat=function(cat,sub){
   ps?.scrollIntoView({behavior:'smooth'});
 };
 window.filterBrand=function(name,el){
-  document.getElementById('st').textContent=name;
-  renderProducts({brand:name});
+  // ব্র্যান্ড পেজ: ব্র্যান্ডের নাম গোল্ডেন রঙে, Filter/Sort ছাড়া, আর ভেতরের প্রোডাক্টগুলো
+  // ক্যাটাগরি অনুযায়ী আলাদা আলাদা সিরিয়ালে (এক ক্যাটাগরির নিচে ওই ক্যাটাগরির প্রোডাক্ট)।
+  const stEl=document.getElementById('st');
+  if(stEl){stEl.textContent=name;stEl.classList.add('brand-page-title');}
+  const ctrls=document.getElementById('ps-controls');if(ctrls)ctrls.style.display='none';
+  renderBrandProductsGrouped(name);
   const home=document.getElementById('home-cat-sections'),ps=document.getElementById('ps');
   if(home)home.style.display='none';
   if(ps)ps.style.display='block';
@@ -3475,6 +3493,21 @@ window.filterBrand=function(name,el){
   if(el)el.classList.add('on');
   document.getElementById('ps')?.scrollIntoView({behavior:'smooth'});
 };
+function renderBrandProductsGrouped(brandName){
+  const g=document.getElementById('prodgrid');if(!g)return;
+  g.classList.add('prodgrid-grouped');
+  const secs=flatCategories()
+    .map(cat=>({...cat,list:sortByRating(ST.products.filter(p=>p.brand===brandName&&p.category===cat.key&&p.subCategory===cat.sub))}))
+    .filter(c=>c.list.length);
+  if(!secs.length){
+    g.innerHTML=`<div class="es"><svg class="il" style="color:var(--blue)"><use href="#ic-glasses"/></svg><p>No products found</p></div>`;
+    return;
+  }
+  g.innerHTML=secs.map(cat=>`<div class="brand-cat-sec">
+    <h3 class="brand-cat-title">${cat.label}</h3>
+    <div class="pg">${cat.list.map(p=>productCardHTML(p,false)).join('')}</div>
+  </div>`).join('');
+}
 
 // ── MENU ──
 window.toggleMenu=()=>{
@@ -3959,12 +3992,10 @@ function printLightLogoHTML(maxHeight){
   if(url)return `<img src="${url}" style="height:${maxHeight}px;max-width:200px;object-fit:contain;transform:scale(${scale});transform-origin:left center">`;
   return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#fff">GLASTIME</div>`;
 }
-// Sticker care/handling icons (Keep Dry, Handle With Care, Fragile) — plain white line icons to sit
-// quietly next to the Order ID, matching the dark gradient sticker background.
-const STICKER_CARE_ICONS_SVG=
-  '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Keep Dry"><path d="M20 12a8 8 0 10-16 0h16z"/><path d="M12 12v6a2 2 0 01-4 0"/><line x1="12" y1="4" x2="12" y2="2"/></svg>'+
-  '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" title="Handle With Care"><rect x="7" y="2.5" width="10" height="7.5" rx="1.2"/><path d="M9.5 13.5v-3"/><path d="M12 13.5v-3.5"/><path d="M14.5 13.5v-3"/><path d="M5 16.2c0-1.35 1.1-2.4 2.3-2.4h9.4c1.2 0 2.3 1.05 2.3 2.4v.8a5.2 5.2 0 01-5.2 5.2h-3.6a5.2 5.2 0 01-5.2-5.2v-.8z"/></svg>'+
-  '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Fragile"><path d="M8 3h8l-1 8a3 3 0 01-6 0L8 3z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
+// ── ব্র্যান্ডেড প্যাকেজিং স্টিকার শিটে ব্যবহারের আইকন (Fragile / Keep Dry / This Side Up) ──
+const CS_ICON_FRAGILE='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 8a3 3 0 01-6 0L8 3z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
+const CS_ICON_KEEPDRY='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 10-16 0h16z"/><path d="M12 12v6a2 2 0 01-4 0"/><line x1="12" y1="4" x2="12" y2="2"/></svg>';
+const CS_ICON_UPWARD='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="4"/><polyline points="6 10 12 4 18 10"/><line x1="5" y1="21" x2="19" y2="21"/></svg>';
 // Company phone number, shown next to the logo in the sticker header so it reads clearly as the
 // business's own contact number (pulled from Settings → Contact Number).
 function printPhoneHTML(){
@@ -4089,8 +4120,8 @@ const TY_STYLE=`
 @page{size:A4 landscape;margin:8mm;}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#fff;}
-.ty-grid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;width:100%;}
-.ty-card{position:relative;border:1.5px dashed #C79A4C;border-radius:4px;padding:8mm 8mm 11mm;height:80mm;display:flex;align-items:stretch;background:#FCFBF8;break-inside:avoid;page-break-inside:avoid;overflow:hidden;}
+.ty-grid{column-count:2;column-gap:6mm;column-fill:auto;width:100%;}
+.ty-card{position:relative;border:1.5px dashed #C79A4C;border-radius:4px;padding:8mm 8mm 11mm;height:80mm;margin-bottom:6mm;display:flex;align-items:stretch;background:#FCFBF8;break-inside:avoid;page-break-inside:avoid;overflow:hidden;}
 .ty-col{display:flex;flex-direction:column;flex:1;min-width:0;}
 .ty-col-left{padding-right:4mm;justify-content:center;}
 .ty-col-right{padding-left:4mm;align-items:flex-start;justify-content:flex-start;gap:6px;}
@@ -4111,7 +4142,7 @@ body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#fff;}
 .ty-policy-line{display:flex;align-items:flex-start;gap:6px;font-size:.56rem;color:#374151;line-height:1.5;}
 .ty-policy-line svg{flex-shrink:0;margin-top:1px;}
 .ty-policy-line b{color:#01172F;font-weight:700;}
-.ty-footer{position:absolute;left:8mm;right:8mm;bottom:5mm;text-align:center;font-size:.5rem;font-weight:700;letter-spacing:1px;color:#9CA3AF;border-top:1px solid #E8D8B8;padding-top:5px;}
+.ty-footer{position:absolute;left:8mm;right:8mm;bottom:5mm;text-align:center;font-size:.5rem;font-weight:700;letter-spacing:1px;color:#9CA3AF;padding-top:5px;}
 `;
 // ── PRINT: single order — exactly one card per eligible product. Accessory items never get a
 // card; if the whole order is accessories-only, nothing prints and the admin is told why. ──
@@ -4196,7 +4227,7 @@ body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#
     <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
     <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
     <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
-    <div class="lbl-oid"><span>Order ID: ${o.id}</span><span style="display:flex;gap:9px;align-items:center">${STICKER_CARE_ICONS_SVG}</span></div>
+    <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
   </div>
   <div class="lbl-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
 </body></html>`);
@@ -4281,7 +4312,13 @@ window.updateBulkPrintBar=function(){
   if(tyBtnS)tyBtnS.disabled=!ids.length;
   const all=document.querySelectorAll('.ao-select');
   const allCb=document.getElementById('ao-selectall');
-  if(allCb)allCb.checked=all.length>0&&ids.length===all.length;
+  const allChecked=all.length>0&&ids.length===all.length;
+  if(allCb)allCb.checked=allChecked;
+  // ডেস্কটপ সাইডবারের "সব সিলেক্ট" চেকবক্স ও সবুজ গোল কোয়ান্টিটি ব্যাজ
+  const allCbS=document.getElementById('ao-selectall-side');
+  if(allCbS)allCbS.checked=allChecked;
+  const badgeS=document.getElementById('ao-selcount-side');
+  if(badgeS)badgeS.textContent=ids.length;
 };
 window.toggleSelectAllOrders=function(cb){
   document.querySelectorAll('.ao-select').forEach(x=>{x.checked=cb.checked;});
@@ -4302,7 +4339,7 @@ window.printBulkStickers=function(){
       <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
       <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
       <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
-      <div class="lbl-oid"><span>Order ID: ${o.id}</span><span style="display:flex;gap:8px;align-items:center">${STICKER_CARE_ICONS_SVG}</span></div>
+      <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
     </div>`;
   }).join('');
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
@@ -4333,8 +4370,53 @@ body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#
   w.document.close();
   w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
 };
-// ── BULK PRINT: ORDER SHEETS — many orders' item lists packed into a 2-column layout in ONE print
-// job (not too wide per column), same idea: far fewer physical pages than one tab per order. ──
+// ── PRINT: ব্র্যান্ডেড প্যাকেজিং স্টিকার শিট — কোনো নির্দিষ্ট অর্ডার/কাস্টমারের তথ্য থাকে না,
+// শুধু "Handle With Care / Fragile" সতর্কবার্তা ব্র্যান্ডের রঙে — তাই অর্ডার সিলেকশনের সাথে
+// এর কোনো সম্পর্ক নেই, সবসময় চালু থাকে। A4 পেজে যতগুলো ধরে ততগুলো একই স্টিকার রিপিট হয়ে ছাপা হয়,
+// পরে কেটে প্রতিটা প্যাকেজে একটা করে লাগানো যায়।
+window.printBrandCareStickerSheet=function(){
+  const w=window.open('','_blank');
+  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
+  const logo=printLightLogoHTML(26);
+  const oneSticker=`<div class="cs">
+      <div class="cs-top">${logo}</div>
+      <div class="cs-line"></div>
+      <div class="cs-title">HANDLE WITH CARE</div>
+      <div class="cs-sub">FRAGILE — PLEASE DO NOT DROP OR PRESS</div>
+      <div class="cs-icons">
+        <div class="cs-icon-box">${CS_ICON_FRAGILE}<span>FRAGILE</span></div>
+        <div class="cs-icon-box">${CS_ICON_KEEPDRY}<span>KEEP DRY</span></div>
+        <div class="cs-icon-box">${CS_ICON_UPWARD}<span>THIS SIDE UP</span></div>
+      </div>
+    </div>`;
+  const sheetHTML=Array(21).fill(oneSticker).join('');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Packaging Stickers — GLASTIME</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+@page{size:A4 portrait;margin:8mm;}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#fff;}
+.cs-grid{column-count:3;column-gap:7mm;column-fill:auto;}
+.cs{break-inside:avoid;page-break-inside:avoid;margin-bottom:7mm;border-radius:12px;padding:14px 10px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#01172F,#0B2C4D);border:1.5px solid #C79A4C;}
+.cs::after{content:'';position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:rgba(199,154,76,.14);}
+.cs-top{display:flex;justify-content:center;margin-bottom:8px;position:relative;z-index:1;}
+.cs-line{width:34px;height:2px;background:#C79A4C;margin:0 auto 9px;position:relative;z-index:1;}
+.cs-title{color:#fff;font-weight:800;font-size:.86rem;letter-spacing:1.2px;margin-bottom:4px;position:relative;z-index:1;}
+.cs-sub{color:#C79A4C;font-size:.46rem;font-weight:700;letter-spacing:.4px;margin-bottom:13px;position:relative;z-index:1;line-height:1.4;}
+.cs-icons{display:flex;justify-content:center;gap:9px;position:relative;z-index:1;}
+.cs-icon-box{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;}
+.cs-icon-box span{font-size:.4rem;font-weight:700;letter-spacing:.3px;color:rgba(255,255,255,.8);}
+.bulk-actions{margin:18px auto;text-align:center;}
+.bulk-actions button{padding:10px 24px;background:#01172F;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media print{ .bulk-actions{display:none;} }
+</style></head><body>
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
+  <div class="cs-grid">${sheetHTML}</div>
+</body></html>`);
+  w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
+};
 window.printBulkOrderSheets=function(){
   const ids=selectedOrderIds();
   if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
@@ -7427,8 +7509,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   <section class="ps" id="ps" style="display:none">
     <div class="sh" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <h2 id="st">All Products</h2>
-      <div style="display:flex;gap:8px;flex-shrink:0">
-        <button id="pf-btn" onclick="openPriceFilter()" style="border:1.5px solid var(--border);border-radius:var(--r4);padding:6px 12px;font-family:var(--ff);font-size:.72rem;font-weight:700;color:var(--navy);background:var(--white);cursor:pointer;display:flex;align-items:center;gap:5px">
+    <div style="display:flex;gap:8px;flex-shrink:0" id="ps-controls">
+      <button id="pf-btn" onclick="openPriceFilter()" style="border:1.5px solid var(--border);border-radius:var(--r4);padding:6px 12px;font-family:var(--ff);font-size:.72rem;font-weight:700;color:var(--navy);background:var(--white);cursor:pointer;display:flex;align-items:center;gap:5px">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Filter
         </button>
         <select id="prodSort" onchange="setProdSort(this.value)" style="border:1.5px solid var(--border);border-radius:var(--r4);padding:6px 10px;font-family:var(--ff);font-size:.72rem;font-weight:700;color:var(--navy);background:var(--white);flex-shrink:0">
@@ -7437,7 +7519,7 @@ window.addEventListener('DOMContentLoaded',()=>{
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
         </select>
-      </div>
+    </div>
     </div>
     <div class="pg" id="prodgrid"></div>
   </section>
@@ -7811,6 +7893,11 @@ window.addEventListener('DOMContentLoaded',()=>{
     <nav class="prod-side" id="ord-side">
       <div id="of-tabs-side"></div>
       <div class="prod-side-sep"></div>
+      <label class="prod-side-btn ord-selectall-row" for="ao-selectall-side">
+        <input type="checkbox" id="ao-selectall-side" onchange="toggleSelectAllOrders(this)" style="width:16px;height:16px;cursor:pointer;flex-shrink:0">
+        <span>সব সিলেক্ট</span>
+        <span class="ord-sel-badge" id="ao-selcount-side">0</span>
+      </label>
       <button onclick="printBulkStickers()" id="ao-bulk-sticker-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
         <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
         <span>স্টিকার প্রিন্ট</span>
@@ -7822,6 +7909,11 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button onclick="printBulkThankYouCards()" id="ao-bulk-ty-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
         <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
         <span>থ্যাঙ্ক ইউ কার্ড প্রিন্ট</span>
+      </button>
+      <div class="prod-side-sep"></div>
+      <button onclick="printBrandCareStickerSheet()" id="ao-brand-sticker-btn" class="prod-side-btn" style="color:var(--gold-dark,#8a6a2c)">
+        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 8a3 3 0 01-6 0L8 3z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+        <span>প্যাকেজিং স্টিকার প্রিন্ট</span>
       </button>
     </nav>
     <div class="prod-main" id="ord-main">
