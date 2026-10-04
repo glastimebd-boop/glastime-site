@@ -975,7 +975,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 /* ─── PRODUCT DETAIL PAGE (full page like DP) ─── */
 #pm{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;background:var(--bg);overflow:hidden;}
 .pm-box{width:100%;max-width:600px;margin:0 auto;background:var(--bg);flex:1;}
-.pm-ia{position:relative;aspect-ratio:4/3;background:var(--bg2);overflow:hidden;touch-action:pan-y;}
+.pm-ia{position:relative;aspect-ratio:1/1;background:var(--bg2);overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;}
 .pm-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;cursor:pointer;}
 .pm-i.on{opacity:1;}
 .pm-thumbs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--border);}
@@ -1300,19 +1300,19 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 .cat-acc-chev.rot{transform:rotate(180deg);}
 .cat-acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 12px;}
 .cat-acc-body.open{max-height:200000px;padding:12px;}
-/* ── প্রোডাক্ট কমপ্যাক্ট গ্রিড: ছোট থাম্বনেইল কার্ড, ক্লিক করলে নিচের পুরো এডিট ফর্ম খোলে (মোবাইল+ডেস্কটপ) ── */
+/* ── প্রোডাক্ট কমপ্যাক্ট গ্রিড: ছোট থাম্বনেইল কার্ড সবসময় স্থির থাকে, ক্লিক করলে নিচে আলাদা
+   একটা স্থির প্যানেলে পুরো এডিট ফর্ম খোলে — কার্ডগুলো নিজেরা কখনো জায়গা বদলায় না (মোবাইল+ডেস্কটপ) ── */
 .apc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
-.apc-item.open{grid-column:1/-1;}
 .apc-compact{display:flex;flex-direction:column;width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);padding:7px;cursor:pointer;font-family:var(--ff);text-align:left;transition:.15s;}
 .apc-compact:hover{border-color:var(--blue);}
-.apc-item.open .apc-compact{display:none;}
+.apc-compact.active{border-color:var(--blue);box-shadow:0 0 0 2px rgba(1,23,47,.14);}
 .apc-compact-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;background:var(--bg2);margin-bottom:5px;}
 .apc-compact-noimg{display:flex;align-items:center;justify-content:center;color:var(--gray);}
 .apc-compact-noimg svg{width:22px;height:22px;}
 .apc-compact-name{font-size:.66rem;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .apc-compact-price{font-size:.7rem;font-weight:800;color:var(--blue);margin-top:2px;}
-.apc-full{display:none;}
-.apc-item.open .apc-full{display:block;}
+.apc-detail{display:none;}
+.apc-detail.open{display:block;margin-top:10px;}
 .apc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:7px;display:flex;flex-direction:column;gap:0;}
 .apc-foot{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
 .apc-save{flex:1;background:var(--green);color:#fff;border:none;border-radius:var(--r3);padding:9px;font-family:var(--ff);font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
@@ -1602,6 +1602,26 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
   .prod-side-btn:disabled:hover{background:none;}
   .ord-selectall-row{cursor:pointer;}
   .ord-sel-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--green);color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+  /* ── স্টোরফ্রন্ট ডেস্কটপ: #sm (মোবাইলে স্লাইড-আউট মেনু) এখন হেডারের লোগোর ঠিক নিচে একটা
+     স্থায়ী ফিক্সড সাইডবার — ভেতরের ডুপ্লিকেট লোগো বাদ, সব ক্যাটাগরি/মেনু বাটন এখানেই থাকে।
+     হেডার থেকে হ্যামবার্গার, Reviews, Account সরিয়ে শুধু সার্চ + একটা Cart/Home বাটন রাখা হলো। ── */
+  #mo{display:none!important;}
+  #sm{
+    position:fixed!important;left:0!important;top:var(--header-h)!important;
+    width:240px;height:calc(100vh - var(--header-h));
+    box-shadow:none;border-right:1.5px solid var(--border);
+    transition:none;z-index:850;
+  }
+  #sm .menu-top{display:none;}
+  .sm-desktop-link{display:block!important;}
+  #ms .navbar-top>.nb-icon:first-child{display:none;} /* হোমপেজের হ্যামবার্গার — সাইডবার সবসময় দেখা যাচ্ছে বলে আর দরকার নেই */
+  .nb-pm-cart-wrap{display:none;} /* প্রোডাক্ট ডিটেলস পেজে বামের Home বাটনই যথেষ্ট, আলাদা Cart আইকন দরকার নেই */
+  .nb-reviews-btn,.nb-account-btn{display:none;} /* এই দুটো এখন সাইডবারে */
+
+  /* মূল কনটেন্ট — হোমপেজ ও প্রোডাক্ট ডিটেলস পেজ — সাইডবারের প্রস্থ অনুযায়ী ডানে সরানো */
+  #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:240px;}
+  #pm{margin-left:240px;}
 }
 </style>
 
@@ -2123,7 +2143,7 @@ function renderPM(p){
         <img class="js-nb-logo-img" src="" alt="GLASTIME" style="display:none;max-height:36px;object-fit:contain;transition:.2s;">
         <span class="nb-logo-dot js-nb-dot"></span>
       </a>
-      <div class="nb-cart-wrap">
+      <div class="nb-cart-wrap nb-pm-cart-wrap">
         <button class="nb-icon" onclick="openCart()" style="position:relative">
           <svg class="is"><use href="#ic-cart"/></svg>
           <span class="js-cart-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:15px;height:15px;font-size:.5rem;font-weight:800;place-items:center;border:2px solid #fff;line-height:13px;text-align:center">0</span>
@@ -4650,28 +4670,52 @@ window.saveProdCard=async function(id){
     showToast(ok?'প্রোডাক্ট সেভ হয়েছে!':'সেভ ব্যর্থ হয়েছে — ইন্টারনেট চেক করে আবার চেষ্টা করুন',ok?'ok':'warn');
   }
 };
-// ── কমপ্যাক্ট গ্রিড কার্ড: ছোট থাম্বনেইল+নাম+দাম, ক্লিক করলে নিচের পুরো এডিট ফর্ম (prodCard) খুলবে ──
-// একসাথে একটাই প্রোডাক্ট বড় থাকতে পারবে — নতুন একটা খুললে আগেরটা নিজে থেকেই ছোট হয়ে যাবে।
-function prodCardWrap(p){
+// ── কমপ্যাক্ট গ্রিড কার্ড: ছোট থাম্বনেইল+নাম+দাম সবসময় একই জায়গায় স্থির থাকে (ক্লিক করলে
+// নড়ে না/রিফ্লো হয় না) — ক্লিক করলে এই গ্রিডের ঠিক নিচে একটা আলাদা, স্থির "ডিটেইল প্যানেলে"
+// সেই প্রোডাক্টের পুরো এডিট ফর্ম (prodCard) খুলে যায়। একসাথে একটাই প্রোডাক্ট বড় থাকতে পারবে —
+// নতুন একটা খুললে আগেরটা নিজে থেকেই বন্ধ হয়ে যায়। সেভ/ছবি-আপলোডের পর তালিকা রিফ্রেশ (laProds)
+// হলেও window._prodOpenId মনে রাখা থাকে বলে খোলা কার্ডটা আবার নিজে থেকেই খুলে যায়, বন্ধ হয় না।
+window._prodOpenId=null;
+function prodCardCompactHTML(p,paneId){
   const img=(p.images&&p.images[0])||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].images&&p.colorVariants[0].images[0])||'';
-  return `<div class="apc-item" id="apc-item-${p.id}">
-    <button type="button" class="apc-compact" onclick="toggleProdCard('${p.id}')">
+  const isOpen=window._prodOpenId===p.id;
+  return `<button type="button" class="apc-compact${isOpen?' active':''}" id="apc-compact-${p.id}" onclick="toggleProdCard('${p.id}','${paneId}')">
       ${img?`<img src="${img}" class="apc-compact-img" loading="lazy">`:`<div class="apc-compact-img apc-compact-noimg"><svg class="is"><use href="#ic-glasses"/></svg></div>`}
       <div class="apc-compact-name">${p.name||'নাম নেই'}</div>
       <div class="apc-compact-price">৳${p.price||0}</div>
-    </button>
-    <div class="apc-full">${prodCard(p)}</div>
-  </div>`;
+    </button>`;
 }
-window.toggleProdCard=function(id){
-  const item=document.getElementById('apc-item-'+id);
-  if(!item)return;
-  const wasOpen=item.classList.contains('open');
-  document.querySelectorAll('.apc-item.open').forEach(el=>el.classList.remove('open'));
-  if(!wasOpen){
-    item.classList.add('open');
-    setTimeout(()=>item.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
-  }
+function prodGridWithDetail(prods,paneId){
+  return `<div class="apc-grid">${prods.map(p=>prodCardCompactHTML(p,paneId)).join('')}</div><div class="apc-detail" id="${paneId}"></div>`;
+}
+window.toggleProdCard=function(id,paneId){
+  const wasOpen=window._prodOpenId===id;
+  document.querySelectorAll('.apc-detail.open').forEach(el=>{el.classList.remove('open');el.innerHTML='';});
+  document.querySelectorAll('.apc-compact.active').forEach(b=>b.classList.remove('active'));
+  if(wasOpen){window._prodOpenId=null;return;}
+  const p=ST.products.find(x=>x.id===id);
+  if(!p)return;
+  window._prodOpenId=id;
+  const pane=document.getElementById(paneId);
+  const btn=document.getElementById('apc-compact-'+id);
+  if(pane){pane.innerHTML=prodCard(p);pane.classList.add('open');}
+  if(btn)btn.classList.add('active');
+  setTimeout(()=>{if(pane)pane.scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+};
+// ডেটা রিফ্রেশ/রি-রেন্ডারের পর (সেভ, ছবি আপলোড, ডিলিট ইত্যাদি) আগে যে প্রোডাক্টটা খোলা ছিল
+// সেটা এখনো রেন্ডার করা তালিকায় থাকলে আবার নিজে থেকে খুলে দেয় — এভাবেই "ফর্ম বন্ধ হয়ে যাওয়া"
+// বাগটা এড়ানো হয়েছে, laProds() যতবারই চলুক না কেন।
+window.reopenActiveProdCard=function(){
+  const id=window._prodOpenId;
+  if(!id)return;
+  const p=ST.products.find(x=>x.id===id);
+  const btn=document.getElementById('apc-compact-'+id);
+  if(!p||!btn){window._prodOpenId=null;return;}
+  const pane=btn.closest('.apc-grid')&&btn.closest('.apc-grid').nextElementSibling;
+  if(!pane){window._prodOpenId=null;return;}
+  btn.classList.add('active');
+  pane.innerHTML=prodCard(p);
+  pane.classList.add('open');
 };
 function prodCard(p,isPreview){
   const subs={gents:'Gents',ladies:'Ladies',baby:'Baby',contact:'Contact'};
@@ -5129,8 +5173,10 @@ function laProds(filterIdx){
       if(!cat){c.innerHTML='';return;}
       label=cat.label;icon=cat.icon;prods=ST.products.filter(p=>p.category===cat.key&&p.subCategory===cat.sub);
     }
+    const paneId='apc-pane-single';
     c.innerHTML=`<h3 style="font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px">${icon?window.catIconHTML(icon,18):'<svg class="is"><use href="#ic-grid"/></svg>'} ${label} <span class="cat-acc-count">${prods.length}টি</span></h3>
-      ${prods.length?`<div class="apc-grid">${prods.map(p=>prodCardWrap(p)).join('')}</div>`:'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}`;
+      ${prods.length?prodGridWithDetail(prods,paneId):'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}`;
+    if(window.reopenActiveProdCard)window.reopenActiveProdCard();
     return;
   }
 
@@ -5147,7 +5193,7 @@ function laProds(filterIdx){
         <span class="cat-acc-head-r"><span class="cat-acc-count">${prods.length}টি</span><svg class="is cat-acc-chev${isOpen?' rot':''}" id="${id}-chev"><use href="#ic-chevron-down"/></svg></span>
       </button>
       <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body">
-        ${prods.length?`<div class="apc-grid">${prods.map(p=>prodCardWrap(p)).join('')}</div>`:'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}
+        ${prods.length?prodGridWithDetail(prods,'apc-pane-'+id):'<div class="ae" style="padding:14px 0">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>'}
       </div>
     </div>`;
   });
@@ -5159,10 +5205,11 @@ function laProds(filterIdx){
         <span class="cat-acc-head-l"><svg class="is"><use href="#ic-grid"/></svg> অন্যান্য</span>
         <span class="cat-acc-head-r"><span class="cat-acc-count">${others.length}টি</span><svg class="is cat-acc-chev${isOpen?' rot':''}" id="${id}-chev"><use href="#ic-chevron-down"/></svg></span>
       </button>
-      <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body"><div class="apc-grid">${others.map(p=>prodCardWrap(p)).join('')}</div></div>
+      <div class="cat-acc-body${isOpen?' open':''}" id="${id}-body">${prodGridWithDetail(others,'apc-pane-'+id)}</div>
     </div>`;
   }
   c.innerHTML=html;
+  if(window.reopenActiveProdCard)window.reopenActiveProdCard();
 }
 // ── ডেস্কটপ Products পেজের দ্বিতীয় সাইডবার: Add Product / Catalog Feed / প্রতিটা ক্যাটাগরি ──
 window.renderProdSideCats=function(){
@@ -7504,6 +7551,10 @@ window.addEventListener('DOMContentLoaded',()=>{
         <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:28px;object-fit:contain">
       </div>
       <button class="mcb" onclick="closeMenu()"><svg class="is"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="mg sm-desktop-link" style="display:none">
+      <div class="mr" onclick="closeMenu();openReviews();"><span>Reviews</span><svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <div class="mr" onclick="closeMenu();openAcc();"><span>Account</span><svg class="is"><use href="#ic-user"/></svg></div>
     </div>
     <div class="mg" id="dynamic-menu-cats">
       <!-- renderMenuCategories() এখানে ST.categories থেকে মেনু বসিয়ে দেয় -->
