@@ -668,44 +668,56 @@
 html{overflow-x:hidden;font-family:var(--ff);background:var(--bg);color:var(--black);-webkit-font-smoothing:antialiased;}
 body{font-family:var(--ff);background:var(--bg);color:var(--black);-webkit-font-smoothing:antialiased;}
 body.gt-loading{visibility:hidden;opacity:0;}
-/* ── INTRO VIDEO OVERLAY ── */
+/* ── INTRO SCREEN (3D ছবি-সোয়াইপ স্প্ল্যাশ) ──
+   আগে এখানে একটা ফুল-স্ক্রিন ভিডিও চলত — এখন অ্যাডমিনের আপলোড করা কয়েকটা ছবি একটা 3D
+   পার্সপেক্টিভ কার্ড-স্ট্যাকে ভাসে, অটো-প্লে হয়, আর ভিজিটর সোয়াইপ/ড্র্যাগ করেও পরের ছবি দেখতে
+   পারে — ভিডিও আপলোডের ঝামেলা ছাড়াই আধুনিক, প্রিমিয়াম এন্ট্রি-অভিজ্ঞতা দেয়। */
 body.gt-intro-active{overflow:hidden;}
-#intro-video-ov{display:none;position:fixed;inset:0;width:100vw;height:100vh;background:#000;z-index:100000;overflow:hidden;overscroll-behavior:contain;}
+#intro-video-ov{display:none;position:fixed;inset:0;width:100vw;height:100vh;background:linear-gradient(150deg,var(--navy) 0%,var(--blue2) 100%);z-index:100000;overflow:hidden;overscroll-behavior:contain;}
 @media(min-width:640px){
   #intro-video-ov{width:100vw;height:100vh;left:0;right:0;transform:none;}
 }
 #intro-video-ov.iv-show{display:flex;}
-#intro-video-ov video{position:absolute;top:50%;left:50%;width:100%;height:100%;object-fit:cover;transform:translate(-50%,-50%);}
-.iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,.15) 0%,rgba(10,22,40,0) 30%,rgba(10,22,40,0) 55%,rgba(10,22,40,.85) 100%);pointer-events:none;}
-.iv-center{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:100%;padding:0 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;z-index:2;}
-.iv-bottom{position:absolute;left:0;right:0;bottom:0;width:100%;padding:0 20px 148px;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:2;overscroll-behavior:contain;}
-.iv-brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:1.9rem;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.4);opacity:.96;animation:ivFadeDown .8s ease both;}
-.iv-tagline{color:#fff;font-size:calc(1.05rem * var(--iv-tagline-scale, 1));font-weight:500;text-shadow:0 2px 10px rgba(0,0,0,.4);opacity:.92;max-width:320px;line-height:1.5;animation:ivFadeDown .9s .1s ease both;}
+.iv-bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(199,154,76,.22),transparent 52%),
+    radial-gradient(circle at 88% 85%,rgba(255,255,255,.08),transparent 50%);}
+.iv-stack{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;z-index:1;}
+.iv-card{position:absolute;width:58vw;max-width:270px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -16px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity;}
+.iv-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.iv-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,0) 55%,rgba(1,23,47,.5) 100%);}
+.iv-card[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0deg) scale(1);opacity:1;z-index:5;}
+.iv-card[data-pos="1"]{transform:translateX(34%) translateZ(-140px) rotateY(-18deg) scale(.84);opacity:.7;z-index:4;}
+.iv-card[data-pos="2"]{transform:translateX(56%) translateZ(-260px) rotateY(-22deg) scale(.7);opacity:.35;z-index:3;}
+.iv-card[data-pos="-1"]{transform:translateX(-48%) translateZ(-160px) rotateY(20deg) scale(.78);opacity:0;z-index:2;}
+.iv-card[data-pos="hide"]{transform:translateX(0) translateZ(-260px) scale(.68);opacity:0;z-index:1;}
+@media(min-width:640px){.iv-card{width:230px;max-width:230px;}}
+.iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,.55) 0%,rgba(1,23,47,0) 26%,rgba(1,23,47,0) 62%,rgba(1,23,47,.9) 100%);pointer-events:none;z-index:2;}
+.iv-center{position:absolute;left:0;right:0;top:40px;width:100%;padding:0 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;z-index:6;}
+.iv-bottom{position:absolute;left:0;right:0;bottom:0;width:100%;padding:0 20px 56px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;z-index:6;overscroll-behavior:contain;}
+.iv-dots{display:flex;align-items:center;justify-content:center;gap:6px;}
+.iv-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:.3s;}
+.iv-dot.on{background:#fff;width:18px;border-radius:4px;}
+.iv-brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:1.6rem;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.4);opacity:.96;animation:ivFadeDown .8s ease both;}
+.iv-tagline{color:#fff;font-size:calc(.95rem * var(--iv-tagline-scale, 1));font-weight:500;text-shadow:0 2px 10px rgba(0,0,0,.4);opacity:.92;max-width:320px;line-height:1.5;animation:ivFadeDown .9s .1s ease both;}
 .brand-font{font-family:'Poppins',sans-serif !important;font-weight:800 !important;}
 .iv-enter-btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 34px;background:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.55);border-radius:100px;color:#fff;font-family:var(--ff);font-weight:700;font-size:.92rem;letter-spacing:.3px;cursor:pointer;overflow:hidden;transition:.25s;animation:ivFadeUp .9s .15s ease both, ivPulse 2.6s 1s ease infinite;}
 .iv-enter-btn:active{transform:scale(.92);background:rgba(255,255,255,.22);animation-play-state:paused;}
-.iv-enter-btn:active{transform:scale(.96);}
 .iv-enter-btn svg{width:18px;height:18px;flex-shrink:0;transition:.25s;}
 .iv-enter-btn:hover svg{transform:translateX(4px);}
 .iv-enter-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);}
 .iv-enter-btn:hover::before{transform:translateX(120%);transition:.7s;}
 #intro-video-ov.iv-fade-out{animation:ivFadeOut .7s cubic-bezier(.65,0,.35,1) forwards;}
-#intro-video-ov.iv-fade-out video{animation:ivVideoZoom .7s cubic-bezier(.65,0,.35,1) forwards;}
 @keyframes ivFadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:.96;transform:translateY(0);}}
 @keyframes ivFadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 @keyframes ivPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.25);}50%{box-shadow:0 0 0 10px rgba(255,255,255,0);}}
-/* ইন্ট্রো ভিডিও বন্ধ করার সময় একটা সিনেম্যাটিক "পর্দা সরে যাওয়া" ইফেক্ট — পুরো ওভারলেটা হালকা
-   উপরে উঠে, একটু বড় হয়ে (জুম), ঝাপসা হয়ে মিলিয়ে যায়, আর ভিতরের ভিডিওটা একই সাথে আরেকটু বেশি
-   জুম হয়ে — দুটো মিলিয়ে একটা গভীরতার অনুভূতি তৈরি করে, সাধারণ ফেড-আউটের চেয়ে অনেক বেশি আধুনিক লাগে। */
+/* ইন্ট্রো বন্ধ করার সময় একটা সিনেম্যাটিক "পর্দা সরে যাওয়া" ইফেক্ট — পুরো ওভারলেটা হালকা উপরে
+   উঠে, একটু বড় হয়ে (জুম), ঝাপসা হয়ে মিলিয়ে যায় — সাধারণ ফেড-আউটের চেয়ে অনেক বেশি আধুনিক লাগে। */
 @keyframes ivFadeOut{
   0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0px);}
   100%{opacity:0;transform:translateY(-5%) scale(1.06);filter:blur(6px);visibility:hidden;}
 }
-@keyframes ivVideoZoom{
-  0%{transform:translate(-50%,-50%) scale(1);}
-  100%{transform:translate(-50%,-50%) scale(1.15);}
-}
-@media(min-width:640px){.iv-brand{font-size:2.3rem;}.iv-tagline{font-size:calc(1.2rem * var(--iv-tagline-scale, 1));max-width:420px;}}
+@media(min-width:640px){.iv-brand{font-size:2rem;}.iv-tagline{font-size:calc(1.05rem * var(--iv-tagline-scale, 1));max-width:420px;}.iv-center{top:56px;}}
 body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .ix{width:14px;height:14px;flex-shrink:0;}
 .is{width:18px;height:18px;flex-shrink:0;}
@@ -850,9 +862,14 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 
 .slider{position:relative;height:210px;overflow:hidden;background:var(--navy);border-radius:0 0 20px 20px;box-shadow:var(--sh1);}
 @media(min-width:480px){.slider{height:300px;}}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;}
-.slide.active{opacity:1;}
-.slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;}
+.slide.active{opacity:1;z-index:1;}
+.slide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 6.5s cubic-bezier(.25,.46,.45,.94);}
+/* স্লাইড অ্যাক্টিভ হওয়ার মুহূর্তে ছবিটা ধীরে ধীরে জুম-আউট হয়ে স্বাভাবিক সাইজে আসে —
+   এই "Ken Burns" ইফেক্টটাই আধুনিক হাই-কোয়ালিটি সাইটের হিরো ব্যানারে বেশি দেখা যায়,
+   স্ট্যাটিক ছবির বদলে একটা হালকা জীবন্ত motion তৈরি করে। */
+.slide.active img{transform:scale(1);}
+.slider::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,.12) 0%,rgba(1,23,47,0) 35%,rgba(1,23,47,.35) 100%);pointer-events:none;z-index:2;}
 .sarr-wrap{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;pointer-events:none;z-index:5;}
 .sarr{pointer-events:all;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:34px;height:34px;cursor:pointer;display:grid;place-items:center;color:#fff;transition:var(--ease);}
 .sarr:hover{background:rgba(255,255,255,.38);}
@@ -900,6 +917,12 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .brand-cat-sec{margin-bottom:24px;}
 .brand-cat-title{font-size:1rem;font-weight:800;color:var(--navy);margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border);}
 @media(min-width:480px){.pg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}}
+
+/* ─── SCROLL-REVEAL — স্ক্রল করে কোনো সেকশন ভিউপোর্টে এলে হালকা fade+slide-up হয়ে দেখা দেয়।
+   initRevealObserver() (JS) প্রতিটা .reveal-sec দেখে, ভিউতে এলে .reveal-in ক্লাস যোগ করে। ─── */
+.reveal-sec{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);}
+.reveal-sec.reveal-in{opacity:1;transform:translateY(0);}
+@media(prefers-reduced-motion:reduce){.reveal-sec{opacity:1;transform:none;transition:none;}}
 
 /* ─── HOMEPAGE CATEGORY-WISE ROWS (always-on, replaces old single All Products grid) ─── */
 .home-cat-sec{padding:16px 12px 6px;background:var(--bg);scroll-margin-top:var(--header-h);}
@@ -987,7 +1010,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 /* ─── PRODUCT DETAIL PAGE (full page like DP) ─── */
 #pm{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;background:var(--bg);overflow:hidden;}
 .pm-box{width:100%;max-width:600px;margin:0 auto;background:var(--bg);flex:1;}
-.pm-ia{position:relative;aspect-ratio:1/1;background:var(--bg2);overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;}
+.pm-ia{position:relative;aspect-ratio:1/1;background:linear-gradient(150deg,var(--navy),var(--blue2));overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;box-shadow:0 20px 38px -14px rgba(1,23,47,.5),0 8px 18px -6px rgba(1,23,47,.3);}
 .pm-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;cursor:pointer;}
 .pm-i.on{opacity:1;}
 .pm-thumbs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--border);}
@@ -1631,9 +1654,32 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
   .nb-pm-cart-wrap{display:none;} /* প্রোডাক্ট ডিটেলস পেজে বামের Home বাটনই যথেষ্ট, আলাদা Cart আইকন দরকার নেই */
   .nb-reviews-btn,.nb-account-btn{display:none;} /* এই দুটো এখন সাইডবারে */
 
-  /* মূল কনটেন্ট — হোমপেজ ও প্রোডাক্ট ডিটেলস পেজ — সাইডবারের প্রস্থ অনুযায়ী ডানে সরানো */
+  /* মূল কনটেন্ট — শুধু হোমপেজ — সাইডবারের প্রস্থ অনুযায়ী ডানে সরানো। প্রোডাক্ট ডিটেলস পেজ (#pm)
+     এখানে রাখা হয়নি: #pm পুরো স্ক্রিন ঢেকে সাইডবারের উপরে (বেশি z-index) ভেসে থাকে, তাই ওখানে
+     সাইডবার আদৌ দেখাই যায় না — মার্জিন দিলে শুধু বাঁ পাশে একটা অকারণ ফাঁকা জায়গা তৈরি হতো। */
   #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:240px;}
-  #pm{margin-left:240px;}
+}
+
+/* ── বড়/ওয়াইড মনিটরের জন্য (1440px+) — আগে #ms সবসময় সর্বোচ্চ 1320px এ আটকে থাকত, বড় মনিটরে
+   (যেমন 1920px) সেটা মাঝখানে ছোট একটা বক্সের মতো দেখাতো, দুই পাশে অনেক খালি জায়গা থাকত।
+   এখানে কন্টেন্ট-এরিয়া, প্রোডাক্ট গ্রিড, এডমিন প্যানেল — সবকিছু স্ক্রিনের সাথে মানানসই করে চওড়া
+   করা হলো, যাতে যেকোনো ডিভাইসের স্ক্রিনেই ওয়েবসাইট ভালোভাবে "ফিট" করে দেখায়। ── */
+@media(min-width:1440px){
+  #ms{max-width:1680px;}
+  .bottom-nav{max-width:1680px;}
+  .pg{grid-template-columns:repeat(5,1fr);}
+  .slider{height:520px;}
+  #pm{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
+  .pm-box{max-width:1440px;grid-template-columns:540px 1fr;}
+  #cartpg,#accpg,#dp,#reviewpg,#trackpg{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
+  .inner-bottom-nav{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
+  /* এডমিন প্যানেল: সাইডবারের পাশে কন্টেন্ট এরিয়া আরও চওড়া হবে, ছোট একফালি কলামের মতো আর লাগবে না */
+  .asec2{max-width:1200px;}
+  #asprod,#asord{margin-left:430px!important;}
+  #ap{max-width:1500px;}
+  /* স্টোরফ্রন্ট: সাইডবারসহ মূল কনটেন্টও বড় মনিটরে আরও চওড়া জায়গা ব্যবহার করবে */
+  #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:260px;}
+  #sm{width:260px;}
 }
 </style>
 
@@ -1643,7 +1689,7 @@ const ST={
   brands:[],
   banners:[],
   categories:[],
-  settings:{deliveryCharge:100,deliveryEnabled:true,contactNumber:'01317324720',glassPrices:{white:300,bluecut:500,photosun:600,bluecutPhotosun:800,custom:400},highIndexPrices:{i156:500,i161:1000,i167:1500,i174:2500},logoUrl:null,logoScale:100,menuBgUrl:null,discountCode:'GLASTIME10',discountPercent:10,footerTagline:'Vision & Precision',introVideoUrl:null,introVideoEnabled:false,introVideoButtonText:'Enter Website',introTagline:'',introTaglineScale:100,address:'',email:'',socialLinks:{facebook:{url:''},instagram:{url:''},whatsapp:{url:''},tiktok:{url:''},youtube:{url:''}},mapAddress:'',announcementEnabled:false,announcementText:'',lightLogoUrl:null,lightLogoScale:100,bkashNumber:'',nagadNumber:'',bkashLogoUrl:null,bkashLogoScale:100,nagadLogoUrl:null,nagadLogoScale:100,returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি গ্লাস রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।',
+  settings:{deliveryCharge:100,deliveryEnabled:true,contactNumber:'01317324720',glassPrices:{white:300,bluecut:500,photosun:600,bluecutPhotosun:800,custom:400},highIndexPrices:{i156:500,i161:1000,i167:1500,i174:2500},logoUrl:null,logoScale:100,menuBgUrl:null,discountCode:'GLASTIME10',discountPercent:10,footerTagline:'Vision & Precision',introImages:[],introEnabled:false,introVideoButtonText:'Enter Website',introTagline:'',introTaglineScale:100,address:'',email:'',socialLinks:{facebook:{url:''},instagram:{url:''},whatsapp:{url:''},tiktok:{url:''},youtube:{url:''}},mapAddress:'',announcementEnabled:false,announcementText:'',lightLogoUrl:null,lightLogoScale:100,bkashNumber:'',nagadNumber:'',bkashLogoUrl:null,bkashLogoScale:100,nagadLogoUrl:null,nagadLogoScale:100,returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি গ্লাস রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।',
   // Per-category Thank You Card policy text (Return/Care/Warranty differ by product type).
   // The old flat returnPolicy/careInstructions/warrantyTerms fields above are kept as a fallback
   // for any group left blank, so existing data never produces an empty-looking card.
@@ -1734,6 +1780,25 @@ function initSlider(){
 function startSlider(){clearInterval(ST._st);ST._st=setInterval(()=>mvSlide(1),4500);}
 window.mvSlide=function(d){const n=ST.banners.length;ST._si=(ST._si+d+n)%n;goSl(ST._si);};
 window.goSl=function(i){ST._si=i;document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('active',j===i));document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on',j===i));startSlider();};
+
+// ── SCROLL-REVEAL OBSERVER ──
+// পেজের যেকোনো .reveal-sec উপাদান ভিউপোর্টে আসা মাত্র .reveal-in যোগ করে হালকা fade+slide-up
+// অ্যানিমেশন ট্রিগার করে। একবার দেখা হয়ে গেলে আর observe করার দরকার নেই, তাই unobserve করে দেওয়া হয়।
+let _revealObs=null;
+window.initRevealObserver=function(){
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('.reveal-sec').forEach(el=>el.classList.add('reveal-in'));
+    return;
+  }
+  if(!_revealObs){
+    _revealObs=new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){en.target.classList.add('reveal-in');_revealObs.unobserve(en.target);}
+      });
+    },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  }
+  document.querySelectorAll('.reveal-sec:not(.reveal-in)').forEach(el=>_revealObs.observe(el));
+};
 
 // ── SHOP BY BRAND ROW (homepage) ──
 function renderBrandRow(){
@@ -1939,7 +2004,7 @@ function renderHomeCategorySections(){
   if(!secs.length){wrap.innerHTML=`<div class="es"><svg class="il" style="color:var(--blue)"><use href="#ic-glasses"/></svg><p>No products found</p></div>`;return;}
   wrap.innerHTML=secs.map(cat=>{
     const secId='homecat-'+cat.key+'-'+cat.sub;
-    return`<section class="home-cat-sec" id="${secId}">
+    return`<section class="home-cat-sec reveal-sec" id="${secId}">
       <div class="sh">
         <h2>${cat.label}</h2>
         <div class="hcn-arrows">
@@ -1950,6 +2015,7 @@ function renderHomeCategorySections(){
       <div class="home-cat-row" id="${secId}-row">${cat.list.map(p=>productCardHTML(p,false)).join('')}</div>
     </section>`;
   }).join('');
+  if(window.initRevealObserver)window.initRevealObserver();
 }
 window.scrollCatRow=function(secId,dir){
   const row=document.getElementById(secId+'-row');if(!row)return;
@@ -2261,49 +2327,47 @@ function renderPM(p){
 
       ${relatedProductsHTML(p)}
 
-      <!-- Full Footer same as homepage — spans full width beneath both columns on desktop -->
+      <!-- Footer — হোমপেজের সাথে হুবহু একই ক্লাস ব্যবহার করা হচ্ছে (আলাদা ইনলাইন স্টাইল না রেখে),
+           যাতে দুই পেজের ফুটার স্টাইল সবসময় একইরকম থাকে (ভবিষ্যতে কোনো একটায় পরিবর্তন করলে
+           দুই জায়গাতেই এক সাথে প্রতিফলিত হবে) — spans full width beneath both columns on desktop -->
       <div class="pm-footer-block">
-        <div style="background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:var(--r);overflow:hidden">
-          <!-- Service Features -->
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1)">
-            <div style="padding:18px 14px;display:flex;align-items:center;gap:12px;background:transparent">
-              <div style="width:44px;height:44px;border-radius:10px;background:rgba(1,23,47,.35);display:grid;place-items:center;flex-shrink:0;border:1px solid rgba(1,23,47,.5)"><svg class="is" style="color:#7fb3ff"><use href="#ic-delivery"/></svg></div>
-              <div><div style="font-size:.78rem;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:.2px">Fast Shipping</div><div style="font-size:.65rem;color:rgba(255,255,255,.65);line-height:1.5">Delivery within<br>2-4 days</div></div>
+        <footer style="border-radius:var(--r);overflow:hidden">
+          <div class="footer-services">
+            <div class="fs-item">
+              <div class="fs-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
+              <div><div class="fs-title">Fast Shipping</div><div class="fs-sub">Delivery within<br>2-4 days</div></div>
             </div>
-            <div style="padding:18px 14px;display:flex;align-items:center;gap:12px;background:transparent">
-              <div style="width:44px;height:44px;border-radius:10px;background:rgba(1,23,47,.35);display:grid;place-items:center;flex-shrink:0;border:1px solid rgba(1,23,47,.5)"><svg class="is" style="color:#7fb3ff"><use href="#ic-lock"/></svg></div>
-              <div><div style="font-size:.78rem;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:.2px">Secure Payment</div><div style="font-size:.65rem;color:rgba(255,255,255,.65);line-height:1.5">100% Secure<br>Payment</div></div>
+            <div class="fs-item">
+              <div class="fs-icon"><svg class="is"><use href="#ic-lock"/></svg></div>
+              <div><div class="fs-title">Secure Payment</div><div class="fs-sub">100% Secure Payment</div></div>
             </div>
-            <div style="padding:18px 14px;display:flex;align-items:center;gap:12px;background:transparent">
-              <div style="width:44px;height:44px;border-radius:10px;background:rgba(1,23,47,.35);display:grid;place-items:center;flex-shrink:0;border:1px solid rgba(1,23,47,.5)"><svg class="is" style="color:#7fb3ff"><use href="#ic-headset"/></svg></div>
-              <div><div style="font-size:.78rem;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:.2px">24/7 Support</div><div style="font-size:.65rem;color:rgba(255,255,255,.65);line-height:1.5">We're always<br>here to help</div></div>
+            <div class="fs-item">
+              <div class="fs-icon"><svg class="is"><use href="#ic-headset"/></svg></div>
+              <div><div class="fs-title">24/7 Support</div><div class="fs-sub">We're always<br>here to help</div></div>
             </div>
-            <div style="padding:18px 14px;display:flex;align-items:center;gap:12px;background:transparent">
-              <div style="width:44px;height:44px;border-radius:10px;background:rgba(1,23,47,.35);display:grid;place-items:center;flex-shrink:0;border:1px solid rgba(1,23,47,.5)"><svg class="is" style="color:#7fb3ff"><use href="#ic-shield"/></svg></div>
-              <div><div style="font-size:.78rem;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:.2px">100% Genuine</div><div style="font-size:.65rem;color:rgba(255,255,255,.65);line-height:1.5">Guaranteed<br>Original Products</div></div>
+            <div class="fs-item">
+              <div class="fs-icon"><svg class="is"><use href="#ic-shield"/></svg></div>
+              <div><div class="fs-title">100% Genuine</div><div class="fs-sub">Guaranteed<br>Original Products</div></div>
             </div>
           </div>
-          <!-- Footer extras: same contact/social/map/payment info as homepage footer -->
           <div class="footer-extra">
             <div class="footer-contact js-footer-contact"></div>
             <div class="footer-social js-footer-social"></div>
             <div class="footer-map js-footer-map"></div>
             <div class="footer-payment js-footer-payment"></div>
           </div>
-          <!-- Brand + Contact -->
-          <div style="padding:12px 16px 18px;text-align:center;background:transparent">
-            <span class="brand-font js-light-logo-text" style="font-size:1.3rem;font-weight:900;color:#fff;letter-spacing:4px;display:block;margin-bottom:4px">GLASTIME</span>
+          <div class="footer-bottom">
+            <span class="footer-brand brand-font js-light-logo-text">GLASTIME</span>
             <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:30px;object-fit:contain;margin:0 auto 4px">
-            <div class="footer-tagline" style="font-size:.75rem;color:rgba(255,255,255,.55);margin-bottom:16px;letter-spacing:.3px">Vision & Precision</div>
-            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:10px 20px;margin-bottom:16px">
-              <svg class="is" style="color:rgba(255,255,255,.7)"><use href="#ic-phone"/></svg>
-              <a href="tel:+880${ST.settings.contactNumber}" style="color:#fff;text-decoration:none;font-weight:700;font-size:.95rem">${ST.settings.contactNumber}</a>
+            <div class="footer-tagline">Vision & Precision</div>
+            <div class="fph">
+              <svg class="is" style="color:rgba(255,255,255,.6)"><use href="#ic-phone"/></svg>
+              <a href="tel:+880${ST.settings.contactNumber}">${ST.settings.contactNumber}</a>
             </div>
             <br>
-            <small style="color:rgba(255,255,255,.35);font-size:.68rem">© 2026 <span class="brand-font">GLASTIME</span>. All rights reserved.</small>
+            <small>© 2026 <span class="brand-font">GLASTIME</span>. All rights reserved.</small>
           </div>
-        </div>
-        <div style="height:24px"></div>
+        </footer>
       </div>
     </div>
   </div>`;
@@ -6565,17 +6629,25 @@ function applyLightLogo(){
   document.querySelectorAll('.js-light-logo-text').forEach(txt=>{txt.style.display=url?'none':'';});
 }
 
-// ── INTRO VIDEO (fullscreen splash before entering site) ──
+// ── INTRO SCREEN (fullscreen 3D ছবি-সোয়াইপ স্প্ল্যাশ, ওয়েবসাইটে ঢোকার আগে) ──
+// ফাংশনের নাম ইচ্ছাকৃতভাবে অপরিবর্তিত রাখা হয়েছে (initIntroVideo) যাতে বাকি কোডের কল-সাইট
+// (route handler, DOMContentLoaded) না পাল্টাতে হয় — ভিতরের লজিক সম্পূর্ণ নতুন।
+let _ivTimer=null,_ivIdx=0,_ivImgs=[];
 function initIntroVideo(){
   const ov=document.getElementById('intro-video-ov');
-  const vid=document.getElementById('intro-video-el');
+  const stack=document.getElementById('iv-stack');
+  const dotsWrap=document.getElementById('iv-dots');
   const txt=document.getElementById('intro-enter-txt');
   const tagline=document.getElementById('intro-tagline');
-  if(!ov||!vid)return;
-  // ইন্ট্রো ভিডিও শুধু ওয়েবসাইটে দেখাবে — অ্যাডমিন প্যানেলের কোনো রুটে (#admin-...) কখনো না
+  if(!ov||!stack)return;
+  // ইন্ট্রো স্ক্রিন শুধু ওয়েবসাইটে দেখাবে — অ্যাডমিন প্যানেলের কোনো রুটে (#admin-...) কখনো না
   const isAdminRoute=(window.location.hash||'').indexOf('#admin')===0;
-  if(!isAdminRoute && ST.settings.introVideoEnabled && ST.settings.introVideoUrl && !sessionStorage.getItem('gt_intro_seen')){
-    vid.src=ST.settings.introVideoUrl;
+  _ivImgs=ST.settings.introImages||[];
+  if(!isAdminRoute && ST.settings.introEnabled && _ivImgs.length && !sessionStorage.getItem('gt_intro_seen')){
+    _ivIdx=0;
+    stack.innerHTML=_ivImgs.map((src,i)=>`<div class="iv-card" data-i="${i}"><img src="${cldUrl(src,700)}" alt=""></div>`).join('');
+    if(dotsWrap)dotsWrap.innerHTML=_ivImgs.length>1?_ivImgs.map((_,i)=>`<span class="iv-dot ${i===0?'on':''}"></span>`).join(''):'';
+    ivRenderStack();
     if(txt)txt.textContent=ST.settings.introVideoButtonText||'Enter Website';
     if(tagline){
       const tl=(ST.settings.introTagline||'').trim();
@@ -6585,23 +6657,57 @@ function initIntroVideo(){
     ov.style.setProperty('--iv-tagline-scale',(ST.settings.introTaglineScale||100)/100);
     ov.classList.add('iv-show');
     document.body.classList.add('gt-intro-active');
-    vid.play().catch(()=>{});
+    ivStartAuto();
+    ivBindSwipe(stack);
   } else {
     ov.classList.remove('iv-show');
     ov.style.display='none';
   }
 }
+// _ivIdx-কে কেন্দ্র ধরে প্রতিটা কার্ডের data-pos বসিয়ে দেয় (0=সামনে, 1/2=পেছনে ডানে,
+// -1=বাঁয়ে বের হয়ে যাওয়া কার্ড) — CSS-ই বাকি 3D ট্রান্সফর্মটা অ্যানিমেট করে দেয়।
+function ivRenderStack(){
+  const n=_ivImgs.length;if(!n)return;
+  document.querySelectorAll('.iv-card').forEach(card=>{
+    const i=+card.dataset.i;
+    const rel=(i-_ivIdx+n)%n;
+    if(rel===0)card.dataset.pos='0';
+    else if(rel===1)card.dataset.pos='1';
+    else if(rel===2)card.dataset.pos='2';
+    else if(rel===n-1)card.dataset.pos='-1';
+    else card.dataset.pos='hide';
+  });
+  document.querySelectorAll('.iv-dot').forEach((d,i)=>d.classList.toggle('on',i===_ivIdx));
+}
+function ivNext(){if(!_ivImgs.length)return;_ivIdx=(_ivIdx+1)%_ivImgs.length;ivRenderStack();}
+function ivPrev(){if(!_ivImgs.length)return;_ivIdx=(_ivIdx-1+_ivImgs.length)%_ivImgs.length;ivRenderStack();}
+function ivStartAuto(){clearInterval(_ivTimer);if(_ivImgs.length>1)_ivTimer=setInterval(ivNext,2800);}
+// টাচ সোয়াইপ ও মাউস-ড্র্যাগ দুটোই দিয়ে কার্ড পাল্টানো যাবে
+function ivBindSwipe(stack){
+  let sx=0,dx=0,dragging=false;
+  const start=x=>{dragging=true;sx=x;dx=0;clearInterval(_ivTimer);};
+  const move=x=>{if(!dragging)return;dx=x-sx;};
+  const end=()=>{if(!dragging)return;dragging=false;if(dx<-40)ivNext();else if(dx>40)ivPrev();ivStartAuto();};
+  stack.ontouchstart=e=>start(e.touches[0].clientX);
+  stack.ontouchmove=e=>move(e.touches[0].clientX);
+  stack.ontouchend=end;
+  stack.onmousedown=e=>{
+    start(e.clientX);
+    const mv=e2=>move(e2.clientX);
+    const up=()=>{end();document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+  };
+}
 window.enterSite=function(){
   const ov=document.getElementById('intro-video-ov');
-  const vid=document.getElementById('intro-video-el');
   if(!ov)return;
   sessionStorage.setItem('gt_intro_seen','1');
+  clearInterval(_ivTimer);
   ov.classList.add('iv-fade-out');
   document.body.classList.remove('gt-intro-active');
   setTimeout(()=>{
     ov.classList.remove('iv-show','iv-fade-out');
     ov.style.display='none';
-    if(vid){vid.pause();vid.removeAttribute('src');vid.load();}
     // Safety net for shared product links (e.g. from a Facebook catalog ad): if the page was
     // opened as yoursite.com/?p=PRODUCT_ID, the very first attempt to open that product (on
     // page load, before the intro finished) may have run before Firebase's product list had
@@ -6613,68 +6719,48 @@ window.enterSite=function(){
   },720);
 };
 
-// ── ADMIN: INTRO VIDEO MANAGEMENT ──
-window.previewIntroVideo=function(input){
-  const f=input.files&&input.files[0];
-  if(!f)return;
-  if(f.size>50*1024*1024){showToast('ভিডিও সাইজ ৫০MB এর কম হতে হবে','err');input.value='';return;}
-  window._introVideoFile=f;
-  const wrap=document.getElementById('intro-preview-wrap');
-  const pv=document.getElementById('intro-preview-vid');
-  if(pv){pv.src=URL.createObjectURL(f);}
-  if(wrap)wrap.style.display='block';
-  const st=document.getElementById('intro-upload-status');
-  if(st)st.textContent='নতুন ভিডিও নির্বাচিত হয়েছে — সেভ করুন চাপুন';
+// ── ADMIN: INTRO SCREEN MANAGEMENT (একাধিক ছবি) ──
+window.laIntroImages=function(){
+  const c=document.getElementById('iv-img-thumbs');if(!c)return;
+  const imgs=ST.settings.introImages||[];
+  c.innerHTML=imgs.map((s,i)=>`<div class="bth" style="width:60px;height:78px"><img src="${s}" alt="" style="object-fit:cover"><button class="bthdl" onclick="delIntroImage(${i})"><svg class="ix"><use href="#ic-close"/></svg></button></div>`).join('')||`<p style="font-size:.72rem;color:var(--gray)">এখনো কোনো ছবি যোগ করা হয়নি</p>`;
 };
-window.saveIntroVideo=async function(){
+window.addIntroImages=async function(files){
+  showToast('ছবি আপলোড হচ্ছে...','ok');
+  if(!ST.settings.introImages)ST.settings.introImages=[];
+  for(const f of Array.from(files)){
+    let url=null;
+    if(window.uploadToCloudinary)url=await window.uploadToCloudinary(f,'glastime/intro');
+    if(url)ST.settings.introImages.push(url);
+  }
+  window.laIntroImages();
+  if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
+  showToast('ইন্ট্রো ছবি সেভ হয়েছে!','ok');
+};
+window.delIntroImage=async function(i){
+  if(window.logDeletedMedia)window.logDeletedMedia(ST.settings.introImages[i]);
+  ST.settings.introImages.splice(i,1);
+  window.laIntroImages();
+  if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
+  showToast('ছবি সরানো হয়েছে','ok');
+};
+window.saveIntroSettings=async function(){
   const enabledEl=document.getElementById('iv-enabled');
   const btnTxtEl=document.getElementById('iv-btn-text');
   const taglineEl=document.getElementById('iv-tagline');
   const st=document.getElementById('intro-upload-status');
-  let url=ST.settings.introVideoUrl;
-  if(window._introVideoFile){
-    const oldUrl=ST.settings.introVideoUrl;
-    if(st)st.textContent='ভিডিও আপলোড হচ্ছে...';
-    showToast('ভিডিও আপলোড হচ্ছে...','ok');
-    if(window.uploadVideoToCloudinary){
-      url=await window.uploadVideoToCloudinary(window._introVideoFile,'glastime/intro');
-    }
-    if(!url){
-      showToast('ভিডিও আপলোড ব্যর্থ হয়েছে','err');
-      if(st)st.textContent='আপলোড ব্যর্থ হয়েছে, আবার চেষ্টা করুন';
-      return;
-    }
-    window._introVideoFile=null;
-    if(oldUrl&&oldUrl!==url&&window.logDeletedMedia)window.logDeletedMedia(oldUrl);
-  }
-  ST.settings.introVideoUrl=url;
-  ST.settings.introVideoEnabled=enabledEl?enabledEl.checked:false;
+  ST.settings.introEnabled=enabledEl?enabledEl.checked:false;
   ST.settings.introVideoButtonText=(btnTxtEl&&btnTxtEl.value.trim())||'Enter Website';
   ST.settings.introTagline=taglineEl?taglineEl.value.trim():'';
   const taglineScaleEl=document.getElementById('iv-tagline-scale');
   ST.settings.introTaglineScale=taglineScaleEl?+taglineScaleEl.value:(ST.settings.introTaglineScale||100);
-  if(ST.settings.introVideoEnabled&&!ST.settings.introVideoUrl){
-    showToast('আগে একটি ভিডিও আপলোড করুন','err');
+  if(ST.settings.introEnabled&&!(ST.settings.introImages||[]).length){
+    showToast('আগে অন্তত একটি ছবি আপলোড করুন','err');
     return;
   }
   if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
   if(st)st.textContent='সেভ হয়েছে';
-  showToast('ইন্ট্রো ভিডিও সেভ হয়েছে!','ok');
-};
-window.removeIntroVideo=async function(){
-  if(!confirm('ইন্ট্রো ভিডিও সরিয়ে ফেলতে চান?'))return;
-  if(window.logDeletedMedia)window.logDeletedMedia(ST.settings.introVideoUrl);
-  ST.settings.introVideoUrl=null;
-  ST.settings.introVideoEnabled=false;
-  window._introVideoFile=null;
-  const wrap=document.getElementById('intro-preview-wrap');
-  const enabledEl=document.getElementById('iv-enabled');
-  const pv=document.getElementById('intro-preview-vid');
-  if(wrap)wrap.style.display='none';
-  if(pv)pv.removeAttribute('src');
-  if(enabledEl)enabledEl.checked=false;
-  if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
-  showToast('ইন্ট্রো ভিডিও সরানো হয়েছে','ok');
+  showToast('ইন্ট্রো স্ক্রিন সেভ হয়েছে!','ok');
 };
 // Live-updates the admin tagline preview box (text + size) as the admin types
 // or drags the size slider — mirrors the Navbar Logo "ছোট-বড় করুন" pattern.
@@ -6693,11 +6779,9 @@ function laIntroVideoAdmin(){
   const enabledEl=document.getElementById('iv-enabled');
   const btnTxtEl=document.getElementById('iv-btn-text');
   const taglineEl=document.getElementById('iv-tagline');
-  const wrap=document.getElementById('intro-preview-wrap');
-  const pv=document.getElementById('intro-preview-vid');
   const scaleSlider=document.getElementById('iv-tagline-scale');
   const scaleVal=document.getElementById('iv-tagline-scale-val');
-  if(enabledEl)enabledEl.checked=!!ST.settings.introVideoEnabled;
+  if(enabledEl)enabledEl.checked=!!ST.settings.introEnabled;
   if(btnTxtEl)btnTxtEl.value=ST.settings.introVideoButtonText||'ওয়েবসাইটে প্রবেশ করুন';
   if(taglineEl)taglineEl.value=ST.settings.introTagline||'';
   const scale=ST.settings.introTaglineScale||100;
@@ -6705,12 +6789,7 @@ function laIntroVideoAdmin(){
   if(scaleVal)scaleVal.textContent=scale+'%';
   updateIvTaglinePreviewText(ST.settings.introTagline||'');
   adjIntroTaglineScale(scale);
-  if(ST.settings.introVideoUrl){
-    if(wrap)wrap.style.display='block';
-    if(pv)pv.src=ST.settings.introVideoUrl;
-  } else {
-    if(wrap)wrap.style.display='none';
-  }
+  window.laIntroImages();
 }
 /* ── Social links: platform list + backward-compatible normalizer ──
    Old saved data may still have socialLinks.facebook as a plain string
@@ -7048,17 +7127,16 @@ window.togglePwd=function(btn){
 function handleHash(){
   const h=window.location.hash;
   const ms=document.getElementById('ms'),alp=document.getElementById('alp'),ap=document.getElementById('ap');
-  // এডমিন প্যানেলের কোনো রুটে গেলে ইন্ট্রো ভিডিও (যদি খোলা অবস্থায় থাকে) সাথে সাথে বন্ধ করে দিতে
-  // হবে — ইন্ট্রো ভিডিও শুধু ওয়েবসাইটের জন্য, অ্যাডমিন প্যানেলের জন্য না
+  // এডমিন প্যানেলের কোনো রুটে গেলে ইন্ট্রো স্ক্রিন (যদি খোলা অবস্থায় থাকে) সাথে সাথে বন্ধ করে দিতে
+  // হবে — ইন্ট্রো স্ক্রিন শুধু ওয়েবসাইটের জন্য, অ্যাডমিন প্যানেলের জন্য না
   if((h||'').indexOf('#admin')===0){
     const introOv=document.getElementById('intro-video-ov');
     if(introOv&&introOv.classList.contains('iv-show')){
       sessionStorage.setItem('gt_intro_seen','1');
+      if(typeof _ivTimer!=='undefined')clearInterval(_ivTimer);
       introOv.classList.remove('iv-show','iv-fade-out');
       introOv.style.display='none';
       document.body.classList.remove('gt-intro-active');
-      const introVid=document.getElementById('intro-video-el');
-      if(introVid){introVid.pause();introVid.removeAttribute('src');introVid.load();}
     }
   }
   // এডমিন লগইন করা অবস্থায় ব্যাক বাটন চাপলেও এডমিন প্যানেল থেকে বের হওয়া যাবে না —
@@ -7379,6 +7457,7 @@ function openProductFromURL(){
 window.addEventListener('DOMContentLoaded',()=>{
   initSlider();renderBrandRow();renderProducts();handleHash();
   if(window.syncNavbarSpacer)syncNavbarSpacer();
+  if(window.initRevealObserver)window.initRevealObserver();
   // Load everything from Firebase
   async function loadFromFirebase(){
     // Load settings
@@ -7505,16 +7584,18 @@ window.addEventListener('DOMContentLoaded',()=>{
 </head>
 <body class="gt-loading">
 
-<!-- INTRO VIDEO OVERLAY -->
+<!-- INTRO SCREEN OVERLAY (3D ছবি-সোয়াইপ স্প্ল্যাশ) -->
 <div id="intro-video-ov">
-  <video id="intro-video-el" muted autoplay loop playsinline webkit-playsinline></video>
+  <div class="iv-bg"></div>
+  <div class="iv-stack" id="iv-stack"></div>
   <div class="iv-scrim"></div>
   <div class="iv-center">
     <span class="iv-brand brand-font js-light-logo-text">GLASTIME</span>
-    <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:38px;object-fit:contain;margin:0 auto 6px">
+    <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:34px;object-fit:contain;margin:0 auto 4px">
     <p id="intro-tagline" class="iv-tagline" style="display:none"></p>
   </div>
   <div class="iv-bottom">
+    <div class="iv-dots" id="iv-dots"></div>
     <button class="iv-enter-btn" id="intro-enter-btn" onclick="enterSite()">
       <span id="intro-enter-txt">Enter Website</span>
       <svg class="is"><use href="#ic-chevron-right"/></svg>
@@ -7590,7 +7671,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div class="slider" id="hslider"></div>
 
   <!-- SHOP BY BRAND -->
-  <div class="brand-sec" id="brandSec" style="display:none">
+  <div class="brand-sec reveal-sec" id="brandSec" style="display:none">
     <h2 class="brand-sec-title">Shop By Brand</h2>
     <div class="brand-row" id="brandRow"></div>
   </div>
@@ -7599,7 +7680,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div id="home-cat-sections"></div>
 
   <!-- SEARCH / BRAND FILTER RESULTS (hidden unless searching or filtering by brand) -->
-  <section class="ps" id="ps" style="display:none">
+  <section class="ps reveal-sec" id="ps" style="display:none">
     <div class="sh" style="align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <h2 id="st">All Products</h2>
     <div style="display:flex;gap:8px;flex-shrink:0" id="ps-controls">
@@ -7638,7 +7719,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   </div>
 
   <!-- FOOTER -->
-  <footer>
+  <footer class="reveal-sec">
     <!-- Service Features -->
     <div class="footer-services">
       <div class="fs-item">
@@ -7922,7 +8003,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="atb-btn" data-tab="ban" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Banners</button>
       <button class="atb-btn" data-tab="brand" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
       <button class="atb-btn" data-tab="cat" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
-      <button class="atb-btn" data-tab="intro" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-video"/></svg> Intro Video</button>
+      <button class="atb-btn" data-tab="intro" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-camera"/></svg> Intro Screen</button>
       <button class="atb-btn" data-tab="cust" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
       <button class="atb-btn" data-tab="pbk" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
       <button class="atb-btn" data-tab="set" onclick="swAdminTab('set',this)"><svg class="ix"><use href="#ic-settings"/></svg> Settings</button>
@@ -8228,24 +8309,20 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
   <div class="asec2" id="asintro">
-    <h2 class="ast">Intro Video (Splash Screen)</h2>
+    <h2 class="ast">Intro Screen (Splash Screen)</h2>
     <div class="sc" style="margin-bottom:14px">
-      <h3><svg class="is"><use href="#ic-video"/></svg> ফুল-স্ক্রিন ইন্ট্রো ভিডিও</h3>
-      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইট প্রথমবার খোলার সময় এই ভিডিওটি ফুল-স্ক্রিনে দেখানো হবে। ভিজিটর নিচের বাটনে চাপ দিলে ভিডিও বন্ধ হয়ে ওয়েবসাইটে ঢুকবে। ভিডিওটি Cloudinary-তে সেভ হয়।</p>
+      <h3><svg class="is"><use href="#ic-camera"/></svg> ফুল-স্ক্রিন ইন্ট্রো — 3D ছবি-সোয়াইপ</h3>
+      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইট প্রথমবার খোলার সময় এখানে আপলোড করা ছবিগুলো একটা 3D কার্ড-স্ট্যাকে ভেসে দেখাবে (অটো-চেঞ্জ হবে, ভিজিটর সোয়াইপও করতে পারবে)। নিচের বাটনে চাপ দিলে ওয়েবসাইটে ঢুকবে। কমপক্ষে ২-৩টা ছবি দিলে ভালো দেখাবে (উলম্ব/পোর্ট্রেট ছবি সবচেয়ে ভালো মানায়)।</p>
 
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px">
-        <label style="font-size:.82rem;font-weight:700;color:var(--black)">ইন্ট্রো ভিডিও চালু করুন</label>
+        <label style="font-size:.82rem;font-weight:700;color:var(--black)">ইন্ট্রো স্ক্রিন চালু করুন</label>
         <input class="sch" type="checkbox" id="iv-enabled" style="width:20px;height:20px">
       </div>
 
-      <div id="intro-preview-wrap" style="display:none;background:var(--navy);border-radius:var(--r2);padding:10px;margin-bottom:12px;text-align:center">
-        <div style="font-size:.6rem;color:rgba(255,255,255,.4);margin-bottom:6px">Preview</div>
-        <video id="intro-preview-vid" controls muted style="width:100%;max-height:220px;border-radius:8px;background:#000"></video>
-      </div>
-
+      <div class="bths" id="iv-img-thumbs" style="margin-bottom:10px"></div>
       <label class="aiul" style="margin-bottom:10px;display:inline-flex">
-        <svg class="is"><use href="#ic-camera"/></svg> ভিডিও আপলোড করুন
-        <input type="file" accept="video/*" onchange="previewIntroVideo(this)" style="display:none">
+        <svg class="is"><use href="#ic-camera"/></svg> ছবি আপলোড করুন
+        <input type="file" accept="image/*" multiple onchange="addIntroImages(this.files)" style="display:none">
       </label>
       <div id="intro-upload-status" style="font-size:.72rem;color:var(--blue);margin-top:4px"></div>
 
@@ -8273,10 +8350,9 @@ window.addEventListener('DOMContentLoaded',()=>{
       </div>
 
       <div id="intro-action-btns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button onclick="saveIntroVideo()" style="flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">সেভ করুন</button>
-        <button onclick="removeIntroVideo()" style="flex:1;padding:9px;background:var(--reds);color:var(--red);border:1.5px solid var(--red);border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">ভিডিও সরান</button>
+        <button onclick="saveIntroSettings()" style="flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">সেভ করুন</button>
       </div>
-      <p style="font-size:.68rem;color:var(--gray);margin-top:8px">Recommended: MP4, vertical/landscape, under 15MB, 6–12 সেকেন্ড দৈর্ঘ্য দ্রুত লোডিং এর জন্য ভালো।</p>
+      <p style="font-size:.68rem;color:var(--gray);margin-top:8px">প্রতিটা ছবি JPG/PNG, ২MB এর নিচে হলে দ্রুত লোড হবে। একটা ছবি মুছতে চাইলে তার উপরের ❌ বাটনে চাপুন।</p>
     </div>
   </div>
   <div class="asec2" id="ascust"><h2 class="ast">Customer Accounts</h2>
