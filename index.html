@@ -683,7 +683,7 @@ body.gt-intro-active{overflow:hidden;}
     radial-gradient(circle at 18% 12%,rgba(199,154,76,.22),transparent 52%),
     radial-gradient(circle at 88% 85%,rgba(255,255,255,.08),transparent 50%);}
 .iv-stack{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;z-index:1;}
-.iv-card{position:absolute;width:58vw;max-width:270px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -16px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity;}
+.iv-card{position:absolute;width:70vw;max-width:330px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -16px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity;}
 .iv-card img{width:100%;height:100%;object-fit:cover;display:block;}
 .iv-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,0) 55%,rgba(1,23,47,.5) 100%);}
 .iv-card[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0deg) scale(1);opacity:1;z-index:5;}
@@ -691,10 +691,10 @@ body.gt-intro-active{overflow:hidden;}
 .iv-card[data-pos="2"]{transform:translateX(56%) translateZ(-260px) rotateY(-22deg) scale(.7);opacity:.35;z-index:3;}
 .iv-card[data-pos="-1"]{transform:translateX(-48%) translateZ(-160px) rotateY(20deg) scale(.78);opacity:0;z-index:2;}
 .iv-card[data-pos="hide"]{transform:translateX(0) translateZ(-260px) scale(.68);opacity:0;z-index:1;}
-@media(min-width:640px){.iv-card{width:230px;max-width:230px;}}
+@media(min-width:640px){.iv-card{width:270px;max-width:270px;}}
 .iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,.55) 0%,rgba(1,23,47,0) 26%,rgba(1,23,47,0) 62%,rgba(1,23,47,.9) 100%);pointer-events:none;z-index:2;}
 .iv-center{position:absolute;left:0;right:0;top:40px;width:100%;padding:0 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;z-index:6;}
-.iv-bottom{position:absolute;left:0;right:0;bottom:0;width:100%;padding:0 20px 56px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;z-index:6;overscroll-behavior:contain;}
+.iv-bottom{position:absolute;left:0;right:0;bottom:0;width:100%;padding:0 20px 92px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;z-index:6;overscroll-behavior:contain;}
 .iv-dots{display:flex;align-items:center;justify-content:center;gap:6px;}
 .iv-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:.3s;}
 .iv-dot.on{background:#fff;width:18px;border-radius:4px;}
@@ -877,10 +877,15 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .sdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);border:none;cursor:pointer;padding:0;transition:var(--ease);}
 .sdot.on{background:var(--white);width:18px;border-radius:3px;}
 
-/* ─── SHOP BY BRAND (horizontal scroll row) ─── */
-.brand-sec{padding:18px 0 4px;}
-.brand-sec-title{font-size:1.05rem;font-weight:800;color:var(--navy);padding:0 14px;margin-bottom:12px;}
-.brand-row{display:flex;gap:12px;overflow-x:auto;padding:0 14px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+/* ─── SHOP BY BRAND (horizontal scroll row) ───
+   .home-cat-sec নিজেই ১২px (এবং ৯০০px+ এ ২৪px) হরাইজন্টাল প্যাডিং রাখে, তারপর তার ভেতরের
+   h2 আরও ১২px প্যাডিং যোগ করে গোল্ডেন বার-সহ টাইটেল বসায় — মোট ইনডেন্ট ২৪px (ডেস্কটপে ৩৬px)।
+   আগে .brand-sec এর নিজের কোনো হরাইজন্টাল প্যাডিং ছিল না, তাই "Shop By Brand"-এর গোল্ডেন বারটা
+   অন্য ক্যাটাগরির বার থেকে আলাদা জায়গায় (বেশি বামে) বসে যাচ্ছিল। এখন একই প্যাডিং প্যাটার্ন
+   ব্যবহার করে দুটোকে এক কলামে/সিরিয়ালে আনা হলো। ── */
+.brand-sec{padding:18px 12px 4px;}
+.brand-sec-title{font-size:1.05rem;font-weight:800;color:var(--navy);padding:0;margin-bottom:12px;}
+.brand-row{display:flex;gap:12px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
 .brand-row::-webkit-scrollbar{display:none;}
 .brand-tile{flex:0 0 auto;width:92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
 .brand-tile-img{width:78px;height:78px;border-radius:50%;background:var(--white);border:1.5px solid var(--border);overflow:hidden;display:grid;place-items:center;transition:var(--ease);}
@@ -939,6 +944,8 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
   .home-cat-sec .sh h2{font-size:1.3rem;}
   .home-cat-row .pc{flex:0 0 220px;}
   .hcn-arrows{display:flex;}
+  .brand-sec{padding:22px 24px 6px;}
+  .brand-sec-title{font-size:1.2rem;}
 }
 
 /* ─── PRODUCT CARD ─── */
@@ -1451,9 +1458,9 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
     padding:16px 30px 16px 76px;
   }
   .nb-desktop-only{display:grid;}
-  .navbar-top>.nb-icon:first-child{width:46px;height:46px;border-radius:var(--r2);}
+  .navbar-top>.nb-icon:first-child{width:58px;height:46px;border-radius:var(--r2);}
   .navbar-top>.nb-icon{height:46px;}
-  .nb-icon{width:46px;height:46px;border-radius:var(--r2);background:var(--blue);color:#fff;}
+  .nb-icon{width:58px;height:46px;border-radius:var(--r2);background:var(--blue);color:#fff;}
   .nb-icon:hover{background:var(--navy);}
   .nb-icon .is{width:22px;height:22px;}
   .nb-logo{
@@ -1481,7 +1488,11 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
   .sdot{width:7px;height:7px;}
   .sdot.on{width:24px;}
 
-  /* ── SECTION HEADINGS: classic serif accent + centered rule ── */
+  /* ── SECTION HEADINGS: classic serif accent + centered rule — এই centered স্টাইলটা
+     শুধু #ps (সার্চ/ফিল্টার রেজাল্ট পেজের "All Products" টাইটেল) এর জন্য। হোমপেজের প্রতিটা
+     ক্যাটাগরি-রো (.home-cat-sec) এর হেডার এটার পরে নিচে আলাদাভাবে আবার বামে সেট করা হয়েছে —
+     মোবাইলের মতোই বামে-সারিবদ্ধ, গোল্ডেন বার-সহ রাখতে, ডেস্কটপেও "Shop By Brand"-এর সাথে
+     একই সিরিয়ালে থাকার জন্য। ── */
   .ps{padding:64px 44px 110px;}
   .sh{
     flex-direction:column;align-items:center;justify-content:center;
@@ -1535,7 +1546,7 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
     column-gap:48px;row-gap:22px;align-items:start;
     padding-top:22px;
   }
-  .pm-gallery{grid-area:gallery;position:sticky;top:24px;align-self:start;z-index:5;background:var(--bg);}
+  .pm-gallery{grid-area:gallery;position:static;align-self:start;z-index:5;background:var(--bg);}
   .pm-ia{
     aspect-ratio:1/1;max-height:460px;border-radius:var(--r);
   }
@@ -1658,6 +1669,27 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
      এখানে রাখা হয়নি: #pm পুরো স্ক্রিন ঢেকে সাইডবারের উপরে (বেশি z-index) ভেসে থাকে, তাই ওখানে
      সাইডবার আদৌ দেখাই যায় না — মার্জিন দিলে শুধু বাঁ পাশে একটা অকারণ ফাঁকা জায়গা তৈরি হতো। */
   #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:240px;}
+
+  /* ── হোমপেজের ক্যাটাগরি-রো হেডার (.home-cat-sec .sh) উপরের centered .sh স্টাইল থেকে বাদ —
+     মোবাইলের মতোই বামে-সারিবদ্ধ রাখা হলো, "Shop By Brand"-এর সাথে একই কলামে থাকার জন্য।
+     .home-cat-sec .sh স্পেসিফিসিটি বেশি (দুই ক্লাস) বলে উপরের .sh{...centered...} রুলকে
+     জায়গা-নির্বিশেষে override করে। ── */
+  .home-cat-sec .sh{
+    flex-direction:row;align-items:center;justify-content:space-between;
+    text-align:left;gap:10px;margin-bottom:18px;
+  }
+  .home-cat-sec .sh::after{display:none;}
+  .home-cat-sec .sh h2{font-size:1.3rem;}
+
+  /* ── ক্যাটাগরি-রো-এর ডানে/বামে সরানোর বাটন — আরও স্মার্ট/প্রিমিয়াম লুক: হালকা শ্যাডো,
+     হোভারে লিফট + নেভি ফিল, মসৃণ ট্রানজিশন। ── */
+  .hcn-btn{
+    width:34px;height:34px;border-color:var(--border2);
+    box-shadow:0 2px 8px rgba(10,22,40,.08);
+    transition:background var(--ease),color var(--ease),border-color var(--ease),box-shadow var(--ease),transform var(--ease);
+  }
+  .hcn-btn:hover{box-shadow:0 6px 16px rgba(1,23,47,.22);transform:translateY(-1px);}
+  .hcn-btn:active{transform:translateY(0) scale(.94);}
 }
 
 /* ── বড়/ওয়াইড মনিটরের জন্য (1440px+) — আগে #ms সবসময় সর্বোচ্চ 1320px এ আটকে থাকত, বড় মনিটরে
@@ -2025,7 +2057,16 @@ window.scrollCatRow=function(secId,dir){
 // Quick add to cart from product card
 window.quickAddCart=function(pid){
   const p=ST.products.find(x=>x.id===pid);if(!p)return;
-  const effPrice=p.discountPrice||p.price;const item={id:'C'+(Date.now()+'').slice(-6),productId:pid,name:p.name,category:p.category||null,subCategory:p.subCategory||null,image:p.images?.[0]||'',price:effPrice,glassType:'',glass:'none',color:null,variant:p.variants?.[0]||null,colorVariant:p.colorVariants?.[0]||null,glassPrice:0,qty:1,isAccessory:(p.category==='accessory'||p.category==='watch'),total:effPrice};
+  // চশমা/সানগ্লাসের মতো প্রোডাক্টে গ্লাস-টাইপ (Power/Plain/Only Frame) বাছাই করা আবশ্যক —
+  // তাই প্রোডাক্ট কার্ডের এই কুইক "Add" বাটনে সরাসরি কার্টে না ঢুকিয়ে প্রোডাক্ট পেজ খুলে
+  // দেওয়া হচ্ছে, যাতে গ্লাস সিলেক্ট না করে কোনো অর্ডার চলে যেতে না পারে। শুধু এক্সেসরি/ঘড়ির
+  // মতো প্রোডাক্টে (যেখানে গ্লাস সিলেকশনের প্রশ্নই আসে না) আগের মতো সরাসরি কুইক-অ্যাড হবে।
+  const isAccessory=(p.category==='accessory'||p.category==='watch');
+  if(!isAccessory){
+    window.openProd(pid);
+    return;
+  }
+  const effPrice=p.discountPrice||p.price;const item={id:'C'+(Date.now()+'').slice(-6),productId:pid,name:p.name,category:p.category||null,subCategory:p.subCategory||null,image:p.images?.[0]||'',price:effPrice,glassType:'',glass:'none',color:null,variant:p.variants?.[0]||null,colorVariant:p.colorVariants?.[0]||null,glassPrice:0,qty:1,isAccessory:true,total:effPrice};
   ST.cart.push(item);updateCartBadge();showToast('Added to Cart!','ok');
 };
 
@@ -3080,9 +3121,23 @@ window.checkoutItem=function(cartId){
   closeCart();
   const accQty={};
   (item.accessories||[]).forEach(a=>{accQty[a.id]=a.qty;});
-  ST.cur={product:p,selVar:item.variant,selColor:item.colorVariant||null,qty:item.qty||1,accQty,glassType:'',glass:'',color:null,_fromCart:cartId};
-  // Open product modal for glass selection
+  // আইটেমটা আগে কার্টে যোগ হওয়ার সময় যা যা বাছাই করা হয়েছিল (গ্লাস, লেন্স ইনডেক্স,
+  // প্রেসক্রিপশন, কালার) — সবকিছু এখানে ফিরিয়ে আনা হচ্ছে, যাতে আগে থেকে বাছাই করা থাকলে
+  // সেটা আর নতুন করে জিজ্ঞাসা করতে না হয়।
+  ST.cur={product:p,selVar:item.variant,selColor:item.colorVariant||null,qty:item.qty||1,accQty,
+    glassType:item.glassType||'',glass:item.glass||'',color:item.color||null,
+    hiIndex:item.hiIndex||null,hiIndexPrice:item.hiIndexPrice||0,
+    rx:item.rx||null,_rxImageUrl:item.rxImageUrl||null,
+    _fromCart:cartId};
   navPush('pm');renderPM(p);updateInnerNav();
+  // আইটেমের গ্লাস টাইপ আগে থেকেই বাছাই করা থাকলে (অর্থাৎ সম্পূর্ণ configured) প্রোডাক্ট
+  // পেজে থামিয়ে পুরো সিলেকশন প্রসেস আবার করানোর দরকার নেই — সরাসরি ঠিকানা/চেকআউট পেজে
+  // নিয়ে যাওয়া হচ্ছে। গ্লাস এখনো বাছাই করা না থাকলে (পুরনো/অসম্পূর্ণ আইটেম) প্রোডাক্ট পেজেই
+  // থাকবে যাতে ইউজার গ্লাস বেছে নিতে পারে।
+  if(item.glassType){
+    document.getElementById('pm').style.display='none';
+    showDP('addr','pm');
+  }
 };
 
 // Order Tracking
@@ -3199,6 +3254,16 @@ window.doTrackOrder=async function(){
 };
 window.proceedCartToOrder=function(){
   if(!ST.cart.length){showToast('Cart is empty','warn');return;}
+  // একসাথে সব আইটেম অর্ডার করার আগে চেক করা হচ্ছে — কার্টে এমন কোনো আইটেম আছে কিনা যেটার
+  // গ্লাস টাইপ (Power/Plain/Only Frame) এখনো বাছাই করা হয়নি (পুরনো সেশনের কুইক-অ্যাড করা
+  // আইটেম হতে পারে)। থাকলে সেই আইটেমের গ্লাস সিলেকশন ছাড়া অর্ডার কনফার্ম হতে দেওয়া হবে না —
+  // বরং সরাসরি সেই আইটেমের "Checkout This Item" ফ্লোতে পাঠিয়ে দেওয়া হবে।
+  const incomplete=ST.cart.find(x=>!x.isAccessory&&!x.glassType);
+  if(incomplete){
+    showToast(`"${incomplete.name}" এর জন্য আগে গ্লাস টাইপ বাছাই করুন`,'warn');
+    window.checkoutItem(incomplete.id);
+    return;
+  }
   window._appliedPromo=null;
   closeCart();
   const total=ST.cart.reduce((s,x)=>s+x.total,0);
