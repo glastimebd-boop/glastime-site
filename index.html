@@ -682,7 +682,7 @@ body.gt-intro-active{overflow:hidden;}
   background:
     radial-gradient(circle at 18% 12%,rgba(199,154,76,.22),transparent 52%),
     radial-gradient(circle at 88% 85%,rgba(255,255,255,.08),transparent 50%);}
-.iv-stack{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;z-index:1;}
+.iv-stack{position:relative;order:2;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;z-index:1;}
 .iv-card{position:absolute;width:70vw;max-width:330px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -16px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity;}
 .iv-card img{width:100%;height:100%;object-fit:cover;display:block;}
 .iv-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,0) 55%,rgba(1,23,47,.5) 100%);}
@@ -695,8 +695,8 @@ body.gt-intro-active{overflow:hidden;}
 @media(min-width:980px){.iv-card{width:30vw;max-width:360px;}}
 @media(min-width:1440px){.iv-card{width:400px;max-width:400px;}}
 .iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,23,47,.55) 0%,rgba(1,23,47,0) 26%,rgba(1,23,47,0) 62%,rgba(1,23,47,.9) 100%);pointer-events:none;z-index:2;}
-.iv-center{position:relative;flex:0 0 auto;width:100%;padding:34px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;z-index:6;}
-.iv-bottom{position:relative;flex:0 0 auto;width:100%;padding:16px 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;z-index:6;}
+.iv-center{position:relative;order:1;flex:0 0 auto;width:100%;padding:34px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;z-index:6;}
+.iv-bottom{position:relative;order:3;flex:0 0 auto;width:100%;padding:16px 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;z-index:6;}
 .iv-dots{display:flex;align-items:center;justify-content:center;gap:6px;}
 .iv-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:.3s;}
 .iv-dot.on{background:#fff;width:18px;border-radius:4px;}
@@ -1198,9 +1198,10 @@ footer{background:linear-gradient(135deg,var(--navy),var(--blue));color:rgba(255
 }
 .fs-item{
   padding:18px 14px;display:flex;align-items:center;gap:12px;
-  background:transparent;transition:var(--ease);
+  background:transparent;transition:var(--ease);cursor:pointer;
 }
 .fs-item:hover{background:rgba(255,255,255,.04);}
+.fs-item:active{background:rgba(255,255,255,.08);}
 .fs-icon{
   width:44px;height:44px;border-radius:50%;
   background:linear-gradient(150deg,var(--gold),var(--gold2));
@@ -1235,6 +1236,34 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
   .footer-contact{max-width:none;}
   .fc-row{display:inline-flex;margin:0 22px 10px;}
   .footer-contact{text-align:center;}
+}
+
+/* ─── FOOTER SERVICE INFO POPUP (Fast Shipping / Secure Payment / 24-7 Support /
+     100% Genuine কার্ডে ক্লিক করলে বড়, সুন্দর ডিটেলস পপ-আপ আসে — বাংলা/English টগল সহ ── */
+body.gt-fsm-lock{overflow:hidden;}
+#fs-info-modal{display:none;position:fixed;inset:0;z-index:4500;background:rgba(6,16,32,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;}
+#fs-info-modal.on{display:flex;}
+.fsm-box{background:var(--white);border-radius:20px;width:100%;max-width:440px;max-height:min(680px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -18px rgba(1,23,47,.5);animation:fsmPop .32s cubic-bezier(.22,1,.36,1) both;}
+@keyframes fsmPop{from{opacity:0;transform:translateY(18px) scale(.96);}to{opacity:1;transform:translateY(0) scale(1);}}
+.fsm-head{position:relative;display:flex;align-items:center;gap:11px;padding:16px 52px 14px 16px;background:linear-gradient(135deg,var(--navy),var(--blue));flex-shrink:0;}
+.fsm-icon{width:38px;height:38px;border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--gold2));display:grid;place-items:center;color:var(--navy);box-shadow:0 4px 12px rgba(199,154,76,.4);flex-shrink:0;}
+.fsm-icon svg{width:19px;height:19px;}
+.fsm-title{color:#fff;font-size:.98rem;font-weight:800;letter-spacing:.2px;line-height:1.3;}
+.fsm-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;cursor:pointer;display:grid;place-items:center;transition:var(--ease);}
+.fsm-close:hover{background:rgba(255,255,255,.26);}
+.fsm-close svg{width:14px;height:14px;}
+.fsm-lang{display:flex;gap:6px;padding:10px 14px;flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);}
+.fsm-lang-btn{flex:1;padding:6px 10px;border-radius:100px;border:1.5px solid var(--border2);background:var(--white);color:var(--gray);font-weight:700;font-size:.72rem;cursor:pointer;transition:var(--ease);}
+.fsm-lang-btn.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.fsm-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 18px 20px;color:var(--black);font-size:.85rem;line-height:1.8;}
+.fsm-body h4{font-size:.86rem;font-weight:800;color:var(--navy);margin:14px 0 6px;}
+.fsm-body h4:first-child{margin-top:0;}
+.fsm-body ul{margin:4px 0 0;padding-left:20px;}
+.fsm-body li{margin-bottom:6px;}
+.fsm-body p{margin:0 0 4px;}
+@media(min-width:640px){
+  .fsm-box{max-width:500px;}
+  .fsm-body{font-size:.88rem;}
 }
 
 /* ─── TOAST ─── */
@@ -2376,19 +2405,19 @@ function renderPM(p){
       <div class="pm-footer-block">
         <footer style="border-radius:var(--r);overflow:hidden">
           <div class="footer-services">
-            <div class="fs-item">
+            <div class="fs-item" onclick="openFsInfo('shipping')">
               <div class="fs-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
               <div><div class="fs-title">Fast Shipping</div><div class="fs-sub">Delivery within<br>2-4 days</div></div>
             </div>
-            <div class="fs-item">
+            <div class="fs-item" onclick="openFsInfo('payment')">
               <div class="fs-icon"><svg class="is"><use href="#ic-lock"/></svg></div>
               <div><div class="fs-title">Secure Payment</div><div class="fs-sub">100% Secure Payment</div></div>
             </div>
-            <div class="fs-item">
+            <div class="fs-item" onclick="openFsInfo('support')">
               <div class="fs-icon"><svg class="is"><use href="#ic-headset"/></svg></div>
               <div><div class="fs-title">24/7 Support</div><div class="fs-sub">We're always<br>here to help</div></div>
             </div>
-            <div class="fs-item">
+            <div class="fs-item" onclick="openFsInfo('genuine')">
               <div class="fs-icon"><svg class="is"><use href="#ic-shield"/></svg></div>
               <div><div class="fs-title">100% Genuine</div><div class="fs-sub">Guaranteed<br>Original Products</div></div>
             </div>
@@ -3344,6 +3373,128 @@ window.proceedCartToOrder=function(){
 // ── AUTH ──
 window.showAuth=function(t='login'){document.getElementById('am').style.display='flex';swAuth(t);navPush('auth');updateInnerNav();};
 window.closeAuth=function(){document.getElementById('am').style.display='none';navPop();updateInnerNav();window.doSignupBackToDetails&&window.doSignupBackToDetails();};
+
+/* ─── Footer service info popup (Fast Shipping / Secure Payment / 24-7 Support / 100% Genuine) ─── */
+window.FS_INFO_DEFAULT={
+  shipping:{
+    icon:'#ic-delivery',titleBn:'দ্রুত ডেলিভারি',titleEn:'Fast Shipping',
+    bodyBn:`<h4>কত দ্রুত পাবেন</h4><p>ঢাকার ভেতরে সাধারণত ১-২ কার্যদিবস এবং ঢাকার বাইরে সারাদেশে ২-৪ কার্যদিবসের মধ্যে আপনার অর্ডার পৌঁছে যায়। পাওয়ার গ্লাস কাস্টম তৈরি হওয়ায় সামান্য বেশি সময় লাগতে পারে।</p>
+      <h4>কুরিয়ার পার্টনার</h4><p>পাঠাও, স্টেডফাস্ট ও রেডএক্স-এর মতো নির্ভরযোগ্য কুরিয়ার পার্টনারের মাধ্যমে ডেলিভারি করা হয়, যাতে পণ্য নিরাপদে ও সময়মতো আপনার হাতে পৌঁছায়।</p>
+      <h4>ডেলিভারি চার্জ</h4><ul><li>ঢাকার ভেতরে স্বল্প চার্জে ডেলিভারি</li><li>ঢাকার বাইরে সারাদেশে ফ্ল্যাট রেটে ডেলিভারি</li><li>নির্দিষ্ট অর্ডার পরিমাণে মাঝে মাঝে ফ্রি ডেলিভারি অফার থাকে</li></ul>
+      <h4>ট্র্যাকিং</h4><p>অর্ডার কনফার্ম হওয়ার পর আপনি "অর্ডার ট্র্যাক" পেজ থেকে রিয়েল-টাইম স্ট্যাটাস (প্রসেসিং → শিপড → ডেলিভারড) দেখতে পারবেন।</p>`,
+    bodyEn:`<h4>How fast you'll get it</h4><p>Orders inside Dhaka usually arrive within 1-2 working days, and anywhere else in Bangladesh within 2-4 working days. Power/prescription glasses are custom-made, so they may take a little extra time.</p>
+      <h4>Courier partners</h4><p>We ship through trusted courier partners like Pathao, Steadfast and RedX, so your order reaches you safely and on time.</p>
+      <h4>Delivery charge</h4><ul><li>Low flat charge for deliveries inside Dhaka</li><li>Flat-rate charge for deliveries outside Dhaka, nationwide</li><li>Free delivery offers run occasionally on qualifying orders</li></ul>
+      <h4>Tracking</h4><p>Once your order is confirmed, you can follow its real-time status (Processing → Shipped → Delivered) from the "Track Order" page.</p>`
+  },
+  payment:{
+    icon:'#ic-lock',titleBn:'নিরাপদ পেমেন্ট',titleEn:'Secure Payment',
+    bodyBn:`<h4>পেমেন্ট মেথড</h4><ul><li>বিকাশ / নগদ / রকেট (মোবাইল ব্যাংকিং)</li><li>ক্যাশ অন ডেলিভারি (COD)</li><li>ভিসা/মাস্টারকার্ড (যেখানে প্রযোজ্য)</li></ul>
+      <h4>অ্যাডভান্স পেমেন্ট কেন লাগে</h4><p>পাওয়ার বা প্লেইন গ্লাস আপনার চোখের মাপ অনুযায়ী কাস্টম তৈরি হয় বলে অর্ডার কনফার্ম করতে একটা নির্দিষ্ট পরিমাণ অ্যাডভান্স পরিশোধ করতে হয়, বাকি টাকা পণ্য হাতে পাওয়ার সময় পরিশোধ করতে পারবেন।</p>
+      <h4>নিরাপত্তা</h4><p>আপনার সব পেমেন্ট তথ্য এনক্রিপ্টেড ও সুরক্ষিত চ্যানেলে প্রসেস করা হয়; কোনো কার্ড বা অ্যাকাউন্টের গোপন তথ্য আমাদের সার্ভারে জমা রাখা হয় না।</p>
+      <h4>রিফান্ড</h4><p>অর্ডার বাতিল বা রিটার্নের ক্ষেত্রে যোগ্য হলে, আমাদের রিটার্ন পলিসি অনুযায়ী নির্ধারিত সময়ের মধ্যে রিফান্ড প্রসেস করা হয়।</p>`,
+    bodyEn:`<h4>Payment methods</h4><ul><li>bKash / Nagad / Rocket (mobile banking)</li><li>Cash on Delivery (COD)</li><li>Visa/Mastercard (where applicable)</li></ul>
+      <h4>Why an advance payment is needed</h4><p>Power or plain glasses are custom-made to your prescription, so a set advance amount is required to confirm the order. You pay the remaining balance when the product is delivered.</p>
+      <h4>Security</h4><p>All your payment details are processed over encrypted, secure channels — we never store your card or account credentials on our servers.</p>
+      <h4>Refunds</h4><p>If an order is cancelled or a return is eligible, the refund is processed within the timeframe set out in our return policy.</p>`
+  },
+  support:{
+    icon:'#ic-headset',titleBn:'২৪/৭ সাপোর্ট',titleEn:'24/7 Support',
+    bodyBn:`<h4>কীভাবে যোগাযোগ করবেন</h4><ul><li>ফোন কল / হোয়াটসঅ্যাপ</li><li>লাইভ চ্যাট</li><li>ফেসবুক পেজ মেসেঞ্জার</li><li>ইমেইল</li></ul>
+      <h4>কী নিয়ে সাহায্য পাবেন</h4><ul><li>অর্ডার স্ট্যাটাস ও ডেলিভারি সংক্রান্ত প্রশ্ন</li><li>পাওয়ার/ফ্রেম বাছাই করতে পরামর্শ</li><li>রিটার্ন, এক্সচেঞ্জ বা রিফান্ড অনুরোধ</li><li>ওয়ারেন্টি ক্লেইম</li></ul>
+      <h4>রেসপন্স টাইম</h4><p>সাধারণত কয়েক মিনিটের মধ্যেই আমাদের টিমের রিপ্লাই পাবেন; রাতের বা অফ-পিক সময়ে সর্বোচ্চ কয়েক ঘণ্টা সময় লাগতে পারে।</p>`,
+    bodyEn:`<h4>Ways to reach us</h4><ul><li>Phone call / WhatsApp</li><li>Live chat</li><li>Facebook Page Messenger</li><li>Email</li></ul>
+      <h4>What we help with</h4><ul><li>Order status and delivery questions</li><li>Advice on choosing power/frames</li><li>Return, exchange or refund requests</li><li>Warranty claims</li></ul>
+      <h4>Response time</h4><p>You'll usually get a reply from our team within a few minutes; it may take up to a few hours during late-night or off-peak hours.</p>`
+  },
+  genuine:{
+    icon:'#ic-shield',titleBn:'১০০% অরিজিনাল',titleEn:'100% Genuine',
+    bodyBn:`<h4>কোয়ালিটি গ্যারান্টি</h4><p>গ্লাসটাইমে বিক্রিত প্রতিটি ফ্রেম ও লেন্স ১০০% অরিজিনাল এবং অনুমোদিত সাপ্লায়ারদের থেকে সংগ্রহ করা — কোনো নকল বা নিম্নমানের পণ্য আমরা বিক্রি করি না।</p>
+      <h4>ওয়ারেন্টি</h4><ul><li>ফ্রেমে ম্যানুফ্যাকচারিং ত্রুটি থাকলে নির্দিষ্ট মেয়াদের ওয়ারেন্টি কভারেজ</li><li>লেন্স স্ক্র্যাচ-প্রুফ কোটিং সংক্রান্ত সমস্যায় সহায়তা</li></ul>
+      <h4>যাচাই প্রক্রিয়া</h4><p>স্টকে আসার আগে প্রতিটি প্রোডাক্ট ম্যানুয়ালি কোয়ালিটি চেক করা হয়, যাতে প্রতিটি গ্রাহক নিশ্চিন্তে আসল পণ্য হাতে পান।</p>`,
+    bodyEn:`<h4>Quality guarantee</h4><p>Every frame and lens sold on Glastime is 100% genuine, sourced only from authorized suppliers — we never sell counterfeit or low-quality products.</p>
+      <h4>Warranty</h4><ul><li>Warranty coverage for manufacturing defects on frames for a set period</li><li>Support for issues with the lens's scratch-resistant coating</li></ul>
+      <h4>Verification process</h4><p>Every product goes through a manual quality check before it's added to stock, so every customer can trust they're getting the real thing.</p>`
+  }
+};
+window._fsCurKey=null;window._fsLang='bn';
+/* অ্যাডমিন প্যানেল থেকে কাস্টমাইজ করা থাকলে ST.settings.footerInfo[key] থেকে এসে
+   ডিফল্ট লেখা ওভাররাইড করে — কাস্টমাইজ না করলে নিচের ডিফল্ট কন্টেন্টই দেখাবে। */
+window.getFsInfo=function(key){
+  const def=window.FS_INFO_DEFAULT[key];if(!def)return null;
+  const custom=(ST.settings&&ST.settings.footerInfo&&ST.settings.footerInfo[key])||{};
+  return{
+    icon:def.icon,
+    titleBn:custom.titleBn||def.titleBn,
+    titleEn:custom.titleEn||def.titleEn,
+    bodyBn:custom.bodyBn||def.bodyBn,
+    bodyEn:custom.bodyEn||def.bodyEn,
+  };
+};
+window.openFsInfo=function(key){
+  const d=window.getFsInfo(key);if(!d)return;
+  window._fsCurKey=key;window._fsLang='bn';
+  document.getElementById('fsm-icon').innerHTML=`<svg class="is"><use href="${d.icon}"/></svg>`;
+  setFsLang('bn');
+  document.getElementById('fs-info-modal').classList.add('on');
+  document.body.classList.add('gt-fsm-lock');
+};
+window.closeFsInfo=function(){document.getElementById('fs-info-modal').classList.remove('on');document.body.classList.remove('gt-fsm-lock');};
+window.setFsLang=function(lang){
+  const key=window._fsCurKey;const d=key&&window.getFsInfo(key);if(!d)return;
+  window._fsLang=lang;
+  document.getElementById('fsm-lang-bn').classList.toggle('on',lang==='bn');
+  document.getElementById('fsm-lang-en').classList.toggle('on',lang==='en');
+  document.getElementById('fsm-title').textContent=lang==='bn'?d.titleBn:d.titleEn;
+  document.getElementById('fsm-body').innerHTML=lang==='bn'?d.bodyBn:d.bodyEn;
+  document.getElementById('fsm-body').scrollTop=0;
+};
+
+/* ─── অ্যাডমিন: ফুটার সার্ভিস-ইনফো পপ-আপ এডিট ─── */
+window.fsPlainToHtml=function(txt){
+  if(!txt)return'';
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return txt.split(/\n{2,}/).map(para=>'<p>'+esc(para).split('\n').join('<br>')+'</p>').join('');
+};
+window.loadFooterInfoCatToForm=function(key){
+  const c=(ST.settings&&ST.settings.footerInfo&&ST.settings.footerInfo[key])||{};
+  const tb=document.getElementById('ftri-title-bn'),te=document.getElementById('ftri-title-en'),
+        bb=document.getElementById('ftri-body-bn'),be=document.getElementById('ftri-body-en');
+  if(!tb)return;
+  tb.value=c.titleBn||'';te.value=c.titleEn||'';
+  bb.value=c.bodyBnPlain||'';be.value=c.bodyEnPlain||'';
+  const def=window.FS_INFO_DEFAULT[key]||{};
+  tb.placeholder=def.titleBn||'';te.placeholder=def.titleEn||'';
+};
+window.onFtriCatChange=function(){
+  window.loadFooterInfoCatToForm(document.getElementById('ftri-cat').value);
+};
+window.laFooterInfoAdmin=function(){
+  const sel=document.getElementById('ftri-cat');if(!sel)return;
+  window.loadFooterInfoCatToForm(sel.value||'shipping');
+};
+window.saveFooterInfoCat=async function(){
+  const key=document.getElementById('ftri-cat').value;
+  if(!ST.settings.footerInfo)ST.settings.footerInfo={};
+  const titleBn=document.getElementById('ftri-title-bn').value.trim();
+  const titleEn=document.getElementById('ftri-title-en').value.trim();
+  const bodyBnPlain=document.getElementById('ftri-body-bn').value.trim();
+  const bodyEnPlain=document.getElementById('ftri-body-en').value.trim();
+  ST.settings.footerInfo[key]={
+    titleBn,titleEn,bodyBnPlain,bodyEnPlain,
+    bodyBn:bodyBnPlain?window.fsPlainToHtml(bodyBnPlain):'',
+    bodyEn:bodyEnPlain?window.fsPlainToHtml(bodyEnPlain):'',
+  };
+  if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
+  showToast('সেভ হয়েছে!','ok');
+};
+window.resetFooterInfoCat=async function(){
+  const key=document.getElementById('ftri-cat').value;
+  if(ST.settings.footerInfo)delete ST.settings.footerInfo[key];
+  if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
+  window.loadFooterInfoCatToForm(key);
+  showToast('ডিফল্ট লেখায় ফিরিয়ে আনা হয়েছে','ok');
+};
 window.swAuth=function(t){document.querySelectorAll('.atab2').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));document.getElementById('auth-l').style.display=t==='login'?'block':'none';document.getElementById('auth-s').style.display=t==='signup'?'block':'none';if(t==='signup'&&window.doSignupBackToDetails)window.doSignupBackToDetails();};
 window.doLogin=async function(){
   const ph=gv('lph'),pw=gv('lpw'),err=document.getElementById('lerr2');
@@ -3734,7 +3885,7 @@ window.adminLogin=async function(){
     document.getElementById('alp').style.display='none';
     document.getElementById('ms').style.display='none';
     document.getElementById('ap').style.display='block';
-    laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();updateDashboard();laAdminReviews();renderNPDynamicFields();laPaymentLogosAdmin();laQRAdmin();navPush('admin');
+    laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laFooterInfoAdmin();updateDashboard();laAdminReviews();renderNPDynamicFields();laPaymentLogosAdmin();laQRAdmin();navPush('admin');
     if(window.startOrdersLiveSync)startOrdersLiveSync();
   }else{
     err.textContent='ভুল ইমেইল অথবা পাসওয়ার্ড';err.style.display='block';
@@ -3755,7 +3906,7 @@ window.onAdminAuthChanged=function(user){
     const alp=document.getElementById('alp');if(alp)alp.style.display='none';
     const ms=document.getElementById('ms');if(ms)ms.style.display='none';
     const ap=document.getElementById('ap');if(ap)ap.style.display='block';
-    laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();updateDashboard();laAdminReviews();renderNPDynamicFields();laPaymentLogosAdmin();laQRAdmin();
+    laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laFooterInfoAdmin();updateDashboard();laAdminReviews();renderNPDynamicFields();laPaymentLogosAdmin();laQRAdmin();
     if(window.startOrdersLiveSync)startOrdersLiveSync();
   }
 };
@@ -7232,7 +7383,7 @@ window.addEventListener('hashchange',handleHash);
 
 // ── TOAST ──
 window.showToast=function(msg,type='ok'){const t=document.createElement('div');const cls={ok:'tok',warn:'twn',err:'terr'}[type]||'tok';t.className=`toast ${cls}`;t.innerHTML=`<svg class="ix"><use href="#ic-${type==='ok'?'check':'alert'}"/></svg> ${msg}`;document.body.appendChild(t);setTimeout(()=>t.style.opacity='1',10);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),320);},2400);};
-window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value=ST._orderSearchQuery||'';}else{ST._expandedOrderIds=new Set();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value='';}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();};
+window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value=ST._orderSearchQuery||'';}else{ST._expandedOrderIds=new Set();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value='';}if(tab==='cust')laCustomers();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();if(tab==='ftrinfo')laFooterInfoAdmin();};
 // ── হেডারের (ডেস্কটপ) সার্চ বার — Orders পেজের পুরনো সার্চ বক্সের কাজটাই করে, যে ট্যাবেই থাকুন
 // না কেন সরাসরি Orders ট্যাবে নিয়ে গিয়ে ফোন নাম্বার/অর্ডার আইডি দিয়ে সার্চ করে দেয়।
 window.adminHeaderSearch=function(val){
@@ -7789,19 +7940,19 @@ window.addEventListener('DOMContentLoaded',()=>{
   <footer class="reveal-sec">
     <!-- Service Features -->
     <div class="footer-services">
-      <div class="fs-item">
+      <div class="fs-item" onclick="openFsInfo('shipping')">
         <div class="fs-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
         <div><div class="fs-title">Fast Shipping</div><div class="fs-sub">Delivery within<br>2-4 days</div></div>
       </div>
-      <div class="fs-item">
+      <div class="fs-item" onclick="openFsInfo('payment')">
         <div class="fs-icon"><svg class="is"><use href="#ic-lock"/></svg></div>
         <div><div class="fs-title">Secure Payment</div><div class="fs-sub">100% Secure Payment</div></div>
       </div>
-      <div class="fs-item">
+      <div class="fs-item" onclick="openFsInfo('support')">
         <div class="fs-icon"><svg class="is"><use href="#ic-headset"/></svg></div>
         <div><div class="fs-title">24/7 Support</div><div class="fs-sub">We're always<br>here to help</div></div>
       </div>
-      <div class="fs-item">
+      <div class="fs-item" onclick="openFsInfo('genuine')">
         <div class="fs-icon"><svg class="is"><use href="#ic-shield"/></svg></div>
         <div><div class="fs-title">100% Genuine</div><div class="fs-sub">Guaranteed<br>Original Products</div></div>
       </div>
@@ -7866,6 +8017,23 @@ window.addEventListener('DOMContentLoaded',()=>{
 
 <!-- DYNAMIC PAGE -->
 <div id="dp"></div>
+
+<!-- FOOTER SERVICE INFO POPUP (Fast Shipping / Secure Payment / 24-7 Support / 100% Genuine) -->
+<div id="fs-info-modal">
+  <div style="position:absolute;inset:0" onclick="closeFsInfo()"></div>
+  <div class="fsm-box">
+    <div class="fsm-head">
+      <button class="fsm-close" onclick="closeFsInfo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <div class="fsm-icon" id="fsm-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
+      <div class="fsm-title" id="fsm-title">Fast Shipping</div>
+    </div>
+    <div class="fsm-lang">
+      <button class="fsm-lang-btn on" id="fsm-lang-bn" onclick="setFsLang('bn')">বাংলা</button>
+      <button class="fsm-lang-btn" id="fsm-lang-en" onclick="setFsLang('en')">English</button>
+    </div>
+    <div class="fsm-body" id="fsm-body"></div>
+  </div>
+</div>
 
 <!-- AUTH MODAL -->
 <div id="am">
@@ -8071,6 +8239,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="atb-btn" data-tab="brand" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
       <button class="atb-btn" data-tab="cat" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
       <button class="atb-btn" data-tab="intro" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-camera"/></svg> Intro Screen</button>
+      <button class="atb-btn" data-tab="ftrinfo" onclick="swAdminTab('ftrinfo',this)"><svg class="ix"><use href="#ic-shield"/></svg> Footer Info</button>
       <button class="atb-btn" data-tab="cust" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
       <button class="atb-btn" data-tab="pbk" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
       <button class="atb-btn" data-tab="set" onclick="swAdminTab('set',this)"><svg class="ix"><use href="#ic-settings"/></svg> Settings</button>
@@ -8419,7 +8588,49 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div id="intro-action-btns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
         <button onclick="saveIntroSettings()" style="flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">সেভ করুন</button>
       </div>
-      <p style="font-size:.68rem;color:var(--gray);margin-top:8px">প্রতিটা ছবি JPG/PNG, ২MB এর নিচে হলে দ্রুত লোড হবে। একটা ছবি মুছতে চাইলে তার উপরের ❌ বাটনে চাপুন।</p>
+      <p style="font-size:.68rem;color:var(--gray);margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">প্রতিটা ছবি JPG/PNG, ২MB এর নিচে হলে দ্রুত লোড হবে। একটা ছবি মুছতে চাইলে তার উপরের <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:11px;height:11px;flex-shrink:0;display:inline-block;vertical-align:middle"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> বাটনে চাপুন।</p>
+    </div>
+  </div>
+  <div class="asec2" id="asftrinfo">
+    <h2 class="ast">Footer Info Popups</h2>
+    <div class="sc" style="margin-bottom:14px">
+      <h3><svg class="is"><use href="#ic-shield"/></svg> ফুটারের ৪টা কার্ডের পপ-আপ লেখা</h3>
+      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইটের ফুটারে Fast Shipping, Secure Payment, 24/7 Support আর 100% Genuine কার্ডে ক্লিক করলে যে পপ-আপ খোলে, তার লেখা এখান থেকে বদলাতে পারবেন। নিচে যে ক্যাটাগরি বাছবেন তার বাংলা ও English দুই ভাষার টাইটেল/বিস্তারিত লেখা আলাদাভাবে এডিট করা যাবে। খালি রাখলে ডিফল্ট লেখাই দেখাবে।</p>
+
+      <div style="margin-bottom:14px">
+        <label style="font-size:.78rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">কোন কার্ডের লেখা এডিট করবেন</label>
+        <select id="ftri-cat" class="si" style="width:100%" onchange="onFtriCatChange()">
+          <option value="shipping">দ্রুত ডেলিভারি (Fast Shipping)</option>
+          <option value="payment">নিরাপদ পেমেন্ট (Secure Payment)</option>
+          <option value="support">২৪/৭ সাপোর্ট (24/7 Support)</option>
+          <option value="genuine">১০০% অরিজিনাল (100% Genuine)</option>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">টাইটেল (বাংলা)</label>
+          <input type="text" id="ftri-title-bn" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem">
+        </div>
+        <div>
+          <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">Title (English)</label>
+          <input type="text" id="ftri-title-en" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem">
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">বিস্তারিত লেখা (বাংলা) — নতুন প্যারাগ্রাফের জন্য একটা খালি লাইন রাখুন</label>
+        <textarea id="ftri-body-bn" rows="6" style="width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem;resize:vertical"></textarea>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">Details (English) — leave a blank line between paragraphs</label>
+        <textarea id="ftri-body-en" rows="6" style="width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem;resize:vertical"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="saveFooterInfoCat()" style="flex:1;padding:9px;background:var(--green);color:#fff;border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">সেভ করুন</button>
+        <button onclick="resetFooterInfoCat()" style="padding:9px 16px;background:var(--bg2);color:var(--gray);border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer">ডিফল্টে ফিরুন</button>
+      </div>
     </div>
   </div>
   <div class="asec2" id="ascust"><h2 class="ast">Customer Accounts</h2>
