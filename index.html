@@ -877,6 +877,13 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .sarr:hover{background:rgba(255,255,255,.38);}
 .sdots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:5;}
 .sdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);border:none;cursor:pointer;padding:0;transition:var(--ease);}
+/* ── ব্যানার CTA বাটন — অ্যাডমিন-কনফিগার করা থাকলে স্লাইডের নিচে-বামে দেখায় ── */
+.sld-btn{position:absolute;left:14px;bottom:16px;z-index:6;display:none;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(150deg,var(--gold),var(--gold2));color:var(--navy);font-weight:800;font-size:.72rem;letter-spacing:.2px;border-radius:100px;text-decoration:none;box-shadow:0 6px 16px rgba(199,154,76,.45);border:none;cursor:pointer;transition:var(--ease);}
+.sld-btn.on{display:inline-flex;}
+.sld-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(199,154,76,.55);}
+.sld-btn:active{transform:translateY(0) scale(.96);}
+.sld-btn svg{width:12px;height:12px;flex-shrink:0;}
+@media(min-width:480px){.sld-btn{left:18px;bottom:22px;padding:9px 18px;font-size:.76rem;}}
 .sdot.on{background:var(--white);width:18px;border-radius:3px;}
 
 /* ─── SHOP BY BRAND (horizontal scroll row) ───
@@ -1413,6 +1420,18 @@ body.gt-fsm-lock{overflow:hidden;}
 .bth{position:relative;width:75px;height:46px;}
 .bth img{width:100%;height:100%;object-fit:cover;border-radius:var(--r3);border:1.5px solid var(--border);}
 .bthdl{position:absolute;top:-4px;right:-4px;background:var(--red);border:none;color:#fff;border-radius:50%;width:15px;height:15px;cursor:pointer;font-size:.52rem;display:grid;place-items:center;}
+/* ব্যানার কার্ড — প্রতিটা ব্যানার ছবির সাথে তার নিজের বাটন-কনফিগ (লেখা + কোথায় লিংক হবে) */
+#bths2{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;}
+.ban-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);padding:10px;}
+.ban-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.ban-card-top img{width:72px;height:44px;object-fit:cover;border-radius:var(--r3);border:1.5px solid var(--border);flex-shrink:0;}
+.ban-card-del{margin-left:auto;background:var(--reds);color:var(--red);border:1.5px solid var(--red);border-radius:var(--r3);width:30px;height:30px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;}
+.ban-card-del svg{width:14px;height:14px;}
+.ban-field{margin-bottom:8px;}
+.ban-field label{display:block;font-size:.68rem;font-weight:700;color:var(--gray);margin-bottom:4px;}
+.ban-field input,.ban-field select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:var(--r3);font-family:var(--ff);font-size:.78rem;background:var(--white);color:var(--black);}
+.ban-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ban-save-btn{width:100%;margin-top:4px;padding:8px;background:var(--green);color:#fff;border:none;border-radius:var(--r3);font-family:var(--ff);font-weight:700;font-size:.75rem;cursor:pointer;}
 .accrd{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:6px;}
 .acrh{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:4px;color:var(--navy);}
 .acrm{font-size:.7rem;color:var(--gray);}
@@ -1518,6 +1537,8 @@ body.gt-fsm-lock{overflow:hidden;}
   .sdots{bottom:20px;gap:7px;}
   .sdot{width:7px;height:7px;}
   .sdot.on{width:24px;}
+  .sld-btn{left:36px;bottom:40px;padding:12px 26px;font-size:.86rem;gap:8px;}
+  .sld-btn svg{width:15px;height:15px;}
 
   /* ── SECTION HEADINGS: classic serif accent + centered rule — এই centered স্টাইলটা
      শুধু #ps (সার্চ/ফিল্টার রেজাল্ট পেজের "All Products" টাইটেল) এর জন্য। হোমপেজের প্রতিটা
@@ -1831,11 +1852,33 @@ function szHTML(sz){
 }
 
 // ── SLIDER ──
+/* ব্যানার ডেটা দুই ধরনের হতে পারে — পুরনো সাদা স্ট্রিং (শুধু ছবির URL) অথবা নতুন অবজেক্ট
+   {img, btnText, linkType, linkValue} — CTA বাটন সহ। দুটোই সাপোর্ট করা হয়েছে। */
+function bannerImg(b){return typeof b==='string'?b:(b&&b.img)||'';}
+function bannerBtnHtml(b,i){
+  if(!b||typeof b==='string')return'';
+  if(!b.btnText||!b.linkType||b.linkType==='none')return'';
+  if(!b.linkValue)return'';
+  return `<button class="sld-btn on" onclick="goBannerLink(${i})">${b.btnText}<svg><use href="#ic-chevron-right"/></svg></button>`;
+}
+window.goBannerLink=function(i){
+  const b=ST.banners[i];if(!b||typeof b==='string')return;
+  if(b.linkType==='category'&&b.linkValue){
+    const[cat,sub]=b.linkValue.split('|');
+    window.filterCat&&window.filterCat(cat,sub);
+  }
+  else if(b.linkType==='product'&&b.linkValue){window.openProd&&window.openProd(b.linkValue);}
+  else if(b.linkType==='brand'&&b.linkValue){window.filterBrand&&window.filterBrand(b.linkValue);}
+  else if(b.linkType==='custom'&&b.linkValue){
+    if(/^https?:\/\//i.test(b.linkValue)){window.open(b.linkValue,'_blank');}
+    else{window.location.href=b.linkValue;}
+  }
+};
 function initSlider(){
   const w=document.getElementById('hslider');if(!w)return;
   if(!ST.banners.length){w.style.display='none';return;}
   w.style.display='';
-  w.innerHTML=ST.banners.map((src,i)=>`<div class="slide ${i===0?'active':''}" id="sl${i}"><img src="${src}" alt="Banner" loading="${i===0?'eager':'lazy'}"></div>`).join('')+
+  w.innerHTML=ST.banners.map((b,i)=>`<div class="slide ${i===0?'active':''}" id="sl${i}"><img src="${bannerImg(b)}" alt="Banner" loading="${i===0?'eager':'lazy'}">${bannerBtnHtml(b,i)}</div>`).join('')+
   `<div class="sarr-wrap"><button class="sarr" onclick="mvSlide(-1)"><svg class="is"><use href="#ic-chevron-left"/></svg></button><button class="sarr" onclick="mvSlide(1)"><svg class="is"><use href="#ic-chevron-right"/></svg></button></div>
   <div class="sdots">${ST.banners.map((_,i)=>`<button class="sdot ${i===0?'on':''}" onclick="goSl(${i})"></button>`).join('')}</div>`;
   startSlider();
@@ -3376,46 +3419,10 @@ window.closeAuth=function(){document.getElementById('am').style.display='none';n
 
 /* ─── Footer service info popup (Fast Shipping / Secure Payment / 24-7 Support / 100% Genuine) ─── */
 window.FS_INFO_DEFAULT={
-  shipping:{
-    icon:'#ic-delivery',titleBn:'দ্রুত ডেলিভারি',titleEn:'Fast Shipping',
-    bodyBn:`<h4>কত দ্রুত পাবেন</h4><p>ঢাকার ভেতরে সাধারণত ১-২ কার্যদিবস এবং ঢাকার বাইরে সারাদেশে ২-৪ কার্যদিবসের মধ্যে আপনার অর্ডার পৌঁছে যায়। পাওয়ার গ্লাস কাস্টম তৈরি হওয়ায় সামান্য বেশি সময় লাগতে পারে।</p>
-      <h4>কুরিয়ার পার্টনার</h4><p>পাঠাও, স্টেডফাস্ট ও রেডএক্স-এর মতো নির্ভরযোগ্য কুরিয়ার পার্টনারের মাধ্যমে ডেলিভারি করা হয়, যাতে পণ্য নিরাপদে ও সময়মতো আপনার হাতে পৌঁছায়।</p>
-      <h4>ডেলিভারি চার্জ</h4><ul><li>ঢাকার ভেতরে স্বল্প চার্জে ডেলিভারি</li><li>ঢাকার বাইরে সারাদেশে ফ্ল্যাট রেটে ডেলিভারি</li><li>নির্দিষ্ট অর্ডার পরিমাণে মাঝে মাঝে ফ্রি ডেলিভারি অফার থাকে</li></ul>
-      <h4>ট্র্যাকিং</h4><p>অর্ডার কনফার্ম হওয়ার পর আপনি "অর্ডার ট্র্যাক" পেজ থেকে রিয়েল-টাইম স্ট্যাটাস (প্রসেসিং → শিপড → ডেলিভারড) দেখতে পারবেন।</p>`,
-    bodyEn:`<h4>How fast you'll get it</h4><p>Orders inside Dhaka usually arrive within 1-2 working days, and anywhere else in Bangladesh within 2-4 working days. Power/prescription glasses are custom-made, so they may take a little extra time.</p>
-      <h4>Courier partners</h4><p>We ship through trusted courier partners like Pathao, Steadfast and RedX, so your order reaches you safely and on time.</p>
-      <h4>Delivery charge</h4><ul><li>Low flat charge for deliveries inside Dhaka</li><li>Flat-rate charge for deliveries outside Dhaka, nationwide</li><li>Free delivery offers run occasionally on qualifying orders</li></ul>
-      <h4>Tracking</h4><p>Once your order is confirmed, you can follow its real-time status (Processing → Shipped → Delivered) from the "Track Order" page.</p>`
-  },
-  payment:{
-    icon:'#ic-lock',titleBn:'নিরাপদ পেমেন্ট',titleEn:'Secure Payment',
-    bodyBn:`<h4>পেমেন্ট মেথড</h4><ul><li>বিকাশ / নগদ / রকেট (মোবাইল ব্যাংকিং)</li><li>ক্যাশ অন ডেলিভারি (COD)</li><li>ভিসা/মাস্টারকার্ড (যেখানে প্রযোজ্য)</li></ul>
-      <h4>অ্যাডভান্স পেমেন্ট কেন লাগে</h4><p>পাওয়ার বা প্লেইন গ্লাস আপনার চোখের মাপ অনুযায়ী কাস্টম তৈরি হয় বলে অর্ডার কনফার্ম করতে একটা নির্দিষ্ট পরিমাণ অ্যাডভান্স পরিশোধ করতে হয়, বাকি টাকা পণ্য হাতে পাওয়ার সময় পরিশোধ করতে পারবেন।</p>
-      <h4>নিরাপত্তা</h4><p>আপনার সব পেমেন্ট তথ্য এনক্রিপ্টেড ও সুরক্ষিত চ্যানেলে প্রসেস করা হয়; কোনো কার্ড বা অ্যাকাউন্টের গোপন তথ্য আমাদের সার্ভারে জমা রাখা হয় না।</p>
-      <h4>রিফান্ড</h4><p>অর্ডার বাতিল বা রিটার্নের ক্ষেত্রে যোগ্য হলে, আমাদের রিটার্ন পলিসি অনুযায়ী নির্ধারিত সময়ের মধ্যে রিফান্ড প্রসেস করা হয়।</p>`,
-    bodyEn:`<h4>Payment methods</h4><ul><li>bKash / Nagad / Rocket (mobile banking)</li><li>Cash on Delivery (COD)</li><li>Visa/Mastercard (where applicable)</li></ul>
-      <h4>Why an advance payment is needed</h4><p>Power or plain glasses are custom-made to your prescription, so a set advance amount is required to confirm the order. You pay the remaining balance when the product is delivered.</p>
-      <h4>Security</h4><p>All your payment details are processed over encrypted, secure channels — we never store your card or account credentials on our servers.</p>
-      <h4>Refunds</h4><p>If an order is cancelled or a return is eligible, the refund is processed within the timeframe set out in our return policy.</p>`
-  },
-  support:{
-    icon:'#ic-headset',titleBn:'২৪/৭ সাপোর্ট',titleEn:'24/7 Support',
-    bodyBn:`<h4>কীভাবে যোগাযোগ করবেন</h4><ul><li>ফোন কল / হোয়াটসঅ্যাপ</li><li>লাইভ চ্যাট</li><li>ফেসবুক পেজ মেসেঞ্জার</li><li>ইমেইল</li></ul>
-      <h4>কী নিয়ে সাহায্য পাবেন</h4><ul><li>অর্ডার স্ট্যাটাস ও ডেলিভারি সংক্রান্ত প্রশ্ন</li><li>পাওয়ার/ফ্রেম বাছাই করতে পরামর্শ</li><li>রিটার্ন, এক্সচেঞ্জ বা রিফান্ড অনুরোধ</li><li>ওয়ারেন্টি ক্লেইম</li></ul>
-      <h4>রেসপন্স টাইম</h4><p>সাধারণত কয়েক মিনিটের মধ্যেই আমাদের টিমের রিপ্লাই পাবেন; রাতের বা অফ-পিক সময়ে সর্বোচ্চ কয়েক ঘণ্টা সময় লাগতে পারে।</p>`,
-    bodyEn:`<h4>Ways to reach us</h4><ul><li>Phone call / WhatsApp</li><li>Live chat</li><li>Facebook Page Messenger</li><li>Email</li></ul>
-      <h4>What we help with</h4><ul><li>Order status and delivery questions</li><li>Advice on choosing power/frames</li><li>Return, exchange or refund requests</li><li>Warranty claims</li></ul>
-      <h4>Response time</h4><p>You'll usually get a reply from our team within a few minutes; it may take up to a few hours during late-night or off-peak hours.</p>`
-  },
-  genuine:{
-    icon:'#ic-shield',titleBn:'১০০% অরিজিনাল',titleEn:'100% Genuine',
-    bodyBn:`<h4>কোয়ালিটি গ্যারান্টি</h4><p>গ্লাসটাইমে বিক্রিত প্রতিটি ফ্রেম ও লেন্স ১০০% অরিজিনাল এবং অনুমোদিত সাপ্লায়ারদের থেকে সংগ্রহ করা — কোনো নকল বা নিম্নমানের পণ্য আমরা বিক্রি করি না।</p>
-      <h4>ওয়ারেন্টি</h4><ul><li>ফ্রেমে ম্যানুফ্যাকচারিং ত্রুটি থাকলে নির্দিষ্ট মেয়াদের ওয়ারেন্টি কভারেজ</li><li>লেন্স স্ক্র্যাচ-প্রুফ কোটিং সংক্রান্ত সমস্যায় সহায়তা</li></ul>
-      <h4>যাচাই প্রক্রিয়া</h4><p>স্টকে আসার আগে প্রতিটি প্রোডাক্ট ম্যানুয়ালি কোয়ালিটি চেক করা হয়, যাতে প্রতিটি গ্রাহক নিশ্চিন্তে আসল পণ্য হাতে পান।</p>`,
-    bodyEn:`<h4>Quality guarantee</h4><p>Every frame and lens sold on Glastime is 100% genuine, sourced only from authorized suppliers — we never sell counterfeit or low-quality products.</p>
-      <h4>Warranty</h4><ul><li>Warranty coverage for manufacturing defects on frames for a set period</li><li>Support for issues with the lens's scratch-resistant coating</li></ul>
-      <h4>Verification process</h4><p>Every product goes through a manual quality check before it's added to stock, so every customer can trust they're getting the real thing.</p>`
-  }
+  shipping:{icon:'#ic-delivery',titleBn:'দ্রুত ডেলিভারি',titleEn:'Fast Shipping',bodyBn:'',bodyEn:''},
+  payment:{icon:'#ic-lock',titleBn:'নিরাপদ পেমেন্ট',titleEn:'Secure Payment',bodyBn:'',bodyEn:''},
+  support:{icon:'#ic-headset',titleBn:'২৪/৭ সাপোর্ট',titleEn:'24/7 Support',bodyBn:'',bodyEn:''},
+  genuine:{icon:'#ic-shield',titleBn:'১০০% অরিজিনাল',titleEn:'100% Genuine',bodyBn:'',bodyEn:''}
 };
 window._fsCurKey=null;window._fsLang='bn';
 /* অ্যাডমিন প্যানেল থেকে কাস্টমাইজ করা থাকলে ST.settings.footerInfo[key] থেকে এসে
@@ -3446,7 +3453,9 @@ window.setFsLang=function(lang){
   document.getElementById('fsm-lang-bn').classList.toggle('on',lang==='bn');
   document.getElementById('fsm-lang-en').classList.toggle('on',lang==='en');
   document.getElementById('fsm-title').textContent=lang==='bn'?d.titleBn:d.titleEn;
-  document.getElementById('fsm-body').innerHTML=lang==='bn'?d.bodyBn:d.bodyEn;
+  const body=lang==='bn'?d.bodyBn:d.bodyEn;
+  const emptyMsg=lang==='bn'?'এখনো কোনো তথ্য যোগ করা হয়নি।':'No details have been added yet.';
+  document.getElementById('fsm-body').innerHTML=body||`<p style="color:var(--gray);text-align:center;padding:26px 0">${emptyMsg}</p>`;
   document.getElementById('fsm-body').scrollTop=0;
 };
 
@@ -7133,8 +7142,78 @@ function renderFooterExtras(){
     pb.style.display='none';
   });
 }
-function laBanners(){const c=document.getElementById('bths2');if(!c)return;c.innerHTML=ST.banners.map((s,i)=>`<div class="bth"><img src="${s}" alt=""><button class="bthdl" onclick="delBanner(${i})"><svg class="ix"><use href="#ic-close"/></svg></button></div>`).join('');}
-window.delBanner=async function(i){if(window.logDeletedMedia)window.logDeletedMedia(ST.banners[i]);ST.banners.splice(i,1);laBanners();initSlider();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner removed','ok');};
+/* ─── ব্যানার কার্ড: ছবি + বাটনের লেখা/লিংক কনফিগ ─── */
+function banLinkValueOptionsHtml(linkType,linkValue){
+  if(linkType==='category'){
+    const flat=flatCategories();
+    return flat.map(c=>{const v=c.key+'|'+c.sub;return`<option value="${v}" ${linkValue===v?'selected':''}>${c.label}</option>`;}).join('');
+  }
+  if(linkType==='product'){
+    return (ST.products||[]).map(p=>`<option value="${p.id}" ${linkValue===p.id?'selected':''}>${(p.name||'').replace(/</g,'&lt;')}</option>`).join('');
+  }
+  if(linkType==='brand'){
+    return (ST.brands||[]).map(b=>{const v=b.name;return`<option value="${v.replace(/"/g,'&quot;')}" ${linkValue===v?'selected':''}>${v}</option>`;}).join('');
+  }
+  return'';
+}
+function banCardHtml(b,i){
+  const img=bannerImg(b);
+  const isObj=b&&typeof b==='object';
+  const btnText=isObj?(b.btnText||''):'';
+  const linkType=isObj?(b.linkType||'none'):'none';
+  const linkValue=isObj?(b.linkValue||''):'';
+  return `<div class="ban-card">
+    <div class="ban-card-top">
+      <img src="${img}" alt="">
+      <button class="ban-card-del" onclick="delBanner(${i})"><svg><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="ban-field">
+      <label>বাটনের লেখা (খালি রাখলে এই ব্যানারে কোনো বাটন থাকবে না)</label>
+      <input type="text" id="ban-btxt-${i}" placeholder="যেমন: Shop Now / এখনই কিনুন" value="${btnText.replace(/"/g,'&quot;')}">
+    </div>
+    <div class="ban-row2">
+      <div class="ban-field">
+        <label>বাটনে ক্লিক করলে যাবে</label>
+        <select id="ban-ltype-${i}" onchange="onBanLinkTypeChange(${i})">
+          <option value="none" ${linkType==='none'?'selected':''}>— বাছাই করুন —</option>
+          <option value="category" ${linkType==='category'?'selected':''}>ক্যাটাগরি</option>
+          <option value="product" ${linkType==='product'?'selected':''}>নির্দিষ্ট প্রোডাক্ট</option>
+          <option value="brand" ${linkType==='brand'?'selected':''}>ব্র্যান্ড</option>
+        </select>
+      </div>
+      <div class="ban-field" id="ban-lval-field-${i}" style="${linkType==='none'?'display:none':''}">
+        <label>কোনটা</label>
+        <select id="ban-lval-${i}">${banLinkValueOptionsHtml(linkType,linkValue)}</select>
+      </div>
+    </div>
+    <button class="ban-save-btn" onclick="saveBannerBtn(${i})">বাটন সেভ করুন</button>
+  </div>`;
+}
+function laBanners(){const c=document.getElementById('bths2');if(!c)return;c.innerHTML=ST.banners.map((b,i)=>banCardHtml(b,i)).join('');}
+window.onBanLinkTypeChange=function(i){
+  const lt=document.getElementById('ban-ltype-'+i).value;
+  const fieldWrap=document.getElementById('ban-lval-field-'+i);
+  if(lt==='none'){fieldWrap.style.display='none';return;}
+  fieldWrap.style.display='';
+  const sel=document.getElementById('ban-lval-'+i);
+  sel.innerHTML=banLinkValueOptionsHtml(lt,'');
+};
+window.saveBannerBtn=async function(i){
+  const img=bannerImg(ST.banners[i]);
+  const btnText=(document.getElementById('ban-btxt-'+i).value||'').trim();
+  const linkType=document.getElementById('ban-ltype-'+i).value;
+  const lvalEl=document.getElementById('ban-lval-'+i);
+  const linkValue=(linkType!=='none'&&lvalEl)?lvalEl.value:'';
+  if(!btnText||linkType==='none'||!linkValue){
+    ST.banners[i]=img;
+  }else{
+    ST.banners[i]={img,btnText,linkType,linkValue};
+  }
+  if(window.saveBannersToFirebase)await window.saveBannersToFirebase(ST.banners);
+  initSlider();
+  showToast('ব্যানার বাটন সেভ হয়েছে!','ok');
+};
+window.delBanner=async function(i){if(window.logDeletedMedia)window.logDeletedMedia(bannerImg(ST.banners[i]));ST.banners.splice(i,1);laBanners();initSlider();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner removed','ok');};
 window.addBanner=async function(files){showToast('Banner আপলোড হচ্ছে...','ok');for(const f of Array.from(files)){let url=null;if(window.uploadToCloudinary){url=await window.uploadToCloudinary(f,'glastime/banners');}if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}ST.banners.push(url);}laBanners();initSlider();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner saved!','ok');};
 
 // ── FACEBOOK/META CATALOG FEED EXPORT ──
@@ -8482,9 +8561,10 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
 
     <div class="sc"><h3><svg class="is"><use href="#ic-banner"/></svg> Slider Images</h3>
-      <div class="bths" id="bths2"></div>
-      <label class="aiul"><svg class="is"><use href="#ic-camera"/></svg> Upload Banner<input type="file" accept="image/*" multiple onchange="addBanner(this.files)" style="display:none"></label>
-      <p style="font-size:.7rem;color:var(--gray);margin-top:6px">Recommended: 800×400px landscape</p>
+      <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">প্রতিটা ব্যানার ছবির নিচে ইচ্ছা করলে একটা বাটন যোগ করতে পারবেন (যেমন: "Shop Now") — বাটনে ক্লিক করলে কাস্টমারকে নির্দিষ্ট ক্যাটাগরি, প্রোডাক্ট বা ব্র্যান্ড পেজে নিয়ে যাবে। বাটনের লেখা খালি রাখলে ওই ব্যানারে কোনো বাটন দেখাবে না — শুধু ছবিটাই দেখাবে।</p>
+      <label class="aiul" style="margin-bottom:12px"><svg class="is"><use href="#ic-camera"/></svg> Upload Banner<input type="file" accept="image/*" multiple onchange="addBanner(this.files)" style="display:none"></label>
+      <p style="font-size:.7rem;color:var(--gray);margin-bottom:10px">Recommended: 800×400px landscape</p>
+      <div id="bths2"></div>
     </div>
   </div>
   <div class="asec2" id="asbrand">
@@ -8595,7 +8675,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <h2 class="ast">Footer Info Popups</h2>
     <div class="sc" style="margin-bottom:14px">
       <h3><svg class="is"><use href="#ic-shield"/></svg> ফুটারের ৪টা কার্ডের পপ-আপ লেখা</h3>
-      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইটের ফুটারে Fast Shipping, Secure Payment, 24/7 Support আর 100% Genuine কার্ডে ক্লিক করলে যে পপ-আপ খোলে, তার লেখা এখান থেকে বদলাতে পারবেন। নিচে যে ক্যাটাগরি বাছবেন তার বাংলা ও English দুই ভাষার টাইটেল/বিস্তারিত লেখা আলাদাভাবে এডিট করা যাবে। খালি রাখলে ডিফল্ট লেখাই দেখাবে।</p>
+      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইটের ফুটারে Fast Shipping, Secure Payment, 24/7 Support আর 100% Genuine কার্ডে ক্লিক করলে যে পপ-আপ খোলে, তার লেখা এখান থেকে লিখতে/বদলাতে পারবেন। নিচে যে ক্যাটাগরি বাছবেন তার বাংলা ও English দুই ভাষার টাইটেল/বিস্তারিত লেখা আলাদাভাবে এডিট করা যাবে। <strong style="color:var(--navy)">যতক্ষণ না এখান থেকে সেভ করবেন, ততক্ষণ ওয়েবসাইটে ওই পপ-আপে কোনো বিস্তারিত লেখা দেখাবে না</strong> — তাই প্রতিটা ক্যাটাগরির জন্য নিজের লেখা দিয়ে একবার সেভ করে নিন।</p>
 
       <div style="margin-bottom:14px">
         <label style="font-size:.78rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">কোন কার্ডের লেখা এডিট করবেন</label>
