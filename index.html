@@ -7377,7 +7377,11 @@ window.openCustomerDetail=async function(id){
     </div>
     <h3 style="margin-bottom:10px">সকল অর্ডার — সম্পূর্ণ বিস্তারিত</h3>
     <div id="acd-orders"><div style="text-align:center;padding:20px;color:var(--gray);font-size:.84rem">লোড হচ্ছে...</div></div>`;
-  modal.style.display='flex';
+  document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));
+  modal.classList.add('on');
+  const custTabBtn=document.querySelector('.atb-btn[data-tab="cust"]');
+  if(custTabBtn)custTabBtn.classList.add('on');
   navPush('custDetail');
   let orders=[];
   if(window.loadOrdersByPhoneFromFirebase){
@@ -7408,7 +7412,11 @@ window.openCustomerDetail=async function(id){
 };
 window.closeCustomerDetail=function(){
   const modal=document.getElementById('admin-customer-detail');
-  if(modal)modal.style.display='none';
+  if(modal)modal.classList.remove('on');
+  const custSec=document.getElementById('ascust');
+  const custTabBtn=document.querySelector('.atb-btn[data-tab="cust"]');
+  if(custSec)custSec.classList.add('on');
+  if(custTabBtn)custTabBtn.classList.add('on');
   navPop();
 };
 
@@ -7730,7 +7738,7 @@ window.addEventListener('popstate',function(){
     }
     updateInnerNav();
   }
-  else if(document.getElementById('admin-customer-detail')?.style.display==='flex'){closeCustomerDetail();}
+  else if(document.getElementById('admin-customer-detail')?.classList.contains('on')){closeCustomerDetail();}
   else if(document.getElementById('pm').style.display==='flex'){closePM();}
   else if(document.getElementById('ap').style.display==='block'){adminLogout();}
   // Nothing tracked is open — we're already on the plain Home page, which is exactly
@@ -8299,16 +8307,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 
 <!-- ADMIN PANEL -->
 <div id="ap">
-<!-- CUSTOMER ORDER-DETAIL CHAIN PAGE -->
-<div id="admin-customer-detail" style="display:none;position:fixed;inset:0;z-index:2000;background:var(--bg);flex-direction:column;overflow-y:auto">
-  <div class="ahdr">
-    <button style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:5px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.76rem" onclick="closeCustomerDetail()">
-      <svg class="is"><use href="#ic-arrow-left"/></svg> Back
-    </button>
-    <span id="acd-title" style="font-size:.92rem;margin-left:7px;font-weight:700">Customer Details</span>
-  </div>
-  <div id="acd-body" style="padding:14px"></div>
-</div>
   <div class="atb">
     <span class="brand-font js-light-logo-text" style="font-size:.85rem;font-weight:800;color:#fff;letter-spacing:2px;margin-right:28px;flex-shrink:0">GLASTIME</span>
     <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:29px;object-fit:contain;margin-right:28px;flex-shrink:0">
@@ -8331,6 +8329,18 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="atb-btn" data-tab="rev" onclick="swAdminTab('rev',this)"><svg class="ix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Reviews</button>
     </nav>
     <button class="alo-btn" onclick="adminLogout()"><svg class="ix"><use href="#ic-logout"/></svg> Logout</button>
+  </div>
+  <!-- CUSTOMER ORDER-DETAIL CHAIN PAGE — এখন আলাদা ফুল-স্ক্রিন ওভারলে না হয়ে অন্য সব
+       অ্যাডমিন ট্যাবের (.asec2) মতোই সাইডবারের পাশে মূল কন্টেন্ট এরিয়াতে বসে, যাতে
+       কাস্টমার ডিটেইল দেখার সময়ও বাম পাশের সাইডবার মেনু দেখা যায়। -->
+  <div class="asec2" id="admin-customer-detail">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button style="background:var(--bg2);border:1.5px solid var(--border);color:var(--navy);padding:6px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;flex-shrink:0" onclick="closeCustomerDetail()">
+        <svg class="is"><use href="#ic-arrow-left"/></svg> Back
+      </button>
+      <h2 class="ast" id="acd-title" style="margin-bottom:0">Customer Details</h2>
+    </div>
+    <div id="acd-body"></div>
   </div>
   <div class="asec2 on" id="asdash">
     <h2 class="ast">Dashboard</h2>
