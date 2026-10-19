@@ -709,15 +709,17 @@ body.gt-intro-active{overflow:hidden;}
 .iv-enter-btn:hover svg{transform:translateX(4px);}
 .iv-enter-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);}
 .iv-enter-btn:hover::before{transform:translateX(120%);transition:.7s;}
-#intro-video-ov.iv-fade-out{animation:ivFadeOut .7s cubic-bezier(.65,0,.35,1) forwards;}
+#intro-video-ov.iv-fade-out{animation:ivFadeOut .65s cubic-bezier(.22,1,.36,1) forwards;}
 @keyframes ivFadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:.96;transform:translateY(0);}}
 @keyframes ivFadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 @keyframes ivPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.25);}50%{box-shadow:0 0 0 10px rgba(255,255,255,0);}}
-/* ইন্ট্রো বন্ধ করার সময় একটা সিনেম্যাটিক "পর্দা সরে যাওয়া" ইফেক্ট — পুরো ওভারলেটা হালকা উপরে
-   উঠে, একটু বড় হয়ে (জুম), ঝাপসা হয়ে মিলিয়ে যায় — সাধারণ ফেড-আউটের চেয়ে অনেক বেশি আধুনিক লাগে। */
+/* ইন্ট্রো বন্ধ করার সময় একটা হালকা, মসৃণ "গ্লাইড-আপ + ফেড" ইফেক্ট — পুরো ওভারলেটা আলতো করে
+   একটু উপরে উঠে ও সামান্য ছোট হয়ে নিঃশব্দে মিলিয়ে যায় (আগের ব্লার/জুম-ইন সরিয়ে দেওয়া হয়েছে,
+   কারণ সেটা ঝাঁকুনি লাগার মতো লাগছিল) — সাইটের বাকি জায়গায় ব্যবহৃত একই স্মুথ ইজিং কার্ভ
+   (cubic-bezier(.22,1,.36,1)) দিয়ে করা, যাতে পুরো সাইটের মোশন ফিল একই রকম লাগে। */
 @keyframes ivFadeOut{
-  0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0px);}
-  100%{opacity:0;transform:translateY(-5%) scale(1.06);filter:blur(6px);visibility:hidden;}
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  100%{opacity:0;transform:translateY(-3%) scale(.97);visibility:hidden;}
 }
 @media(min-width:640px){.iv-brand{font-size:2rem;}.iv-tagline{font-size:calc(1.05rem * var(--iv-tagline-scale, 1));max-width:420px;}.iv-center{padding-top:48px;}}
 body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
@@ -878,12 +880,12 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .sdots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:5;}
 .sdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);border:none;cursor:pointer;padding:0;transition:var(--ease);}
 /* ── ব্যানার CTA বাটন — অ্যাডমিন-কনফিগার করা থাকলে স্লাইডের নিচে-বামে দেখায় ── */
-.sld-btn{position:absolute;left:14px;bottom:16px;z-index:6;display:none;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(150deg,var(--gold),var(--gold2));color:var(--navy);font-weight:800;font-size:.72rem;letter-spacing:.2px;border-radius:100px;text-decoration:none;box-shadow:0 6px 16px rgba(199,154,76,.45);border:none;cursor:pointer;transition:var(--ease);}
+.sld-btn{position:absolute;right:14px;bottom:16px;z-index:6;display:none;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(150deg,var(--gold),var(--gold2));color:var(--navy);font-weight:800;font-size:.72rem;letter-spacing:.2px;border-radius:100px;text-decoration:none;box-shadow:0 6px 16px rgba(199,154,76,.45);border:none;cursor:pointer;transition:var(--ease);}
 .sld-btn.on{display:inline-flex;}
 .sld-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(199,154,76,.55);}
 .sld-btn:active{transform:translateY(0) scale(.96);}
 .sld-btn svg{width:12px;height:12px;flex-shrink:0;}
-@media(min-width:480px){.sld-btn{left:18px;bottom:22px;padding:9px 18px;font-size:.76rem;}}
+@media(min-width:480px){.sld-btn{right:18px;bottom:22px;padding:9px 18px;font-size:.76rem;}}
 .sdot.on{background:var(--white);width:18px;border-radius:3px;}
 
 /* ─── SHOP BY BRAND (horizontal scroll row) ───
@@ -1024,7 +1026,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .lb-l{left:12px;}.lb-r{right:12px;}
 
 /* ─── PRODUCT DETAIL PAGE (full page like DP) ─── */
-#pm{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;background:var(--bg);overflow:hidden;}
+#pm{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
 .pm-box{width:100%;max-width:600px;margin:0 auto;background:var(--bg);flex:1;}
 .pm-ia{position:relative;aspect-ratio:1/1;background:linear-gradient(150deg,var(--navy),var(--blue2));overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;box-shadow:0 20px 38px -14px rgba(1,23,47,.5),0 8px 18px -6px rgba(1,23,47,.3);}
 .pm-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;cursor:pointer;}
@@ -1537,7 +1539,7 @@ body.gt-fsm-lock{overflow:hidden;}
   .sdots{bottom:20px;gap:7px;}
   .sdot{width:7px;height:7px;}
   .sdot.on{width:24px;}
-  .sld-btn{left:36px;bottom:40px;padding:12px 26px;font-size:.86rem;gap:8px;}
+  .sld-btn{right:36px;bottom:40px;padding:12px 26px;font-size:.86rem;gap:8px;}
   .sld-btn svg{width:15px;height:15px;}
 
   /* ── SECTION HEADINGS: classic serif accent + centered rule — এই centered স্টাইলটা
@@ -1627,6 +1629,10 @@ body.gt-fsm-lock{overflow:hidden;}
      approach as Reviews/Cart/Account/Tracking), plus giving the body a
      roomier desktop width. ── */
   .dbody{max-width:640px;padding:32px 0 48px;}
+
+  /* ── অ্যাডমিন: কাস্টমার ডিটেইল পেজ — ডেক্সটপে পুরো চওড়া স্ক্রিন জুড়ে না ছড়িয়ে
+     পড়ার-উপযোগী একটা প্রস্থে কেন্দ্রে রাখা হলো (অ্যাকাউন্ট পেজের .dbody-এর মতোই)। ── */
+  #acd-body{max-width:640px;margin:0 auto;padding:24px 14px 40px;}
 
   /* ── CART PAGE: Two-column desktop layout ── */
   #cartpg{
@@ -3424,7 +3430,7 @@ window.FS_INFO_DEFAULT={
   support:{icon:'#ic-headset',titleBn:'২৪/৭ সাপোর্ট',titleEn:'24/7 Support',bodyBn:'',bodyEn:''},
   genuine:{icon:'#ic-shield',titleBn:'১০০% অরিজিনাল',titleEn:'100% Genuine',bodyBn:'',bodyEn:''}
 };
-window._fsCurKey=null;window._fsLang='bn';
+window._fsCurKey=null;window._fsLang='en';
 /* অ্যাডমিন প্যানেল থেকে কাস্টমাইজ করা থাকলে ST.settings.footerInfo[key] থেকে এসে
    ডিফল্ট লেখা ওভাররাইড করে — কাস্টমাইজ না করলে নিচের ডিফল্ট কন্টেন্টই দেখাবে। */
 window.getFsInfo=function(key){
@@ -3440,9 +3446,9 @@ window.getFsInfo=function(key){
 };
 window.openFsInfo=function(key){
   const d=window.getFsInfo(key);if(!d)return;
-  window._fsCurKey=key;window._fsLang='bn';
+  window._fsCurKey=key;window._fsLang='en';
   document.getElementById('fsm-icon').innerHTML=`<svg class="is"><use href="${d.icon}"/></svg>`;
-  setFsLang('bn');
+  setFsLang('en');
   document.getElementById('fs-info-modal').classList.add('on');
   document.body.classList.add('gt-fsm-lock');
 };
@@ -6943,7 +6949,7 @@ window.enterSite=function(){
     // Firebase has almost certainly finished loading by the time someone watches the intro and
     // taps this button, so this second attempt succeeds even when the first one was too early.
     if(window.openProductFromURL)window.openProductFromURL();
-  },720);
+  },670);
 };
 
 // ── ADMIN: INTRO SCREEN MANAGEMENT (একাধিক ছবি) ──
@@ -8107,8 +8113,8 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="fsm-title" id="fsm-title">Fast Shipping</div>
     </div>
     <div class="fsm-lang">
-      <button class="fsm-lang-btn on" id="fsm-lang-bn" onclick="setFsLang('bn')">বাংলা</button>
-      <button class="fsm-lang-btn" id="fsm-lang-en" onclick="setFsLang('en')">English</button>
+      <button class="fsm-lang-btn on" id="fsm-lang-en" onclick="setFsLang('en')">English</button>
+      <button class="fsm-lang-btn" id="fsm-lang-bn" onclick="setFsLang('bn')">বাংলা</button>
     </div>
     <div class="fsm-body" id="fsm-body"></div>
   </div>
