@@ -13,7 +13,7 @@
 <!-- Firebase SDK -->
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, limit, serverTimestamp, deleteField, setDoc, getDoc, increment } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, limit, serverTimestamp, deleteField, setDoc, getDoc, increment } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 
   const firebaseConfig = {
@@ -26,7 +26,19 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  // ── অফলাইন-পারসিস্টেন্স: অর্ডার/ডেটা লেখার সাথে সাথেই ফোনের IndexedDB-তে স্থায়ীভাবে জমা
+  // হয়ে যায় — নেট দুর্বল থাকলে বা কাস্টমার সাথে সাথে ব্রাউজার বন্ধ করে দিলেও ডেটা হারায় না।
+  // নেট ফিরে এলে (পরেরবার সাইট খুললেও) Firebase নিজে থেকেই ব্যাকগ্রাউন্ডে পাঠিয়ে দেয় — কোনো
+  // রিফ্রেশ/ম্যানুয়াল রিট্রাইয়ের দরকার পড়ে না। কোনো কারণে সাপোর্ট না করলে (যেমন প্রাইভেট
+  // ব্রাউজিং মোড) সাধারণ getFirestore()-এ ফিরে যায়, যাতে সাইট কখনো ভেঙে না পড়ে।
+  let db;
+  try {
+    db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+  } catch (e) {
+    db = getFirestore(app);
+  }
   const auth = getAuth(app);
 
   // ── ADMIN AUTH via Firebase Authentication (real login, verified server-side by Firebase) ──
@@ -232,6 +244,12 @@
       q.push(orderData);
       localStorage.setItem('pendingOrders', JSON.stringify(q));
     }catch(e){}
+    // "Order Confirmed" স্ক্রিন দেখানোর সাথে সাথেই (দৃশ্যমান রিফ্রেশ/ফ্ল্যাশ ছাড়াই) একবার
+    // নিঃশব্দে ব্যাকগ্রাউন্ডে আবার পাঠানোর চেষ্টা — নেট কয়েক সেকেন্ডের মধ্যে ফিরে এলে কাস্টমার
+    // সাইট থেকে বেরিয়ে যাওয়ার আগেই অর্ডারটা পৌঁছে যাওয়ার সম্ভাবনা বাড়ে। এর বাইরেও
+    // startPendingOrdersAutoFlush() প্রতি ৮ সেকেন্ডে আর Firebase-এর নিজস্ব অফলাইন-পারসিস্টেন্স
+    // ব্যাকগ্রাউন্ডে কাজ করতেই থাকে।
+    setTimeout(()=>{if(window.flushPendingOrders)window.flushPendingOrders();},1500);
     return null;
   };
 
@@ -246,6 +264,21 @@
       if(!fbId) stillPending.push(ord);
     }
     localStorage.setItem('pendingOrders', JSON.stringify(stillPending));
+  };
+
+  // ── চলমান ব্যাকগ্রাউন্ড রিট্রাই: আগে জমে থাকা (pendingOrders) অর্ডার শুধু সাইট পরের বার
+  // লোড/রিফ্রেশ হলে একবার পাঠানোর চেষ্টা হতো — তাই দুর্বল নেট হলে এডমিনে অর্ডার পৌঁছাতে
+  // কাস্টমারের ফোনে রিফ্রেশ করা লাগত। এখন সাইট খোলা অবস্থাতেই প্রতি কয়েক সেকেন্ড পরপর, আর
+  // নেট কানেকশন হঠাৎ ফিরে এলে সাথে সাথে — ব্যাকগ্রাউন্ডে বারবার পাঠানোর চেষ্টা চলতে থাকে। ──
+  window._pendingOrdersFlushTimer = null;
+  window.startPendingOrdersAutoFlush = function() {
+    if (window._pendingOrdersFlushTimer) return; // আগে থেকেই চালু আছে
+    window._pendingOrdersFlushTimer = setInterval(() => {
+      if (window.flushPendingOrders) window.flushPendingOrders();
+    }, 8000);
+    window.addEventListener('online', () => {
+      if (window.flushPendingOrders) window.flushPendingOrders();
+    });
   };
 
   // ── OUT-OF-STOCK PRE-BOOKING: customer leaves name + phone on an out-of-stock
@@ -934,6 +967,22 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .brand-cat-title{font-size:1rem;font-weight:800;color:var(--navy);margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--border);}
 @media(min-width:480px){.pg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}}
 
+/* ─── ক্যাটাগরি/সার্চ গ্রিডের পেজিনেশন — প্রতি পেজে সর্বোচ্চ ১২টা প্রোডাক্ট, নিচে পেজ-নাম্বার।
+   পেজ বেশি হলে মাঝে "…" দেখিয়ে শুরু/শেষ + বর্তমান পেজের আশেপাশেরগুলো দেখায় (Daraz/Amazon-ঘরানার
+   standard প্যাটার্ন), তাই পুরো সারি কখনো এত চওড়া হয় না যে স্ক্রল করা লাগে — তারপরও ছোট স্ক্রিনে
+   নিরাপত্তা হিসেবে overflow-x:auto রাখা হলো। ─── */
+.ppg-wrap{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px 0 6px;flex-wrap:nowrap;}
+.ppg-nums{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;}
+.ppg-nums::-webkit-scrollbar{display:none;}
+.ppg-arrow,.ppg-num{flex-shrink:0;border:1.5px solid var(--border);background:var(--white);color:var(--navy);cursor:pointer;font-family:var(--ff);transition:var(--ease);}
+.ppg-arrow{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;}
+.ppg-arrow:hover:not(:disabled){background:var(--blue);color:#fff;border-color:var(--blue);}
+.ppg-arrow:disabled{opacity:.35;cursor:not-allowed;}
+.ppg-num{min-width:32px;height:32px;padding:0 4px;border-radius:50%;font-size:.78rem;font-weight:700;}
+.ppg-num:hover{border-color:var(--blue);color:var(--blue);}
+.ppg-num.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.ppg-ellipsis{flex-shrink:0;width:20px;text-align:center;color:var(--gray2);font-weight:700;font-size:.8rem;}
+
 /* ─── SCROLL-REVEAL — স্ক্রল করে কোনো সেকশন ভিউপোর্টে এলে হালকা fade+slide-up হয়ে দেখা দেয়।
    initRevealObserver() (JS) প্রতিটা .reveal-sec দেখে, ভিউতে এলে .reveal-in ক্লাস যোগ করে। ─── */
 .reveal-sec{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);}
@@ -1249,7 +1298,8 @@ footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 
 /* ─── FOOTER SERVICE INFO POPUP (Fast Shipping / Secure Payment / 24-7 Support /
      100% Genuine কার্ডে ক্লিক করলে বড়, সুন্দর ডিটেলস পপ-আপ আসে — বাংলা/English টগল সহ ── */
-body.gt-fsm-lock{overflow:hidden;}
+html.gt-fsm-lock,body.gt-fsm-lock{overflow:hidden;}
+body.gt-fsm-lock{width:100%;}
 #fs-info-modal{display:none;position:fixed;inset:0;z-index:4500;background:rgba(6,16,32,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;}
 #fs-info-modal.on{display:flex;}
 .fsm-box{background:var(--white);border-radius:20px;width:100%;max-width:440px;max-height:min(680px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -18px rgba(1,23,47,.5);animation:fsmPop .32s cubic-bezier(.22,1,.36,1) both;}
@@ -1981,7 +2031,7 @@ function ratingStarsSVG(count,size,filledColor,emptyColor){
 function ratingBoxHTML(p){
   const r=productAvgRating(p);
   const full=r.count?Math.round(r.avg):0;
-  return`<div style="margin:5px 0;text-align:center">${ratingStarsSVG(full,14,'#f59e0b')}${r.count?`<span style="font-size:.68rem;color:var(--gray);margin-left:3px">(${r.count})</span>`:''}</div>`;
+  return`<div style="margin:5px 0;text-align:center">${ratingStarsSVG(full,14,'#f59e0b')}</div>`;
 }
 // Single product card markup — shared by the flat search/brand-filter grid and the homepage category rows
 function productCardHTML(p,showSize){
@@ -2071,8 +2121,9 @@ window.resetPriceFilter=function(){
   const last=ST._lastProdFilter||{};
   renderProducts(last.filter,last.search||'',true);
 };
-function renderProducts(filter,search='',keepContext){
+function renderProducts(filter,search='',keepContext,preservePage){
   const g=document.getElementById('prodgrid');if(!g)return;
+  if(!preservePage)ST._prodPage=1;
   // সাধারণ ক্যাটাগরি/সার্চ ভিউতে ফিরলে ব্র্যান্ড পেজের বিশেষ স্টাইলিং (গোল্ডেন টাইটেল, Filter/Sort
   // লুকানো, ক্যাটাগরি-ভিত্তিক গ্রুপিং) রিসেট করে দেওয়া হচ্ছে — নাহলে আগের ব্র্যান্ড ভিউয়ের রেশ থেকে যেত।
   const stEl=document.getElementById('st');if(stEl)stEl.classList.remove('brand-page-title');
@@ -2096,7 +2147,11 @@ function renderProducts(filter,search='',keepContext){
   if(pf)list=list.filter(p=>{const price=p.discountPrice||p.price;return price>=pf.min&&price<=pf.max;});
   const pfBtn=document.getElementById('pf-btn');
   if(pfBtn)pfBtn.classList.toggle('on',!!pf);
-  if(!list.length){g.innerHTML=`<div class="es"><svg class="il" style="color:var(--blue)"><use href="#ic-glasses"/></svg><p>No products found</p></div>`;}
+  const pagEl=document.getElementById('prodgrid-pagination');
+  if(!list.length){
+    g.innerHTML=`<div class="es"><svg class="il" style="color:var(--blue)"><use href="#ic-glasses"/></svg><p>No products found</p></div>`;
+    if(pagEl)pagEl.innerHTML='';
+  }
   else{
     // Sizeless categories (no Lens/Bridge/Temple box) go last, so mixed-height rows are minimized
     list.sort((a,b)=>{
@@ -2105,10 +2160,44 @@ function renderProducts(filter,search='',keepContext){
       return aLast-bLast;
     });
     list=applyProdSort(list);
-    g.innerHTML=list.map(p=>productCardHTML(p,false)).join('');
+    // ── পেজিনেশন: এক স্ক্রিনে সর্বোচ্চ ১২টা প্রোডাক্ট, বাকিগুলো নিচের পেজ-নাম্বার দিয়ে ──
+    const PAGE_SIZE=12;
+    const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+    if(!ST._prodPage||ST._prodPage<1)ST._prodPage=1;
+    if(ST._prodPage>totalPages)ST._prodPage=totalPages;
+    const startIdx=(ST._prodPage-1)*PAGE_SIZE;
+    const pageList=list.slice(startIdx,startIdx+PAGE_SIZE);
+    g.innerHTML=pageList.map(p=>productCardHTML(p,false)).join('');
+    renderProdPagination(totalPages,ST._prodPage);
   }
   renderHomeCategorySections();
 }
+// ── পেজ-নাম্বার সারি তৈরি: অনেক পেজ হলে মাঝে "…" দেখিয়ে শুরু/শেষ + বর্তমান পেজের
+// আশেপাশেরগুলো দেখায়, পুরো সারি কখনো অস্বাভাবিক চওড়া হয় না ──
+function prodPageNumbers(total,cur){
+  const pages=[];
+  const add=n=>{if(n>=1&&n<=total&&!pages.includes(n))pages.push(n);};
+  add(1);add(total);
+  for(let i=cur-1;i<=cur+1;i++)add(i);
+  pages.sort((a,b)=>a-b);
+  const out=[];let prev=0;
+  for(const p of pages){if(prev&&p-prev>1)out.push('…');out.push(p);prev=p;}
+  return out;
+}
+function renderProdPagination(total,cur){
+  const el=document.getElementById('prodgrid-pagination');if(!el)return;
+  if(total<=1){el.innerHTML='';return;}
+  const nums=prodPageNumbers(total,cur);
+  el.innerHTML=`<button class="ppg-arrow" ${cur<=1?'disabled':''} onclick="goProdPage(${cur-1})" aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="ppg-nums">${nums.map(n=>n==='…'?`<span class="ppg-ellipsis">…</span>`:`<button class="ppg-num${n===cur?' on':''}" onclick="goProdPage(${n})">${n}</button>`).join('')}</div>
+    <button class="ppg-arrow" ${cur>=total?'disabled':''} onclick="goProdPage(${cur+1})" aria-label="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>`;
+}
+window.goProdPage=function(n){
+  ST._prodPage=n;
+  const last=ST._lastProdFilter||{};
+  renderProducts(last.filter,last.search||'',true,true);
+  document.getElementById('ps')?.scrollIntoView({behavior:'smooth',block:'start'});
+};
 // Homepage: always-visible, category-wise horizontal-scroll product rows (replaces the old single "All Products" grid)
 function renderHomeCategorySections(){
   const wrap=document.getElementById('home-cat-sections');if(!wrap)return;
@@ -3450,9 +3539,28 @@ window.openFsInfo=function(key){
   document.getElementById('fsm-icon').innerHTML=`<svg class="is"><use href="${d.icon}"/></svg>`;
   setFsLang('en');
   document.getElementById('fs-info-modal').classList.add('on');
+  // মোবাইলে শুধু overflow:hidden দিয়ে ব্যাকগ্রাউন্ড টাচ-স্ক্রল পুরোপুরি আটকায় না (বিশেষত
+  // iOS Safari-তে), তাই body-কে position:fixed করে বর্তমান স্ক্রল পজিশনে "লক" করে রাখা
+  // হচ্ছে — এটাই ব্যাকগ্রাউন্ড স্ক্রল বন্ধ করার সবচেয়ে নির্ভরযোগ্য পদ্ধতি। বন্ধ করার সময়
+  // ঠিক আগের স্ক্রল পজিশনে ফিরিয়ে দেওয়া হয়।
+  window._fsmScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.style.position='fixed';
+  document.body.style.top=(-window._fsmScrollY)+'px';
+  document.body.style.left='0';
+  document.body.style.right='0';
+  document.documentElement.classList.add('gt-fsm-lock');
   document.body.classList.add('gt-fsm-lock');
 };
-window.closeFsInfo=function(){document.getElementById('fs-info-modal').classList.remove('on');document.body.classList.remove('gt-fsm-lock');};
+window.closeFsInfo=function(){
+  document.getElementById('fs-info-modal').classList.remove('on');
+  document.documentElement.classList.remove('gt-fsm-lock');
+  document.body.classList.remove('gt-fsm-lock');
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.left='';
+  document.body.style.right='';
+  window.scrollTo(0,window._fsmScrollY||0);
+};
 window.setFsLang=function(lang){
   const key=window._fsCurKey;const d=key&&window.getFsInfo(key);if(!d)return;
   window._fsLang=lang;
@@ -3845,6 +3953,7 @@ window.filterBrand=function(name,el){
 function renderBrandProductsGrouped(brandName){
   const g=document.getElementById('prodgrid');if(!g)return;
   g.classList.add('prodgrid-grouped');
+  const pagEl=document.getElementById('prodgrid-pagination');if(pagEl)pagEl.innerHTML=''; // ব্র্যান্ড পেজে পেজিনেশন নেই
   const secs=flatCategories()
     .map(cat=>({...cat,list:sortByRating(ST.products.filter(p=>p.brand===brandName&&p.category===cat.key&&p.subCategory===cat.sub))}))
     .filter(c=>c.list.length);
@@ -5592,27 +5701,33 @@ window.toggleCatAcc=function(id){
   if(isOpen){body.classList.remove('open');if(chev)chev.classList.remove('rot');}
   else{body.classList.add('open');if(chev)chev.classList.add('rot');}
 };
-window.addColorVar=async function(id){
+// ── নিচের সবগুলো ফাংশন (কালার ভেরিয়েন্ট/ছবি/লিংকড ক্যাটাগরি/মেইন ছবি) আগে সরাসরি
+// Firebase-এ লিখে ফেলত — Save বাটন না চাপলেও সাথে সাথে লাইভ সাইট আপডেট হয়ে যেত।
+// এখন বাকি ফিল্ডগুলোর (নাম/দাম/ক্যাটাগরি ইত্যাদি) মতোই এগুলোও শুধু স্টেজ (স্ক্রিনে প্রিভিউ)
+// হবে, stageProdEdit দিয়ে — Save বাটন চাপলে তবেই saveProdCard আসল Firebase আপডেট পাঠাবে। ──
+window.addColorVar=function(id){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
   const hex=document.getElementById('cv-hex-'+id)?.value||'#000000';
   const name=document.getElementById('cv-name-'+id)?.value||'Color';
-  p.colorVariants=p.colorVariants||[];
-  p.colorVariants.push({hex,name,images:[]});
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{colorVariants:p.colorVariants});
-  laProds();renderProducts();showToast('কালার যোগ হয়েছে','ok');
+  const base=(window._prodEdits[id]&&window._prodEdits[id].colorVariants)?window._prodEdits[id].colorVariants:(p.colorVariants||[]).map(cv=>({...cv,images:[...(cv.images||[])]}));
+  base.push({hex,name,images:[]});
+  window.stageProdEdit(id,'colorVariants',base);
+  renderSingleProdCard(id);
+  showToast('কালার যোগ হয়েছে — Save চাপলে সেভ হবে','ok');
 };
-window.delColorVar=async function(id,i){
+window.delColorVar=function(id,i){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
-  p.colorVariants=p.colorVariants||[];
-  const removedCV=p.colorVariants[i];
+  const base=(window._prodEdits[id]&&window._prodEdits[id].colorVariants)?window._prodEdits[id].colorVariants:(p.colorVariants||[]).map(cv=>({...cv,images:[...(cv.images||[])]}));
+  const removedCV=base[i];
   if(removedCV&&removedCV.images&&window.logDeletedMediaBatch)window.logDeletedMediaBatch(removedCV.images);
-  p.colorVariants.splice(i,1);
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{colorVariants:p.colorVariants});
-  laProds();renderProducts();
+  base.splice(i,1);
+  window.stageProdEdit(id,'colorVariants',base);
+  renderSingleProdCard(id);
 };
 window.addColorVarImg=async function(id,ci,files){
-  const p=ST.products.find(x=>x.id===id);if(!p||!p.colorVariants||!p.colorVariants[ci])return;
-  const cv=p.colorVariants[ci];
+  const p=ST.products.find(x=>x.id===id);if(!p)return;
+  const base=(window._prodEdits[id]&&window._prodEdits[id].colorVariants)?window._prodEdits[id].colorVariants:(p.colorVariants||[]).map(cv=>({...cv,images:[...(cv.images||[])]}));
+  const cv=base[ci];if(!cv)return;
   cv.images=cv.images||[];
   showToast('কালার ছবি আপলোড হচ্ছে...','ok');
   for(const f of Array.from(files)){
@@ -5621,33 +5736,36 @@ window.addColorVarImg=async function(id,ci,files){
     if(url){cv.images.push(url);}
     else{await new Promise(res=>{const r=new FileReader();r.onload=e=>{cv.images.push(e.target.result);res();};r.readAsDataURL(f);});}
   }
-  laProds();
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{colorVariants:p.colorVariants});
-  showToast('কালার ছবি যোগ হয়েছে!','ok');
+  window.stageProdEdit(id,'colorVariants',base);
+  renderSingleProdCard(id);
+  showToast('কালার ছবি যোগ হয়েছে — Save চাপলে সেভ হবে','ok');
 };
-window.delColorVarImg=async function(id,ci,imgIdx){
-  const p=ST.products.find(x=>x.id===id);if(!p||!p.colorVariants||!p.colorVariants[ci])return;
-  const cv=p.colorVariants[ci];
+window.delColorVarImg=function(id,ci,imgIdx){
+  const p=ST.products.find(x=>x.id===id);if(!p)return;
+  const base=(window._prodEdits[id]&&window._prodEdits[id].colorVariants)?window._prodEdits[id].colorVariants:(p.colorVariants||[]).map(cv=>({...cv,images:[...(cv.images||[])]}));
+  const cv=base[ci];if(!cv)return;
   cv.images=cv.images||[];
   if(window.logDeletedMedia)window.logDeletedMedia(cv.images[imgIdx]);
   cv.images.splice(imgIdx,1);
-  laProds();
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{colorVariants:p.colorVariants});
+  window.stageProdEdit(id,'colorVariants',base);
+  renderSingleProdCard(id);
 };
-window.toggleLinkedCat=async function(id,catKey,checked){
+window.toggleLinkedCat=function(id,catKey,checked){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
-  p.linkedCategories=p.linkedCategories||[];
-  if(checked){if(!p.linkedCategories.includes(catKey))p.linkedCategories.push(catKey);}
-  else{p.linkedCategories=p.linkedCategories.filter(k=>k!==catKey);}
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{linkedCategories:p.linkedCategories});
+  const base=(window._prodEdits[id]&&window._prodEdits[id].linkedCategories)?[...window._prodEdits[id].linkedCategories]:[...(p.linkedCategories||[])];
+  if(checked){if(!base.includes(catKey))base.push(catKey);}
+  else{const idx=base.indexOf(catKey);if(idx>-1)base.splice(idx,1);}
+  window.stageProdEdit(id,'linkedCategories',base);
 };
-window.delProdImg=async function(id,i){
+window.delProdImg=function(id,i){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
   if(!confirm('এই ছবিটা মুছবেন?'))return;
-  if(window.logDeletedMedia)window.logDeletedMedia(p.images[i]);
-  p.images.splice(i,1);
-  if(p.fbId&&window.updateProductInFirebase)await window.updateProductInFirebase(p.fbId,{images:p.images});
-  laProds();renderProducts();showToast('ছবি মুছে গেছে','ok');
+  const base=(window._prodEdits[id]&&window._prodEdits[id].images)?[...window._prodEdits[id].images]:[...(p.images||[])];
+  if(window.logDeletedMedia)window.logDeletedMedia(base[i]);
+  base.splice(i,1);
+  window.stageProdEdit(id,'images',base);
+  renderSingleProdCard(id);
+  showToast('ছবি সরানো হয়েছে — Save চাপলে সেভ হবে','ok');
 };
 window.aUpImg=async function(id,files){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
@@ -5660,19 +5778,25 @@ window.aUpImg=async function(id,files){
   if(!url){
     await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});
   }
-  if(window.logDeletedMediaBatch&&p.images&&p.images.length)window.logDeletedMediaBatch(p.images);
-  p.images=[url]; // replace — this is the single homepage default image
-  // Save updated product (with new image) to Firebase
-  if(p.fbId&&window.updateProductInFirebase){
-    await window.updateProductInFirebase(p.fbId,{images:p.images});
-    showToast(`ছবি Firebase-এ সেভ হয়েছে!`,'ok');
+  const prevImages=(window._prodEdits[id]&&window._prodEdits[id].images)?window._prodEdits[id].images:(p.images||[]);
+  if(window.logDeletedMediaBatch&&prevImages&&prevImages.length)window.logDeletedMediaBatch(prevImages);
+  const newImages=[url]; // replace — this is the single homepage default image
+  if(p.fbId){
+    // ইতিমধ্যে সেভ করা প্রোডাক্ট — Save বাটন না চাপা পর্যন্ত Firebase-এ লেখা হবে না
+    window.stageProdEdit(id,'images',newImages);
+    renderSingleProdCard(id);
+    showToast('ছবি আপলোড হয়েছে — Save চাপলে সেভ হবে','ok');
   } else if(window.saveProductToFirebase){
+    // নতুন (এখনো Firebase-এ তৈরিই হয়নি এমন) প্রোডাক্ট — এটা তৈরি করাই এই আপলোডের কাজ
+    p.images=newImages;
     await window.saveProductToFirebase(p);
-    showToast(`ছবি সেভ হয়েছে!`,'ok');
+    laProds();renderProducts();
+    showToast('ছবি সেভ হয়েছে!','ok');
   } else {
-    showToast(`ছবি যোগ হয়েছে!`,'ok');
+    p.images=newImages;
+    laProds();renderProducts();
+    showToast('ছবি যোগ হয়েছে!','ok');
   }
-  laProds();renderProducts();
 };
 window.delProd=async function(id){
   if(!confirm('Delete?'))return;
@@ -7873,6 +7997,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     // restoreSession() শুধু লগইন থাকা কাস্টমারের নিজের ডকুমেন্টটাই আনে (Firebase Rules-এও
     // এখন এটাই লাগে, পুরো লিস্ট আনার permission এডমিন ছাড়া নেই)।
     if(window.flushPendingOrders)await window.flushPendingOrders();
+    if(window.startPendingOrdersAutoFlush)window.startPendingOrdersAutoFlush();
     await restoreSession();
     if(window.restoreSignupOTPIfPending)window.restoreSignupOTPIfPending();
   }
@@ -8007,6 +8132,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
     </div>
     <div class="pg" id="prodgrid"></div>
+    <div class="ppg-wrap" id="prodgrid-pagination"></div>
   </section>
 
   <!-- PRICE RANGE FILTER POPUP — bounds are computed fresh for whichever category/brand/search
