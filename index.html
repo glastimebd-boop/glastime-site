@@ -901,7 +901,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 @media(min-width:480px){.slider{height:300px;}}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;}
 .slide.active{opacity:1;z-index:1;}
-.slide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 6.5s cubic-bezier(.25,.46,.45,.94);}
+.slide img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block;transform:scale(1.08);transition:transform 6.5s cubic-bezier(.25,.46,.45,.94);}
 /* স্লাইড অ্যাক্টিভ হওয়ার মুহূর্তে ছবিটা ধীরে ধীরে জুম-আউট হয়ে স্বাভাবিক সাইজে আসে —
    এই "Ken Burns" ইফেক্টটাই আধুনিক হাই-কোয়ালিটি সাইটের হিরো ব্যানারে বেশি দেখা যায়,
    স্ট্যাটিক ছবির বদলে একটা হালকা জীবন্ত motion তৈরি করে। */
@@ -1211,6 +1211,9 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .full{width:100%;justify-content:center;}
 .bcnf{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;background:var(--gold);color:var(--navy);border:none;border-radius:var(--r2);font-family:var(--ff);font-weight:800;font-size:.88rem;cursor:pointer;width:100%;transition:var(--ease);}
 .bcnf:hover{background:var(--blue2);}
+.wa-order-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:var(--white);border:1.5px solid #25D366;color:#128C7E;padding:11px 18px;border-radius:var(--r2);font-family:var(--ff);font-weight:700;font-size:.82rem;text-decoration:none;cursor:pointer;transition:var(--ease);margin-top:2px;}
+.wa-order-btn:hover{background:#25D36614;}
+.wa-order-btn .is{color:#25D366;}
 .ssc{text-align:center;padding:54px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:100vh;justify-content:center;}
 .schk{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;box-shadow:0 6px 20px rgba(1,23,47,.35);}
 .ssc h2{font-size:1.5rem;font-weight:900;color:var(--navy);}
@@ -1584,7 +1587,7 @@ body.gt-fsm-lock{width:100%;}
   .search-bar-inner input:focus{box-shadow:0 0 0 4px rgba(1,23,47,.1);}
 
   /* ── HERO SLIDER: taller, editorial ── */
-  .slider{height:440px;border-radius:0;}
+  .slider{height:380px;border-radius:0;}
   .sarr{width:44px;height:44px;}
   .sdots{bottom:20px;gap:7px;}
   .sdot{width:7px;height:7px;}
@@ -1808,7 +1811,7 @@ body.gt-fsm-lock{width:100%;}
   #ms{max-width:1680px;}
   .bottom-nav{max-width:1680px;}
   .pg{grid-template-columns:repeat(5,1fr);}
-  .slider{height:520px;}
+  .slider{height:420px;}
   #pm{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
   .pm-box{max-width:1440px;grid-template-columns:540px 1fr;}
   #cartpg,#accpg,#dp,#reviewpg,#trackpg{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
@@ -3157,7 +3160,8 @@ window.placeMultiOrd=async function(grand,advancePayment){
   }
   const snap=ST.cart.length;
   ST.cart=[];updateCartBadge();
-  setDP(`<div class="ssc"><div class="schk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Order Confirmed!</h2><p>ধন্যবাদ <strong>${name}</strong>!<br>আপনার ${snap}টি প্রোডাক্টের অর্ডারটি সফলভাবে সম্পন্ন হয়েছে।<br>আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।</p><p style="font-size:.78rem;color:var(--gray);margin-top:6px;line-height:1.6"><svg class="ix" style="display:inline;vertical-align:middle;margin-right:3px"><use href="#ic-package"/></svg> আপনি এই অর্ডারটি (মোবাইল নাম্বার <strong>${phone}</strong> দিয়ে করা) যেকোনো সময় Cart পেজের <strong>"Track My Order"</strong> অপশন থেকে ট্র্যাক করতে পারবেন।</p><button class="bblk" onclick="goHome()"><svg class="is"><use href="#ic-home"/></svg> Back to Home</button></div>`);
+  const waLink=buildOrderWhatsAppLink(ord.id,name,phone);
+  setDP(`<div class="ssc"><div class="schk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Order Confirmed!</h2><p>ধন্যবাদ <strong>${name}</strong>!<br>আপনার ${snap}টি প্রোডাক্টের অর্ডারটি সফলভাবে সম্পন্ন হয়েছে।<br>আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।</p><p style="font-size:.78rem;color:var(--gray);margin-top:6px;line-height:1.6"><svg class="ix" style="display:inline;vertical-align:middle;margin-right:3px"><use href="#ic-package"/></svg> আপনি এই অর্ডারটি (মোবাইল নাম্বার <strong>${phone}</strong> দিয়ে করা) যেকোনো সময় Cart পেজের <strong>"Track My Order"</strong> অপশন থেকে ট্র্যাক করতে পারবেন।</p>${waLink?`<a href="${waLink}" target="_blank" rel="noopener" class="wa-order-btn"><svg class="is"><use href="#ic-whatsapp"/></svg> প্রশ্ন আছে? WhatsApp-এ মেসেজ করুন</a>`:''}<button class="bblk" onclick="goHome()"><svg class="is"><use href="#ic-home"/></svg> Back to Home</button></div>`);
 };
 window.addOrderToCart=function(tot){
   const o=ST.cur,p=o.product;
@@ -3226,7 +3230,8 @@ window.placeOrd=async function(tot,advancePayment){
   }
   if(o._fromCart){ST.cart=ST.cart.filter(x=>x.id!==o._fromCart);}
   updateCartBadge();
-  setDP(`<div class="ssc"><div class="schk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Order Confirmed!</h2><p>ধন্যবাদ <strong>${name}</strong>!<br>আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে।<br>আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।</p><p style="font-size:.78rem;color:var(--gray);margin-top:6px;line-height:1.6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:3px"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> আপনি এই অর্ডারটি (মোবাইল নাম্বার <strong>${phone}</strong> দিয়ে করা) যেকোনো সময় Cart পেজের <strong>"Track My Order"</strong> অপশন থেকে ট্র্যাক করতে পারবেন।</p><button class="bblk" onclick="goHome()"><svg class="is"><use href="#ic-home"/></svg> Back to Home</button></div>`);
+  const waLink=buildOrderWhatsAppLink(ord.id,name,phone);
+  setDP(`<div class="ssc"><div class="schk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Order Confirmed!</h2><p>ধন্যবাদ <strong>${name}</strong>!<br>আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে।<br>আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।</p><p style="font-size:.78rem;color:var(--gray);margin-top:6px;line-height:1.6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:3px"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> আপনি এই অর্ডারটি (মোবাইল নাম্বার <strong>${phone}</strong> দিয়ে করা) যেকোনো সময় Cart পেজের <strong>"Track My Order"</strong> অপশন থেকে ট্র্যাক করতে পারবেন।</p>${waLink?`<a href="${waLink}" target="_blank" rel="noopener" class="wa-order-btn"><svg class="is"><use href="#ic-whatsapp"/></svg> প্রশ্ন আছে? WhatsApp-এ মেসেজ করুন</a>`:''}<button class="bblk" onclick="goHome()"><svg class="is"><use href="#ic-home"/></svg> Back to Home</button></div>`);
 };
 
 // ── CART ──
@@ -7164,6 +7169,16 @@ function socialHref(key,url){
   if(key==='whatsapp') return `https://wa.me/${url.replace(/[^0-9]/g,'')}`;
   return url;
 }
+// ── অর্ডার কনফার্মেশন পেজের ঐচ্ছিক WhatsApp বাটনের লিংক — এডমিন প্যানেলে (Settings → Social
+// Links) WhatsApp নাম্বার সেভ করা থাকলেই তবে এই লিংক তৈরি হয়, নাহলে খালি স্ট্রিং রিটার্ন করে
+// (কলার সাইটে তখন বাটনটা দেখানোই হয় না)। মেসেজে অর্ডার আইডি/নাম/ফোন আগে থেকেই লেখা থাকে। ──
+function buildOrderWhatsAppLink(orderId,name,phone){
+  const raw=(ST.settings.socialLinks&&normSL(ST.settings.socialLinks.whatsapp).url)||'';
+  const digits=raw.replace(/[^0-9]/g,'');
+  if(!digits)return '';
+  const msg=`আসসালামু আলাইকুম, আমি একটি অর্ডার করেছি।\nঅর্ডার আইডি: #${orderId}\nনাম: ${name}\nফোন: ${phone}\nএই অর্ডার নিয়ে বিস্তারিত জানতে চাই।`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+}
 const TY_POLICY_GROUP_LABELS={sunglassFrame:'সানগ্লাস ও ফ্রেম',watch:'ঘড়ি',contact:'কন্টাক্ট লেন্স'};
 // Renders the three Return/Care/Warranty field-sets (one per product-type group) into
 // #ty-policy-groups and fills them with the currently saved values.
@@ -8705,7 +8720,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="sc"><h3><svg class="is"><use href="#ic-banner"/></svg> Slider Images</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">প্রতিটা ব্যানার ছবির নিচে ইচ্ছা করলে একটা বাটন যোগ করতে পারবেন (যেমন: "Shop Now") — বাটনে ক্লিক করলে কাস্টমারকে নির্দিষ্ট ক্যাটাগরি, প্রোডাক্ট বা ব্র্যান্ড পেজে নিয়ে যাবে। বাটনের লেখা খালি রাখলে ওই ব্যানারে কোনো বাটন দেখাবে না — শুধু ছবিটাই দেখাবে।</p>
       <label class="aiul" style="margin-bottom:12px"><svg class="is"><use href="#ic-camera"/></svg> Upload Banner<input type="file" accept="image/*" multiple onchange="addBanner(this.files)" style="display:none"></label>
-      <p style="font-size:.7rem;color:var(--gray);margin-bottom:10px">Recommended: 800×400px landscape</p>
+      <p style="font-size:.7rem;color:var(--gray);margin-bottom:10px">Recommended: 1600×550px landscape (ওয়াইড ছবি) — মূল বিষয়/মানুষের মুখ ছবির মাঝামাঝি বা একটু উপরে রাখুন, একদম উপরের কিনারায় নয়, তাহলে সব স্ক্রিন সাইজে ভালোভাবে ফিট হবে</p>
       <div id="bths2"></div>
     </div>
   </div>
