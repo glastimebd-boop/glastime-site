@@ -1103,9 +1103,12 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
    Measurements / About This Product. Content is admin-editable per
    product; any section with no data simply doesn't render. ─── */
 .pm-specs{display:flex;flex-direction:column;gap:14px;}
+.pm-fl-mobile{display:contents;}
+.pm-fl-desktop{display:none;}
 .pm-spec-card{
   background:linear-gradient(135deg,var(--navy),var(--blue));
   color:#fff;border-radius:var(--r);padding:18px 16px;position:relative;overflow:hidden;
+  box-sizing:border-box;width:100%;max-width:100%;
 }
 .pm-spec-card::after{
   content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;
@@ -1125,7 +1128,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 /* ─── Frame Measurements section — light editorial style, distinct from
    the dark Frame Description/Lens Information cards above it ─── */
 .pm-fm-sec{background:var(--bg);border-radius:var(--r);padding:20px 16px;margin-top:14px;}
-.pm-fm-head-icon{width:30px;height:auto;display:block;margin-bottom:8px;}
+.pm-fm-head-icon{width:50px;height:auto;display:block;margin-bottom:8px;}
 .pm-fm-title{font-size:1.02rem;font-weight:800;color:var(--navy);margin:0 0 6px;font-family:var(--ff);}
 .pm-fm-sub{font-size:.76rem;color:var(--navy);margin-bottom:14px;opacity:.85;display:flex;align-items:center;}
 .pm-fm-card{background:var(--white);border-radius:var(--r2);padding:14px 10px 12px;text-align:center;margin-bottom:10px;}
@@ -1674,7 +1677,15 @@ body.gt-fsm-lock{width:100%;}
     background:transparent;border-bottom:none;padding:10px 0 0;
   }
   .pm-trust{grid-area:trust;align-self:start;padding:0;}
-  .pm-body{grid-area:body;padding:0;}
+  .pm-body{grid-area:body;padding:0;min-width:0;}
+  /* Frame Description/Lens Information move above About This Product in
+     the right column at desktop — see productFrameLensDesktopHTML(). The
+     mobile copy (still in .pm-trust, under the gallery) is hidden here so
+     it isn't shown twice. min-width:0 above keeps the cards from forcing
+     the grid column wider than available space (the classic flex/grid
+     overflow trap). */
+  .pm-fl-mobile{display:none;}
+  .pm-fl-desktop{display:flex;flex-direction:column;gap:14px;margin-bottom:18px;}
   .pm-related{grid-area:related;padding:0;}
   .pm-related-title{padding:0;font-size:1.1rem;}
   .pm-related-row{padding:0 0 8px;}
@@ -2356,7 +2367,13 @@ function relatedProductsHTML(p){
 // Product specification sections (Frame Description / Lens Information /
 // Frame Measurements / About This Product) — all fields are admin-editable
 // per product. A section only renders if it actually has data.
-function productSpecsHTML(p){
+// Frame Description + Lens Information are built by this shared helper so
+// they can be placed in two different spots responsively: inline with the
+// other spec cards on mobile (productSpecsHTML, below the gallery), and —
+// desktop only — duplicated above "About This Product" in the right column
+// (productFrameLensDesktopHTML), with the mobile copy hidden at that
+// breakpoint via CSS so it never renders twice at once.
+function frameLensCardsHTML(p){
   const row=(label,val)=>val?`<div class="pm-spec-row"><span class="pm-spec-dot"></span><span><b>${label}:</b> ${val}</span></div>`:'';
   const isAcc=p.category==='accessory';
   const isWatch=p.category==='watch';
@@ -2373,6 +2390,17 @@ function productSpecsHTML(p){
       <h4>Lens Information</h4>
       ${row('Brand',p.specLensBrand)}${row('Prescription Available',p.specLensRx)}${row('Lens Color',p.specLensColor)}${row('Lens Material',p.specLensMaterial)}${row('Additional Info',p.specLensExtra)}
     </div>`:'';
+  return frameCard+lensCard;
+}
+function productFrameLensDesktopHTML(p){
+  const cards=frameLensCardsHTML(p);
+  return cards?`<div class="pm-specs pm-fl-desktop">${cards}</div>`:'';
+}
+function productSpecsHTML(p){
+  const row=(label,val)=>val?`<div class="pm-spec-row"><span class="pm-spec-dot"></span><span><b>${label}:</b> ${val}</span></div>`:'';
+  const isAcc=p.category==='accessory';
+  const isWatch=p.category==='watch';
+  const flCards=frameLensCardsHTML(p);
   const ws=p.watchSpec;
   const hasWatch=isWatch&&ws&&(ws.caseSize||ws.strapMaterial||ws.movementType||ws.waterResistance);
   const watchCard=hasWatch?`<div class="pm-spec-card">
@@ -2390,9 +2418,8 @@ function productSpecsHTML(p){
       <h4>${catObjForSpec.label} Specification</h4>
       ${customRows}
     </div>`:'';
-  // Frame Measurements box removed — redundant with the separate measurement box already shown elsewhere on the page.
-  if(!frameCard&&!lensCard&&!watchCard&&!customCard)return'';
-  return `<div class="pm-specs">${frameCard}${lensCard}${watchCard}${customCard}</div>`;
+  if(!flCards&&!watchCard&&!customCard)return'';
+  return `<div class="pm-specs">${flCards?`<div class="pm-fl-mobile">${flCards}</div>`:''}${watchCard}${customCard}</div>`;
 }
 // About This Product sits separately — placed in the right column under the
 // Continue button (filling that empty space) rather than with the other
@@ -2544,6 +2571,12 @@ function renderPM(p){
 
         <!-- Continue button -->
         <button class="bcnf" onclick="${!isFrameLens?'skipToAddrFromPM()':'proceedModal()'}">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
+
+        <!-- Frame Description / Lens Information — desktop only, duplicated
+             here above About This Product so the right column isn't empty;
+             the mobile copy (further down, under the gallery) is hidden at
+             this breakpoint via CSS so it doesn't show twice. -->
+        ${productFrameLensDesktopHTML(p)}
 
         <!-- About This Product — placed here (right column, under Continue)
              specifically to fill the empty space below the button on desktop -->
