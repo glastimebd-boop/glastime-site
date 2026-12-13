@@ -4788,164 +4788,286 @@ function tyItemPhrase(item){
   if(item.name&&label)return`${item.name} ${label}`;
   return item.name||label||'';
 }
-function thankYouCardHTML(o,item){
+// ── QR + site helpers for printables (QR is generated on the fly with the same qrcodejs library used by the discount-QR feature) ──
+function gtSiteUrl(){return String((ST.settings&&ST.settings.siteUrl)||(location.origin+location.pathname)).replace(/#.*$/,'');}
+window._gtQrCache=window._gtQrCache||{};
+function gtQrDataUrl(text){
+  if(window._gtQrCache[text])return Promise.resolve(window._gtQrCache[text]);
+  return new Promise(res=>{
+    let done=false;const fin=u=>{if(done)return;done=true;if(u)window._gtQrCache[text]=u;res(u||'');};
+    setTimeout(()=>fin(''),7000);
+    loadQRGen(()=>{
+      try{
+        const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(d);
+        new QRCode(d,{text:text,width:320,height:320,colorDark:'#0F172A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        setTimeout(()=>{const c=d.querySelector('canvas'),i=d.querySelector('img');
+          const u=c?c.toDataURL('image/png'):(i&&i.src&&i.src.indexOf('data:')===0?i.src:'');d.remove();fin(u);},250);
+      }catch(e){fin('');}
+    });
+  });
+}
+const TY2_ICON={
+  phone:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  fb:'<svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+  ret:'<svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10"/><path d="M20.49 15a9 9 0 01-14.85 3.36L1 14"/></svg>',
+  care:'<svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>',
+  war:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+function gtEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+// Builds BOTH sides of one thank-you card (portrait 55×90 mm). Designed on a 330×540 px canvas
+// and scaled with CSS zoom, so every element keeps its proportions at print size.
+function thankYouCardHTML(o,item,qr){
   const s=ST.settings;
-  const logo=s.logoUrl?`<img src="${s.logoUrl}" style="max-height:100%;max-width:100%;object-fit:contain;transform:scale(${(s.logoScale||100)/100})">`:`<span style="font-family:'Playfair Display',serif;font-weight:800;font-size:13px;color:#0F172A;letter-spacing:.5px">GLASTIME</span>`;
-  const qrRow=(s.facebookQrUrl||s.websiteQrUrl)?`<div class="ty-qr-row">
-      ${s.facebookQrUrl?`<div class="ty-qr-box"><img src="${s.facebookQrUrl}"><span>Facebook</span></div>`:''}
-      ${s.websiteQrUrl?`<div class="ty-qr-box"><img src="${s.websiteQrUrl}"><span>Website</span></div>`:''}
-    </div>`:'';
+  const host=gtSiteUrl().replace(/^https?:\/\//,'').replace(/\/$/,'');
   const productPhrase=tyItemPhrase(item);
   const pol=tyPolicyFor(item);
-  return `<div class="ty-card">
-    <div class="ty-col ty-col-left">
-      <div class="ty-script">Thank You</div>
-      <div class="ty-sub">FOR YOUR ORDER</div>
-      <p class="ty-greet">Dear <b>${o.customerName||'Valued Customer'}</b>,</p>
-      <p class="ty-msg">আপনার${productPhrase?` <b>${productPhrase}</b>`:''} অর্ডারের জন্য আন্তরিক ধন্যবাদ। GLASTIME বেছে নেওয়ার জন্য আমরা কৃতজ্ঞ — আশা করি আপনার নতুন পণ্যটি ভালো লাগবে।</p>
-      <div class="ty-stars">${TY_ICON_STAR}${TY_ICON_STAR}${TY_ICON_STAR}${TY_ICON_STAR}${TY_ICON_STAR}<span>আমাদের রেটিং দিতে ভুলবেন না</span></div>
-      ${qrRow}
-    </div>
-    <div class="ty-sep"></div>
-    <div class="ty-col ty-col-right">
-      <div class="ty-logo-box">${logo}</div>
-      <div class="ty-policies">
-        <div class="ty-policy-line">${TY_ICON_RETURN}<span><b>Return:</b> ${pol.returnPolicy}</span></div>
-        <div class="ty-policy-line">${TY_ICON_CARE}<span><b>Care:</b> ${pol.careInstructions}</span></div>
-        <div class="ty-policy-line">${TY_ICON_WARRANTY}<span><b>Warranty:</b> ${pol.warrantyTerms}</span></div>
-      </div>
-    </div>
-    <div class="ty-footer">GLASTIME${s.contactNumber?` &nbsp;|&nbsp; PHONE: ${s.contactNumber}`:''}${s.email?` &nbsp;|&nbsp; ${s.email}`:''}</div>
+  const qrImgs=[];
+  if(s.websiteQrUrl)qrImgs.push({src:s.websiteQrUrl,cap:'WEBSITE'});
+  if(s.facebookQrUrl)qrImgs.push({src:s.facebookQrUrl,cap:'FACEBOOK'});
+  if(!qrImgs.length&&qr)qrImgs.push({src:qr,cap:'WEBSITE'});
+  const two=qrImgs.length>1;
+  const qrHTML=qrImgs.length?`<div class="t2-qrs ${two?'two':''}">${qrImgs.slice(0,2).map(q=>`<div class="t2-qr"><div class="t2-crn a"></div><div class="t2-crn b"></div><div class="t2-crn c"></div><div class="t2-crn d"></div><img src="${q.src}"><em>${q.cap}</em></div>`).join('')}</div>`:'';
+  const rows=[];
+  if(s.contactNumber)rows.push(`<div class="t2-r"><i>${TY2_ICON.phone}</i>${gtEsc(s.contactNumber)}</div>`);
+  rows.push(`<div class="t2-r"><i>${TY2_ICON.web}</i>${gtEsc(host)}</div>`);
+  if(s.email)rows.push(`<div class="t2-r"><i>${TY2_ICON.mail}</i>${gtEsc(s.email)}</div>`);
+  const front=`<div class="t2 t2-f">
+    <div class="t2-glow1"></div><div class="t2-glow2"></div><div class="t2-ring r1"></div><div class="t2-ring r2"></div>
+    <div class="t2-top"><span class="t2-lg">${printLightLogoHTML(26)}</span><span class="t2-pill">PREMIUM EYEWEAR</span></div>
+    <div class="t2-big"><span class="o">Thank</span><br><span class="b">you</span><span class="d">.</span></div>
+    <div class="t2-msg"><b>${gtEsc(o.customerName||'Valued Customer')}</b>, আপনার${productPhrase?` <b>${gtEsc(productPhrase)}</b>`:''} অর্ডারের জন্য আন্তরিক ধন্যবাদ। আশা করি আপনার নতুন পণ্যটি ভালো লাগবে।</div>
+    <div class="t2-glass"><div><small>VISIT US</small><b>${gtEsc(host)}</b></div><span class="go">${TY2_ICON.arrow}</span></div>
   </div>`;
-}
-// Renders every eligible product across the given orders as one card each (accessories skipped).
-function tyCardsHTMLForOrders(orders){
-  return orders.map(o=>tyItemsForOrder(o).map(item=>thankYouCardHTML(o,item)).join('')).join('');
+  const back=`<div class="t2 t2-b">
+    <div class="t2-hd"></div>
+    <h2>Let's stay connected<small>SCAN · FOLLOW · SHOP</small></h2>
+    ${qrHTML}
+    <div class="t2-rows ${qrImgs.length?'':'noqr'}">${rows.join('')}</div>
+    <div class="t2-pol">
+      <div class="t2-pl"><i>${TY2_ICON.ret}</i><span><b>Return</b>${gtEsc(pol.returnPolicy)}</span></div>
+      <div class="t2-pl"><i>${TY2_ICON.care}</i><span><b>Care</b>${gtEsc(pol.careInstructions)}</span></div>
+      <div class="t2-pl"><i>${TY2_ICON.war}</i><span><b>Warranty</b>${gtEsc(pol.warrantyTerms)}</span></div>
+    </div>
+  </div>`;
+  return {front,back};
 }
 const TY_STYLE=`
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@700;800&display=swap');
-/* @page kept as standard A4 landscape — matches this printable's real design size. (A previous
-   attempt to declare a taller @page as a workaround for a page-break/blank-space quirk on some
-   Android print pipelines caused the whole page — including every card — to be scaled down to
-   fit real paper, shrinking everything. Reverted: card size matters more than that experiment,
-   which wasn't a guaranteed fix anyway. The reliable fix for that blank-space issue remains
-   manually choosing "Landscape" in the print dialog's orientation option.) */
-@page{size:A4 landscape;margin:8mm;}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#fff;}
-.ty-grid{column-count:2;column-gap:6mm;column-fill:auto;width:100%;}
-.ty-card{position:relative;border:1.5px dashed #2563EB;border-radius:4px;padding:8mm 8mm 11mm;height:80mm;margin-bottom:6mm;display:flex;align-items:stretch;background:#F8FAFC;break-inside:avoid;page-break-inside:avoid;overflow:hidden;}
-.ty-col{display:flex;flex-direction:column;flex:1;min-width:0;}
-.ty-col-left{padding-right:4mm;justify-content:center;}
-.ty-col-right{padding-left:4mm;align-items:flex-start;justify-content:flex-start;gap:6px;}
-.ty-sep{position:absolute;top:8mm;bottom:13mm;left:50%;width:1px;background:#2563EB;opacity:.5;}
-.ty-script{font-family:'Alex Brush',cursive;font-size:2.6rem;color:#0F172A;line-height:1;margin-bottom:2px;}
-.ty-sub{font-size:.56rem;font-weight:700;letter-spacing:2px;color:#0F172A;margin-bottom:10px;}
-.ty-greet{font-size:.68rem;color:#0F172A;margin:0 0 5px;}
-.ty-greet b{font-weight:700;}
-.ty-msg{font-size:.6rem;color:#6B7280;line-height:1.55;margin:0 0 7px;max-width:230px;}
-.ty-stars{display:flex;align-items:center;gap:2px;font-size:.54rem;color:#6B7280;margin-bottom:8px;}
-.ty-stars span{margin-left:5px;}
-.ty-qr-row{display:flex;gap:10px;margin-bottom:2px;}
-.ty-qr-box{display:flex;flex-direction:column;align-items:center;gap:4px;}
-.ty-qr-box img{width:64px;height:64px;object-fit:contain;border:1px solid #E8D8B8;border-radius:4px;padding:2px;background:#fff;}
-.ty-qr-box span{font-size:.48rem;font-weight:700;color:#6B7280;letter-spacing:.3px;}
-.ty-logo-box{height:18px;max-width:58px;display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;margin-left:3mm;}
-.ty-policies{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:16px;}
-.ty-policy-line{display:flex;align-items:flex-start;gap:6px;font-size:.56rem;color:#374151;line-height:1.5;}
-.ty-policy-line svg{flex-shrink:0;margin-top:1px;}
-.ty-policy-line b{color:#0F172A;font-weight:700;}
-.ty-footer{position:absolute;left:8mm;right:8mm;bottom:5mm;text-align:center;font-size:.5rem;font-weight:700;letter-spacing:1px;color:#9CA3AF;padding-top:5px;}
+@page{size:A4 portrait;margin:0;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0;}
+body{font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;background:#fff;}
+.t2sheet{width:210mm;height:297mm;padding:13.5mm 22.5mm;display:grid;grid-template-columns:repeat(3,55mm);grid-auto-rows:90mm;page-break-after:always;break-after:page;position:relative;}
+.t2sheet:last-of-type{page-break-after:auto;break-after:auto;}
+.t2sheet .tag{position:absolute;left:0;right:0;bottom:4mm;text-align:center;font-size:7pt;color:#94A3B8;letter-spacing:.2em;font-weight:700;}
+.t2w{width:55mm;height:90mm;overflow:hidden;outline:.25mm solid #CBD5E1;}
+.t2w .t2{zoom:.6303;}
+.t2{width:330px;height:540px;position:relative;overflow:hidden;color:#fff;}
+.t2>*{position:absolute;}
+.t2 small{display:block;}
+.t2-f{background:#0B1220;}
+.t2-glow1{width:420px;height:420px;border-radius:50%;left:-120px;top:-140px;background:radial-gradient(circle,#2563EB 0%,rgba(37,99,235,0) 68%);}
+.t2-glow2{width:360px;height:360px;border-radius:50%;right:-160px;bottom:-60px;background:radial-gradient(circle,#1D4ED8 0%,rgba(29,78,216,0) 70%);}
+.t2-ring{border:1.5px solid rgba(147,180,247,.35);border-radius:50%;}
+.t2-ring.r1{width:300px;height:300px;right:-110px;top:70px;}
+.t2-ring.r2{width:210px;height:210px;right:-65px;top:115px;}
+.t2-top{left:28px;right:28px;top:26px;display:flex;justify-content:space-between;align-items:center;}
+.t2-lg{display:flex;align-items:center;font-weight:800;letter-spacing:.3em;font-size:11px;}
+.t2-pill{font-size:8.5px;letter-spacing:.2em;font-weight:800;color:#93B4F7;border:1px solid rgba(147,180,247,.4);padding:5px 10px;border-radius:999px;}
+.t2-big{left:28px;top:128px;font-size:76px;line-height:.9;font-weight:900;letter-spacing:-3px;}
+.t2-big .o{color:transparent;-webkit-text-stroke:2px #fff;}
+.t2-big .b{color:#4F8DF7;}
+.t2-big .d{color:#fff;}
+.t2-msg{left:30px;top:312px;width:268px;font-size:13.5px;color:#BFD3FB;line-height:1.6;}
+.t2-msg b{color:#fff;}
+.t2-glass{left:20px;right:20px;bottom:20px;height:92px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:0 20px;display:flex;align-items:center;justify-content:space-between;}
+.t2-glass small{font-size:8.5px;letter-spacing:.24em;color:#93B4F7;font-weight:800;margin-bottom:5px;}
+.t2-glass b{display:block;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;}
+.t2-glass>div:first-child{min-width:0;}
+.t2-glass .go{width:44px;height:44px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
+.t2-glass .go svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.t2-b{background:#F5F7FA;color:#0F172A;}
+.t2-hd{left:0;right:0;top:0;height:222px;background:linear-gradient(150deg,#1E40AF,#2563EB 60%,#3B82F6);border-bottom-left-radius:56px;border-bottom-right-radius:56px;overflow:hidden;}
+.t2-hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-100px;background:rgba(255,255,255,.12);}
+.t2-hd:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;left:-60px;top:100px;background:rgba(15,23,42,.25);}
+.t2-b h2{left:0;right:0;top:26px;text-align:center;color:#fff;font-size:26px;font-weight:900;letter-spacing:-.6px;line-height:1.05;}
+.t2-b h2 small{font-size:9px;letter-spacing:.3em;font-weight:700;color:#CFE0FF;margin-top:7px;}
+.t2-qrs{left:0;right:0;top:84px;display:flex;justify-content:center;gap:12px;}
+.t2-qr{position:relative;width:158px;height:158px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 30px rgba(15,23,42,.28);}
+.t2-qrs.two .t2-qr{width:134px;height:150px;padding:16px 16px 26px;}
+.t2-qr img{width:100%;height:100%;object-fit:contain;display:block;}
+.t2-qr em{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-style:normal;font-size:7.5px;letter-spacing:.22em;font-weight:900;color:#2563EB;}
+.t2-qrs:not(.two) .t2-qr em{display:none;}
+.t2-crn{position:absolute;width:20px;height:20px;border:3.5px solid #2563EB;}
+.t2-crn.a{left:8px;top:8px;border-right:0;border-bottom:0;border-top-left-radius:8px;}
+.t2-crn.b{right:8px;top:8px;border-left:0;border-bottom:0;border-top-right-radius:8px;}
+.t2-crn.c{left:8px;bottom:8px;border-right:0;border-top:0;border-bottom-left-radius:8px;}
+.t2-crn.d{right:8px;bottom:8px;border-left:0;border-top:0;border-bottom-right-radius:8px;}
+.t2-rows{left:32px;right:32px;top:238px;}
+.t2-rows.noqr{top:100px;}
+.t2-r{display:flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;padding:4px 0;color:#0F172A;}
+.t2-r i{width:24px;height:24px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
+.t2-r i svg,.t2-pl i svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.t2-pol{left:0;right:0;bottom:0;height:206px;background:#0F172A;border-top-left-radius:30px;border-top-right-radius:30px;padding:20px 24px 0;overflow:hidden;}
+.t2-pl{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;font-size:10.5px;line-height:1.4;color:#CBD5E1;}
+.t2-pl i{width:20px;height:20px;border-radius:7px;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
+.t2-pl i svg{width:11px;height:11px;}
+.t2-pl span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.t2-pl b{display:block;color:#fff;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1px;}
+.t2-actions{position:fixed;left:0;right:0;top:0;padding:10px;text-align:center;background:#0F172A;z-index:9;}
+.t2-actions button{padding:10px 26px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+.t2-actions span{color:#CBD5E1;font-size:.72rem;margin-left:12px;}
+@media screen{body{background:#CBD5E1;padding-top:56px;}.t2sheet{background:#fff;margin:14px auto;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
+@media print{.t2-actions{display:none;}}
 `;
-// ── PRINT: single order — exactly one card per eligible product. Accessory items never get a
-// card; if the whole order is accessories-only, nothing prints and the admin is told why. ──
-window.printThankYouCard=function(id){
+// Lays cards out 9 per A4 page. Each batch of 9 gives one FRONT page followed by one BACK page; back
+// pages mirror each row's column order, so a duplex print (flip on long edge) lines every back up
+// exactly behind its front.
+function tySheetsHTML(pairs){
+  let out='';
+  for(let i=0;i<pairs.length;i+=9){
+    const chunk=pairs.slice(i,i+9);
+    const fr=chunk.map(p=>`<div class="t2w">${p.front}</div>`).join('');
+    let bk='';
+    for(let r=0;r<3;r++){
+      const row=chunk.slice(r*3,r*3+3);
+      const cells=row.map(p=>`<div class="t2w">${p.back}</div>`);
+      while(cells.length<3)cells.unshift('<div></div>');
+      bk+=cells.reverse().join('');
+    }
+    out+=`<div class="t2sheet">${fr}<div class="tag">সামনের পাশ</div></div><div class="t2sheet">${bk}<div class="tag">পেছনের পাশ</div></div>`;
+  }
+  return out;
+}
+async function tyOpenPrint(orders,title){
+  const jobs=[];
+  orders.forEach(o=>tyItemsForOrder(o).forEach(it=>jobs.push({o,it})));
+  const needQr=!(ST.settings.websiteQrUrl||ST.settings.facebookQrUrl);
+  const qr=needQr?await gtQrDataUrl(gtSiteUrl()):'';
+  const pairs=jobs.map(j=>thankYouCardHTML(j.o,j.it,qr));
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>${TY_STYLE}</style></head><body>
+  <div class="t2-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button><span>দুই পাশে প্রিন্ট: প্রিন্টারে "Two-sided / Flip on long edge" দিন, নইলে প্রথমে সামনের পাতা, তারপর পাতা উল্টে পেছনের পাতা প্রিন্ট করুন</span></div>
+  ${tySheetsHTML(pairs)}</body></html>`;
+}
+// ── PRINT: single order — one card (front + back) per eligible product. ──
+window.printThankYouCard=async function(id){
   const o=ST.orders.find(x=>x.id===id);
   if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
-  const items=tyItemsForOrder(o);
-  if(!items.length){showToast('এই অর্ডারে থ্যাঙ্ক ইউ কার্ডের উপযোগী কোনো পণ্য নেই (শুধু Accessories)','err');return;}
+  if(!tyItemsForOrder(o).length){showToast('এই অর্ডারে থ্যাঙ্ক ইউ কার্ডের উপযোগী কোনো পণ্য নেই (শুধু Accessories)','err');return;}
   const w=window.open('','_blank');
   if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const cardsHTML=items.map(item=>thankYouCardHTML(o,item)).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Thank You — ${o.id} — GLASTIME</title>
-<style>
-${TY_STYLE}
-.ty-actions{margin:8mm auto 0;text-align:center;}
-.ty-actions button{padding:11px 28px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ .ty-actions{display:none;} }
-</style></head><body>
-  <div class="ty-grid">${cardsHTML}</div>
-  <div class="ty-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
+  w.document.write('<p style="font-family:sans-serif;padding:24px">কার্ড তৈরি হচ্ছে…</p>');
+  const html=await tyOpenPrint([o],`Thank You — ${o.id} — GLASTIME`);
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
 };
-// ── PRINT: bulk — one card per eligible product across every selected order, continuing onto
-// more pages as needed. Accessory items are skipped; orders that are accessories-only simply
-// contribute no cards. ──
-window.printBulkThankYouCards=function(){
+window.printBulkThankYouCards=async function(){
   const ids=selectedOrderIds();
   if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
   const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
-  const cardsHTML=tyCardsHTMLForOrders(orders);
-  if(!cardsHTML){showToast('সিলেক্ট করা অর্ডারগুলোতে থ্যাঙ্ক ইউ কার্ডের উপযোগী কোনো পণ্য নেই (শুধু Accessories)','err');return;}
+  if(!orders.some(orderHasThankYouItems)){showToast('সিলেক্ট করা অর্ডারগুলোতে থ্যাঙ্ক ইউ কার্ডের উপযোগী কোনো পণ্য নেই (শুধু Accessories)','err');return;}
   const w=window.open('','_blank');
   if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  // All cards go in ONE continuous grid — no manual "4 per page" grouping. Each card has
-  // break-inside:avoid, so the browser's own print pagination naturally fills every physical
-  // page with however many complete cards fit (varies with paper size/orientation) and only
-  // then continues onto the next page, instead of a fixed count leaving blank space.
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Thank You Cards — GLASTIME</title>
-<style>
-${TY_STYLE}
-.ty-actions{margin:8mm auto;text-align:center;}
-.ty-actions button{padding:11px 28px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ .ty-actions{display:none;} }
-</style></head><body>
-  <div class="ty-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
-  <div class="ty-grid">${cardsHTML}</div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
+  w.document.write('<p style="font-family:sans-serif;padding:24px">কার্ড তৈরি হচ্ছে…</p>');
+  const html=await tyOpenPrint(orders,'Thank You Cards — GLASTIME');
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
 };
-// ── PRINT: STICKER LABEL — customer name/phone/address only, sized for a parcel-box sticker. No status/tracking shown. ──
-window.printStickerLabel=function(id){
+// ── DELIVERY STICKER (96×67 mm) — shared by single and bulk print ──
+const STK_STYLE=`
+@page{size:A4 portrait;margin:6mm;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0;}
+body{font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;background:#fff;}
+.sk-grid{display:grid;grid-template-columns:repeat(2,96mm);gap:4mm;justify-content:center;}
+.sk-grid.one{grid-template-columns:96mm;}
+.skw{width:96mm;height:67.2mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;border-radius:3mm;outline:.25mm solid #CBD5E1;}
+.skw .stk{zoom:.6048;}
+.stk{width:600px;height:420px;position:relative;overflow:hidden;background:#fff;color:#0F172A;}
+.sk-hd{height:78px;background:#0B1220;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:relative;overflow:hidden;}
+.sk-hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-60px;top:-170px;background:radial-gradient(circle,#2563EB,rgba(37,99,235,0) 70%);}
+.sk-hd .l{position:relative;display:flex;flex-direction:column;gap:3px;}
+.sk-hd .l small{font-size:7.5px;letter-spacing:.32em;color:#93B4F7;font-weight:700;}
+.sk-hd .p{position:relative;background:#2563EB;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:900;letter-spacing:.06em;}
+.sk-b{display:flex;padding:16px 28px 0;gap:20px;}
+.sk-b .a{flex:1;min-width:0;}
+.sk-k{font-size:9px;letter-spacing:.26em;color:#2563EB;font-weight:900;margin-bottom:5px;}
+.sk-nm{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.5px;word-break:break-word;}
+.sk-ph{font-size:21px;font-weight:800;margin:8px 0 8px;display:flex;align-items:center;gap:10px;}
+.sk-ph i{width:26px;height:26px;border-radius:8px;background:#EAF1FF;display:flex;align-items:center;justify-content:center;flex:none;}
+.sk-ph svg{width:14px;height:14px;stroke:#2563EB;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.sk-ad{font-size:15.5px;line-height:1.45;color:#334155;font-weight:500;word-break:break-word;max-height:68px;overflow:hidden;}
+.sk-q{width:112px;flex:none;text-align:center;}
+.sk-q div{width:112px;height:112px;border-radius:14px;padding:8px;background:#fff;border:2px solid #0F172A;}
+.sk-q img{width:100%;height:100%;display:block;}
+.sk-q small{display:block;font-size:8px;letter-spacing:.2em;font-weight:900;margin-top:6px;}
+.sk-mid{position:absolute;left:0;right:0;top:262px;border-top:2px dashed #CBD5E1;}
+.sk-mid:before,.sk-mid:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#fff;border:0;}
+.sk-r3{position:absolute;left:28px;right:28px;top:278px;height:84px;display:flex;gap:16px;align-items:stretch;}
+.sk-it{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.5;color:#334155;}
+.sk-it b{color:#0F172A;}
+.sk-it small{font-size:11px;color:#64748B;margin-top:2px;}
+.sk-cod{width:210px;background:#2563EB;color:#fff;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.sk-cod.paid{background:#16A34A;}
+.sk-cod small{font-size:8.5px;letter-spacing:.26em;font-weight:800;color:#DCE8FF;}
+.sk-cod b{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.1;}
+.sk-bt span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
+.sk-bt{position:absolute;left:0;right:0;bottom:0;height:46px;background:#EAF1FF;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:11px;color:#334155;font-weight:600;}
+.sk-fr{background:#0F172A;color:#fff;border-radius:999px;padding:7px 14px;font-size:9.5px;font-weight:900;letter-spacing:.2em;}
+.sk-actions{margin:14px auto;text-align:center;}
+.sk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media print{.sk-actions{display:none;}}
+`;
+function stickerHTML(o,qr){
+  const s=ST.settings;
+  const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
+  const items=(o.multi&&o.items&&o.items.length)?o.items:[{name:o.product&&o.product.name,qty:o.qty||1}];
+  const names=items.map(it=>gtEsc(it.name||'')).filter(Boolean);
+  const first=names[0]||'';
+  const itLine=names.length>1?`<b>${names.length} items</b> · ${first} +${names.length-1}`:`<b>${(items[0]&&items[0].qty)||1} ×</b> ${first}`;
+  const total=+o.total||0,adv=o.advancePayment?(+o.advancePayment.amount||0):0;
+  const due=Math.max(0,total-adv);
+  const paid=total>0&&due<=0;
+  const date=(typeof formatDateTime==='function'&&o.createdAt)?formatDateTime(o.createdAt):'';
+  return `<div class="skw"><div class="stk">
+    <div class="sk-hd"><div class="l">${printLightLogoHTML(26)}<small>PREMIUM EYEWEAR</small></div><div class="p">${gtEsc(o.id)}</div></div>
+    <div class="sk-b"><div class="a"><div class="sk-k">DELIVER TO</div><div class="sk-nm">${gtEsc(o.customerName||'-')}</div>
+      <div class="sk-ph"><i>${TY2_ICON.phone}</i>${gtEsc(o.customerPhone||'-')}</div>
+      <div class="sk-ad">${gtEsc(addr||'-')}</div></div>
+      ${qr?`<div class="sk-q"><div><img src="${qr}"></div><small>SCAN TO TRACK</small></div>`:''}</div>
+    <div class="sk-mid"></div>
+    <div class="sk-r3"><div class="sk-it"><span>${itLine}</span>${date?`<small>${gtEsc(date)}</small>`:''}${s.contactNumber?`<small>Help: ${gtEsc(s.contactNumber)}</small>`:''}</div>
+      <div class="sk-cod ${paid?'paid':''}"><small>${paid?'PAYMENT':'CASH ON DELIVERY'}</small><b>${paid?'PAID':'৳ '+due.toLocaleString()}</b></div></div>
+    <div class="sk-bt"><span>${gtEsc(gtSiteUrl().replace(/^https?:\/\//,'').replace(/\/$/,''))}</span><span class="sk-fr">FRAGILE · HANDLE WITH CARE</span></div>
+  </div></div>`;
+}
+async function stkPage(orders,title){
+  const qr=await gtQrDataUrl(gtSiteUrl()+'#track');
+  const html=orders.map(o=>stickerHTML(o,qr)).join('');
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>${STK_STYLE}</style></head><body>
+  <div class="sk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন${orders.length>1?` (${orders.length}টি)`:''}</button></div>
+  <div class="sk-grid ${orders.length===1?'one':''}">${html}</div></body></html>`;
+}
+window.printStickerLabel=async function(id){
   const o=ST.orders.find(x=>x.id===id);
   if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
   const w=window.open('','_blank');
   if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Sticker Label — ${o.id} — GLASTIME</title>
-<style>
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#fff;}
-.lbl{width:380px;margin:0 auto;border-radius:14px;padding:20px;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;}
-.lbl::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);}
-.lbl-brand{border-bottom:2px solid rgba(255,255,255,.22);padding-bottom:10px;margin-bottom:14px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.lbl-row{margin-bottom:14px;position:relative;z-index:1;}
-.lbl-cap{font-size:.72rem;color:rgba(255,255,255,.75);font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
-.lbl-val{font-size:1.4rem;font-weight:800;line-height:1.3;word-break:break-word;color:#fff;}
-.lbl-val.phone{font-size:1.65rem;letter-spacing:.5px;color:#fff;}
-.lbl-oid{margin-top:10px;padding-top:10px;border-top:1.5px dashed rgba(255,255,255,.3);font-size:.78rem;color:rgba(255,255,255,.75);font-weight:600;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.lbl-actions{margin:18px auto;text-align:center;width:380px;}
-.lbl-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;}
-@media print{ body{padding:0;} .lbl-actions{display:none;} }
-</style></head><body>
-  <div class="lbl">
-    <div class="lbl-brand">${printLightLogoHTML(32)}${printPhoneHTML()}</div>
-    <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
-    <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
-    <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
-    <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
-  </div>
-  <div class="lbl-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
+  w.document.write('<p style="font-family:sans-serif;padding:24px">স্টিকার তৈরি হচ্ছে…</p>');
+  const html=await stkPage([o],`Sticker Label — ${o.id} — GLASTIME`);
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
+};
+window.printBulkStickers=async function(){
+  const ids=selectedOrderIds();
+  if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
+  const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
+  const w=window.open('','_blank');
+  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
+  w.document.write('<p style="font-family:sans-serif;padding:24px">স্টিকার তৈরি হচ্ছে…</p>');
+  const html=await stkPage(orders,`Sticker Labels (${orders.length}) — GLASTIME`);
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
 };
 // ── PRINT: ORDER SHEET — customer name/phone/order ID + full item list. No status/tracking shown. ──
 // Reuses orderDetailHTML() so the printed items always match what's shown in the admin panel.
@@ -5039,50 +5161,6 @@ window.toggleSelectAllOrders=function(cb){
 };
 // ── BULK PRINT: STICKER LABELS — many orders' labels packed into a 2-column grid in ONE print job,
 // so the browser paginates them together instead of wasting a full page per order (as separate tabs would). ──
-window.printBulkStickers=function(){
-  const ids=selectedOrderIds();
-  if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
-  const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
-  const w=window.open('','_blank');
-  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const labelsHTML=orders.map(o=>{
-    const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
-    return `<div class="lbl">
-      <div class="lbl-brand">${printLightLogoHTML(24)}${printPhoneHTML()}</div>
-      <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
-      <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
-      <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
-      <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
-    </div>`;
-  }).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Sticker Labels (${orders.length}) — GLASTIME</title>
-<style>
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#fff;}
-/* Multi-column (newspaper-style) instead of grid: each label takes only the height it needs and
-   the next one packs right in behind it, instead of grid's row-pairing leaving gaps beside shorter
-   items and pushing the whole next row to a new page even when there was room left on this one. */
-.lbl-grid{column-count:2;column-gap:14px;column-fill:auto;max-width:800px;margin:0 auto;}
-.lbl{border-radius:12px;padding:14px;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;}
-.lbl::after{content:'';position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.07);}
-.lbl-brand{border-bottom:2px solid rgba(255,255,255,.22);padding-bottom:8px;margin-bottom:10px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.lbl-row{margin-bottom:10px;position:relative;z-index:1;}
-.lbl-cap{font-size:.62rem;color:rgba(255,255,255,.75);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
-.lbl-val{font-size:1.12rem;font-weight:800;line-height:1.3;word-break:break-word;color:#fff;}
-.lbl-val.phone{font-size:1.28rem;letter-spacing:.4px;color:#fff;}
-.lbl-oid{margin-top:8px;padding-top:7px;border-top:1.5px dashed rgba(255,255,255,.3);font-size:.66rem;color:rgba(255,255,255,.75);font-weight:600;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.bulk-actions{margin:18px auto;text-align:center;max-width:800px;}
-.bulk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ body{padding:0;} .bulk-actions{display:none;} }
-</style></head><body>
-  <div class="lbl-grid">${labelsHTML}</div>
-  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন (${orders.length}টি)</button></div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
-};
 // ── PRINT: ব্র্যান্ডেড প্যাকেজিং স্টিকার শিট — কোনো নির্দিষ্ট অর্ডার/কাস্টমারের তথ্য থাকে না,
 // শুধু "Handle With Care / Fragile" সতর্কবার্তা ব্র্যান্ডের রঙে — তাই অর্ডার সিলেকশনের সাথে
 // এর কোনো সম্পর্ক নেই, সবসময় চালু থাকে। A4 পেজে যতগুলো ধরে ততগুলো একই স্টিকার রিপিট হয়ে ছাপা হয়,
@@ -7872,6 +7950,7 @@ function handleHash(){
     window.location.hash='#admin-dashboard';
     return;
   }
+  if(h==='#track'){ms.style.display='block';alp.style.display='none';ap.style.display='none';setTimeout(function(){try{history.replaceState(null,'',location.pathname+location.search);openTrackOrder();}catch(e){}},400);return;}
   if(h==='#admin-login'){ms.style.display='none';alp.style.display='flex';ap.style.display='none';}
   else if(h==='#admin-dashboard'){if(ST.adminLoggedIn){ms.style.display='none';alp.style.display='none';ap.style.display='block';laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laPaymentLogosAdmin();laQRAdmin();}else{window.location.hash='#admin-login';}}
   else{ms.style.display='block';alp.style.display='none';ap.style.display='none';}
