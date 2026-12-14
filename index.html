@@ -1977,6 +1977,12 @@ body.gt-fsm-lock{width:100%;}
 .pdm-res .big small{font-size:.9rem;font-weight:600;color:#B8C2D3;margin-left:3px}
 .pdm-res .sp{margin-top:6px;font-size:.84rem;color:#E8ECF3}
 .pdm-badge{display:inline-block;margin-top:8px;background:#FFE9B8;color:#6B4A00;font-size:.66rem;font-weight:800;padding:3px 10px;border-radius:12px}
+.pdm-stat{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;background:rgba(15,23,42,.82);color:#fff;font-size:.74rem;font-weight:700;padding:8px 10px;border-radius:10px}
+.pdm-stat.ok{background:#16A34A}
+.pdm-stat.bad{background:rgba(185,28,28,.9)}
+.pdm-flip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.75);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 10px;font-size:.66rem;font-weight:700;font-family:var(--ff);cursor:pointer}
+.pdm-flip svg{width:14px;height:14px}
+.pdm-cap.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
 .pdm-msg{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);text-align:center;background:rgba(0,0,0,.75);padding:16px;border-radius:12px;font-size:.84rem;line-height:1.6}
 @media(min-width:980px){.pdm-wrap{max-width:720px}}
 </style>
@@ -4258,6 +4264,7 @@ window.adminLogin=async function(){
   if(res.ok){
     ST.adminLoggedIn=true;
     if(window.location.hash!=='#admin-dashboard')window.location.hash='#admin-dashboard';
+    adminTrapInit();
     document.getElementById('alp').style.display='none';
     document.getElementById('ms').style.display='none';
     document.getElementById('ap').style.display='block';
@@ -4266,6 +4273,12 @@ window.adminLogin=async function(){
   }else{
     err.textContent='ভুল ইমেইল অথবা পাসওয়ার্ড';err.style.display='block';
   }
+};
+window.adminTrapInit=function(){
+  // One extra history entry on top of the admin page, so the very first back press only
+  // consumes this entry (and _gtPop puts it straight back) instead of leaving the panel.
+  if(window._adminTrap)return;window._adminTrap=true;
+  try{history.pushState({gtLayer:'adminTrap'},'',location.href);}catch(e){}
 };
 window.onAdminAuthChanged=function(user){
   // Fires whenever Firebase confirms its cached admin session on THIS browser — including while
@@ -4279,6 +4292,7 @@ window.onAdminAuthChanged=function(user){
   if((h==='#admin-login'||h==='#admin-dashboard')&&document.getElementById('ap')&&!ST.adminLoggedIn){
     ST.adminLoggedIn=true;
     if(h==='#admin-login')window.location.hash='#admin-dashboard';
+    adminTrapInit();
     const alp=document.getElementById('alp');if(alp)alp.style.display='none';
     const ms=document.getElementById('ms');if(ms)ms.style.display='none';
     const ap=document.getElementById('ap');if(ap)ap.style.display='block';
@@ -4286,7 +4300,7 @@ window.onAdminAuthChanged=function(user){
     if(window.startOrdersLiveSync)startOrdersLiveSync();
   }
 };
-window.adminLogout=function(){if(window.stopOrdersLiveSync)stopOrdersLiveSync();ST.adminLoggedIn=false;ST._expandedOrderIds=new Set();if(window.firebaseAdminLogout)window.firebaseAdminLogout();document.getElementById('ap').style.display='none';document.getElementById('ms').style.display='block';window.location.hash='';};
+window.adminLogout=function(){window._adminTrap=false;if(window.stopOrdersLiveSync)stopOrdersLiveSync();ST.adminLoggedIn=false;ST._expandedOrderIds=new Set();if(window.firebaseAdminLogout)window.firebaseAdminLogout();document.getElementById('ap').style.display='none';document.getElementById('ms').style.display='block';window.location.hash='';};
 // ── SHARED: full order detail block (item summary + Rx table + accessories + Rx image) ──
 // Used identically by Admin order cards, Account order history, and Track Order results.
 function orderDetailHTML(o,isAdmin){
@@ -4295,7 +4309,7 @@ function orderDetailHTML(o,isAdmin){
   const idx={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
   const f=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
   // Renders the Rx table (SPH/CYL/AXIS/ADD) + Rx image for one rx/rxImageUrl pair. Shared by single-item and per-item (multi) rendering.
-  function rxBlockHTML(rx,rxImageUrl,itemLabel){
+  function rxBlockHTML(rx,rxImageUrl,itemLabel,ix){
     const hasManualRx=rx&&(f(rx.r?.sph)||f(rx.r?.cyl)||f(rx.r?.axis)||f(rx.r?.add)||f(rx.l?.sph)||f(rx.l?.cyl)||f(rx.l?.axis)||f(rx.l?.add)||f(rx.pd));
     let html='';
     if(hasManualRx){
@@ -4342,11 +4356,28 @@ function orderDetailHTML(o,isAdmin){
         <img src="${rxImageUrl}" alt="Prescription${itemLabel?' — '+itemLabel:''}" style="width:100%;max-height:160px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#f8faff">
       </a>
     </div>`;
+      if(isAdmin){
+        const k=`${o.id}__${ix}`;
+        const inp=(side,fld)=>`<input id="rxf-${k}-${side}-${fld}" value="${String((rx&&rx[side]&&rx[side][fld])||'').replace(/"/g,'&quot;')}" inputmode="text" style="width:100%;min-width:0;padding:6px 4px;text-align:center;border:1.5px solid var(--border2);border-radius:6px;font-size:.74rem;font-family:inherit">`;
+        const th=t=>`<th style="padding:4px 4px;font-size:.62rem;color:var(--gray)">${t}</th>`;
+        html+=`<div style="margin-top:8px;background:var(--blue3);border:1.5px solid var(--blue4);border-radius:10px;padding:10px">
+      <div style="font-size:.68rem;font-weight:800;color:var(--navy);margin-bottom:6px">পাওয়ার লিখুন (ছবি দেখে)</div>
+      <table style="width:100%;border-collapse:separate;border-spacing:3px 3px;table-layout:fixed">
+        <thead><tr><th style="width:34px"></th>${th('SPH')}${th('CYL')}${th('AXIS')}${th('ADD')}</tr></thead>
+        <tbody>
+          <tr><td style="font-size:.66rem;font-weight:800">Right</td><td>${inp('r','sph')}</td><td>${inp('r','cyl')}</td><td>${inp('r','axis')}</td><td>${inp('r','add')}</td></tr>
+          <tr><td style="font-size:.66rem;font-weight:800">Left</td><td>${inp('l','sph')}</td><td>${inp('l','cyl')}</td><td>${inp('l','axis')}</td><td>${inp('l','add')}</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.68rem;font-weight:700">PD <input id="rxf-${k}-pd" value="${String((rx&&rx.pd)||'').replace(/"/g,'&quot;')}" style="width:70px;padding:6px 4px;text-align:center;border:1.5px solid var(--border2);border-radius:6px;font-size:.74rem;font-family:inherit"> mm</div>
+      <button onclick="saveAdminRx('${o.id}',${ix})" style="margin-top:10px;width:100%;padding:9px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:800;font-size:.74rem;cursor:pointer;font-family:inherit">সেভ করুন ও কাস্টমারের ছবি মুছে ফেলুন</button>
+    </div>`;
+      }
     }
     return html;
   }
   // One combined table per item: description (frame/color/glass/index/accessories) AND its price, side by side, ending in an item subtotal row.
-  function itemTableHTML(item,itemLabel){
+  function itemTableHTML(item,itemLabel,ix){
     const catLabel=(item.category&&item.subCategory)?(CL[`${item.category}-${item.subCategory}`]||''):'';
     const accTotal=(item.accessories||[]).reduce((s,ai)=>s+(ai.total||0),0);
     const row=(label,value,price)=>value?`<tr style="border-top:1px solid var(--border)">
@@ -4371,14 +4402,14 @@ function orderDetailHTML(o,isAdmin){
           <td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap">৳${(item.total||0).toLocaleString()}</td>
         </tr>
       </table>
-    </div>${rxBlockHTML(item.rx,item.rxImageUrl,itemLabel)}`;
+    </div>${rxBlockHTML(item.rx,item.rxImageUrl,itemLabel,ix)}`;
   }
-  const itemsHTML=(o.multi&&o.items)?o.items.map((it,ix)=>itemTableHTML(it,`Item ${ix+1}`)).join(''):itemTableHTML({
+  const itemsHTML=(o.multi&&o.items)?o.items.map((it,ix)=>itemTableHTML(it,`Item ${ix+1}`,ix)).join(''):itemTableHTML({
     name:o.product?.name,price:o.product?.price,qty:o.qty,category:o.category,subCategory:o.subCategory,
     glass:o.glass,glassPrice:o.glassPrice||0,color:o.color,variant:o.variant,colorVariant:o.colorVariant,
     hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,
     rx:o.rx,rxImageUrl:o.rxImageUrl,total:o.total-(o.deliveryCharge||0)+(o.promoDiscount||0)
-  });
+  },null,-1);
   const summaryHTML=`<div style="margin-top:8px;border:1px solid var(--border2);border-radius:10px;overflow:hidden">
     <table style="width:100%;border-collapse:collapse;font-size:.74rem">
       ${o.deliveryCharge?`<tr><td style="padding:6px 8px;color:var(--gray)">Delivery Charge</td><td style="padding:6px 8px;text-align:right;font-weight:700">৳${o.deliveryCharge.toLocaleString()}</td></tr>`:''}
@@ -4391,6 +4422,32 @@ function orderDetailHTML(o,isAdmin){
   </div>`;
   return `${o.multi&&o.items?`<div style="font-weight:700;color:var(--blue);font-size:.72rem">Multi-Item Order (${o.items.length} items)</div>`:''}${itemsHTML}${summaryHTML}${paymentStatusBadgeHTML(o,!!isAdmin)?`<div style="margin-top:8px">${paymentStatusBadgeHTML(o,!!isAdmin)}</div>`:''}`;
 }
+// ── ADMIN: customer's prescription photo → admin types the power → photo is deleted ──
+window.saveAdminRx=async function(orderId,ix){
+  const o=ST.orders.find(x=>x.id===orderId);
+  if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
+  const multi=!!(o.multi&&o.items&&o.items.length)&&ix>=0;
+  const target=multi?o.items[ix]:o;
+  if(!target||!target.rxImageUrl){showToast('এই অর্ডারে কোনো প্রেসক্রিপশন ছবি নেই','warn');return;}
+  const k=`${orderId}__${ix}`;
+  const g=id=>{const el=document.getElementById('rxf-'+k+'-'+id);return el?el.value.trim():'';};
+  const rx={r:{sph:g('r-sph'),cyl:g('r-cyl'),axis:g('r-axis'),add:g('r-add')},l:{sph:g('l-sph'),cyl:g('l-cyl'),axis:g('l-axis'),add:g('l-add')},pd:g('pd')};
+  const any=[rx.r.sph,rx.r.cyl,rx.r.axis,rx.r.add,rx.l.sph,rx.l.cyl,rx.l.axis,rx.l.add,rx.pd].some(Boolean);
+  if(!any){showToast('আগে পাওয়ার লিখুন, তারপর সেভ করুন','warn');return;}
+  if(!confirm('পাওয়ার সেভ হবে এবং কাস্টমারের পাঠানো প্রেসক্রিপশন ছবিটা চিরতরে মুছে যাবে। নিশ্চিত?'))return;
+  const prevRx=target.rx,prevUrl=target.rxImageUrl;
+  if(target.rx&&target.rx.pdSplit&&String(target.rx.pd||'')===rx.pd)rx.pdSplit=target.rx.pdSplit;
+  target.rx=rx;target.rxImageUrl=null;
+  let ok=true;
+  if(o.fbId&&window.updateOrderInFirebase){
+    if(multi){ok=await window.updateOrderInFirebase(o.fbId,'items',o.items);}
+    else{ok=await window.updateOrderInFirebase(o.fbId,'rx',rx);if(ok)ok=await window.updateOrderInFirebase(o.fbId,'rxImageUrl',null);}
+  }
+  if(!ok){target.rx=prevRx;target.rxImageUrl=prevUrl;laOrders();showToast('সেভ হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন','warn');return;}
+  if(window.logDeletedMedia)window.logDeletedMedia(prevUrl);
+  laOrders();
+  showToast('পাওয়ার সেভ হয়েছে, ছবি মুছে ফেলা হয়েছে','ok');
+};
 // Merges Firestore order docs into ST.orders without duplicating or dropping any order that
 // only exists locally so far (e.g. just placed, not yet confirmed saved) — shared by the
 // one-time load and the live listener below.
@@ -4706,9 +4763,6 @@ function printLightLogoHTML(maxHeight){
   if(url)return `<img src="${url}" style="height:${maxHeight}px;max-width:200px;object-fit:contain;transform:scale(${scale});transform-origin:left center">`;
   return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#fff">GLASTIME</div>`;
 }
-// ── ব্র্যান্ডেড প্যাকেজিং স্টিকার শিটে ব্যবহারের আইকন (Fragile / Handle With Care) ──
-const CS_ICON_FRAGILE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 8a3 3 0 01-6 0L8 3z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="21" x2="16" y2="21"/></svg>';
-const CS_ICON_HANDCARE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="6" width="9" height="7.5" rx="1"/><path d="M2.8 16.2c1.6-2.1 3.2-2.6 4.3-1.1l.9.9"/><path d="M21.2 16.2c-1.6-2.1-3.2-2.6-4.3-1.1l-.9.9"/><path d="M6 17.5c2.3 2.3 9.7 2.3 12 0"/></svg>';
 // Company phone number, shown next to the logo in the sticker header so it reads clearly as the
 // business's own contact number (pulled from Settings → Contact Number).
 function printPhoneHTML(){
@@ -4876,7 +4930,7 @@ body{font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;background:
 .t2-lg{display:flex;align-items:center;font-weight:800;letter-spacing:.3em;font-size:11px;}
 .t2-pill{font-size:8.5px;letter-spacing:.2em;font-weight:800;color:#93B4F7;border:1px solid rgba(147,180,247,.4);padding:5px 10px;border-radius:999px;}
 .t2-big{left:28px;top:128px;font-size:76px;line-height:.9;font-weight:900;letter-spacing:-3px;}
-.t2-big .o{color:transparent;-webkit-text-stroke:2px #fff;}
+.t2-big .o{color:#fff;}
 .t2-big .b{color:#4F8DF7;}
 .t2-big .d{color:#fff;}
 .t2-msg{left:30px;top:312px;width:268px;font-size:13.5px;color:#BFD3FB;line-height:1.6;}
@@ -4974,100 +5028,86 @@ window.printBulkThankYouCards=async function(){
   w.document.open();w.document.write(html);w.document.close();
   w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
 };
-// ── DELIVERY STICKER (96×67 mm) — shared by single and bulk print ──
-const STK_STYLE=`
-@page{size:A4 portrait;margin:6mm;}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:0;}
-body{font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;background:#fff;}
-.sk-grid{display:grid;grid-template-columns:repeat(2,96mm);gap:4mm;justify-content:center;}
-.sk-grid.one{grid-template-columns:96mm;}
-.skw{width:96mm;height:67.2mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;border-radius:3mm;outline:.25mm solid #CBD5E1;}
-.skw .stk{zoom:.6048;}
-.stk{width:600px;height:420px;position:relative;overflow:hidden;background:#fff;color:#0F172A;}
-.sk-hd{height:78px;background:#0B1220;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:relative;overflow:hidden;}
-.sk-hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-60px;top:-170px;background:radial-gradient(circle,#2563EB,rgba(37,99,235,0) 70%);}
-.sk-hd .l{position:relative;display:flex;flex-direction:column;gap:3px;}
-.sk-hd .l small{font-size:7.5px;letter-spacing:.32em;color:#93B4F7;font-weight:700;}
-.sk-hd .p{position:relative;background:#2563EB;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:900;letter-spacing:.06em;}
-.sk-b{display:flex;padding:16px 28px 0;gap:20px;}
-.sk-b .a{flex:1;min-width:0;}
-.sk-k{font-size:9px;letter-spacing:.26em;color:#2563EB;font-weight:900;margin-bottom:5px;}
-.sk-nm{font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.5px;word-break:break-word;}
-.sk-ph{font-size:21px;font-weight:800;margin:8px 0 8px;display:flex;align-items:center;gap:10px;}
-.sk-ph i{width:26px;height:26px;border-radius:8px;background:#EAF1FF;display:flex;align-items:center;justify-content:center;flex:none;}
-.sk-ph svg{width:14px;height:14px;stroke:#2563EB;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-.sk-ad{font-size:15.5px;line-height:1.45;color:#334155;font-weight:500;word-break:break-word;max-height:68px;overflow:hidden;}
-.sk-q{width:112px;flex:none;text-align:center;}
-.sk-q div{width:112px;height:112px;border-radius:14px;padding:8px;background:#fff;border:2px solid #0F172A;}
-.sk-q img{width:100%;height:100%;display:block;}
-.sk-q small{display:block;font-size:8px;letter-spacing:.2em;font-weight:900;margin-top:6px;}
-.sk-mid{position:absolute;left:0;right:0;top:262px;border-top:2px dashed #CBD5E1;}
-.sk-mid:before,.sk-mid:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#fff;border:0;}
-.sk-r3{position:absolute;left:28px;right:28px;top:278px;height:84px;display:flex;gap:16px;align-items:stretch;}
-.sk-it{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.5;color:#334155;}
-.sk-it b{color:#0F172A;}
-.sk-it small{font-size:11px;color:#64748B;margin-top:2px;}
-.sk-cod{width:210px;background:#2563EB;color:#fff;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.sk-cod.paid{background:#16A34A;}
-.sk-cod small{font-size:8.5px;letter-spacing:.26em;font-weight:800;color:#DCE8FF;}
-.sk-cod b{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.1;}
-.sk-bt span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
-.sk-bt{position:absolute;left:0;right:0;bottom:0;height:46px;background:#EAF1FF;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:11px;color:#334155;font-weight:600;}
-.sk-fr{background:#0F172A;color:#fff;border-radius:999px;padding:7px 14px;font-size:9.5px;font-weight:900;letter-spacing:.2em;}
-.sk-actions{margin:14px auto;text-align:center;}
-.sk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{.sk-actions{display:none;}}
-`;
-function stickerHTML(o,qr){
-  const s=ST.settings;
-  const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
-  const items=(o.multi&&o.items&&o.items.length)?o.items:[{name:o.product&&o.product.name,qty:o.qty||1}];
-  const names=items.map(it=>gtEsc(it.name||'')).filter(Boolean);
-  const first=names[0]||'';
-  const itLine=names.length>1?`<b>${names.length} items</b> · ${first} +${names.length-1}`:`<b>${(items[0]&&items[0].qty)||1} ×</b> ${first}`;
-  const total=+o.total||0,adv=o.advancePayment?(+o.advancePayment.amount||0):0;
-  const due=Math.max(0,total-adv);
-  const paid=total>0&&due<=0;
-  const date=(typeof formatDateTime==='function'&&o.createdAt)?formatDateTime(o.createdAt):'';
-  return `<div class="skw"><div class="stk">
-    <div class="sk-hd"><div class="l">${printLightLogoHTML(26)}<small>PREMIUM EYEWEAR</small></div><div class="p">${gtEsc(o.id)}</div></div>
-    <div class="sk-b"><div class="a"><div class="sk-k">DELIVER TO</div><div class="sk-nm">${gtEsc(o.customerName||'-')}</div>
-      <div class="sk-ph"><i>${TY2_ICON.phone}</i>${gtEsc(o.customerPhone||'-')}</div>
-      <div class="sk-ad">${gtEsc(addr||'-')}</div></div>
-      ${qr?`<div class="sk-q"><div><img src="${qr}"></div><small>SCAN TO TRACK</small></div>`:''}</div>
-    <div class="sk-mid"></div>
-    <div class="sk-r3"><div class="sk-it"><span>${itLine}</span>${date?`<small>${gtEsc(date)}</small>`:''}${s.contactNumber?`<small>Help: ${gtEsc(s.contactNumber)}</small>`:''}</div>
-      <div class="sk-cod ${paid?'paid':''}"><small>${paid?'PAYMENT':'CASH ON DELIVERY'}</small><b>${paid?'PAID':'৳ '+due.toLocaleString()}</b></div></div>
-    <div class="sk-bt"><span>${gtEsc(gtSiteUrl().replace(/^https?:\/\//,'').replace(/\/$/,''))}</span><span class="sk-fr">FRAGILE · HANDLE WITH CARE</span></div>
-  </div></div>`;
-}
-async function stkPage(orders,title){
-  const qr=await gtQrDataUrl(gtSiteUrl()+'#track');
-  const html=orders.map(o=>stickerHTML(o,qr)).join('');
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>${STK_STYLE}</style></head><body>
-  <div class="sk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন${orders.length>1?` (${orders.length}টি)`:''}</button></div>
-  <div class="sk-grid ${orders.length===1?'one':''}">${html}</div></body></html>`;
-}
-window.printStickerLabel=async function(id){
+// ── PRINT: STICKER LABEL — customer name/phone/address only, sized for a parcel-box sticker. No status/tracking shown. ──
+window.printStickerLabel=function(id){
   const o=ST.orders.find(x=>x.id===id);
   if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
   const w=window.open('','_blank');
   if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  w.document.write('<p style="font-family:sans-serif;padding:24px">স্টিকার তৈরি হচ্ছে…</p>');
-  const html=await stkPage([o],`Sticker Label — ${o.id} — GLASTIME`);
-  w.document.open();w.document.write(html);w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
+  const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Sticker Label — ${o.id} — GLASTIME</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#fff;}
+.lbl{width:380px;margin:0 auto;border-radius:14px;padding:20px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;}
+.lbl::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);}
+.lbl-brand{border-bottom:2px solid rgba(255,255,255,.22);padding-bottom:10px;margin-bottom:14px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.lbl-row{margin-bottom:14px;position:relative;z-index:1;}
+.lbl-cap{font-size:.72rem;color:rgba(255,255,255,.75);font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+.lbl-val{font-size:1.4rem;font-weight:800;line-height:1.3;word-break:break-word;color:#fff;}
+.lbl-val.phone{font-size:1.65rem;letter-spacing:.5px;color:#fff;}
+.lbl-oid{margin-top:10px;padding-top:10px;border-top:1.5px dashed rgba(255,255,255,.3);font-size:.78rem;color:rgba(255,255,255,.75);font-weight:600;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.lbl-actions{margin:18px auto;text-align:center;width:380px;}
+.lbl-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;}
+@media print{ body{padding:0;} .lbl-actions{display:none;} }
+</style></head><body>
+  <div class="lbl">
+    <div class="lbl-brand">${printLightLogoHTML(32)}${printPhoneHTML()}</div>
+    <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
+    <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
+    <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
+    <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
+  </div>
+  <div class="lbl-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
+</body></html>`);
+  w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
 };
-window.printBulkStickers=async function(){
+window.printBulkStickers=function(){
   const ids=selectedOrderIds();
   if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
   const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
   const w=window.open('','_blank');
   if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  w.document.write('<p style="font-family:sans-serif;padding:24px">স্টিকার তৈরি হচ্ছে…</p>');
-  const html=await stkPage(orders,`Sticker Labels (${orders.length}) — GLASTIME`);
-  w.document.open();w.document.write(html);w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },500); };
+  const labelsHTML=orders.map(o=>{
+    const addr=(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'');
+    return `<div class="lbl">
+      <div class="lbl-brand">${printLightLogoHTML(24)}${printPhoneHTML()}</div>
+      <div class="lbl-row"><div class="lbl-cap">Name</div><div class="lbl-val">${o.customerName||'-'}</div></div>
+      <div class="lbl-row"><div class="lbl-cap">Phone</div><div class="lbl-val phone">${o.customerPhone||'-'}</div></div>
+      <div class="lbl-row"><div class="lbl-cap">Address</div><div class="lbl-val">${addr||'-'}</div></div>
+      <div class="lbl-oid"><span>Order ID: ${o.id}</span></div>
+    </div>`;
+  }).join('');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Sticker Labels (${orders.length}) — GLASTIME</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter',system-ui,sans-serif;margin:0;padding:14px;background:#fff;}
+/* Multi-column (newspaper-style) instead of grid: each label takes only the height it needs and
+   the next one packs right in behind it, instead of grid's row-pairing leaving gaps beside shorter
+   items and pushing the whole next row to a new page even when there was room left on this one. */
+.lbl-grid{column-count:2;column-gap:14px;column-fill:auto;max-width:800px;margin:0 auto;}
+.lbl{border-radius:12px;padding:14px;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;}
+.lbl::after{content:'';position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.07);}
+.lbl-brand{border-bottom:2px solid rgba(255,255,255,.22);padding-bottom:8px;margin-bottom:10px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.lbl-row{margin-bottom:10px;position:relative;z-index:1;}
+.lbl-cap{font-size:.62rem;color:rgba(255,255,255,.75);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.lbl-val{font-size:1.12rem;font-weight:800;line-height:1.3;word-break:break-word;color:#fff;}
+.lbl-val.phone{font-size:1.28rem;letter-spacing:.4px;color:#fff;}
+.lbl-oid{margin-top:8px;padding-top:7px;border-top:1.5px dashed rgba(255,255,255,.3);font-size:.66rem;color:rgba(255,255,255,.75);font-weight:600;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.bulk-actions{margin:18px auto;text-align:center;max-width:800px;}
+.bulk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media print{ body{padding:0;} .bulk-actions{display:none;} }
+</style></head><body>
+  <div class="lbl-grid">${labelsHTML}</div>
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন (${orders.length}টি)</button></div>
+</body></html>`);
+  w.document.close();
+  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
 };
 // ── PRINT: ORDER SHEET — customer name/phone/order ID + full item list. No status/tracking shown. ──
 // Reuses orderDetailHTML() so the printed items always match what's shown in the admin panel.
@@ -5161,48 +5201,6 @@ window.toggleSelectAllOrders=function(cb){
 };
 // ── BULK PRINT: STICKER LABELS — many orders' labels packed into a 2-column grid in ONE print job,
 // so the browser paginates them together instead of wasting a full page per order (as separate tabs would). ──
-// ── PRINT: ব্র্যান্ডেড প্যাকেজিং স্টিকার শিট — কোনো নির্দিষ্ট অর্ডার/কাস্টমারের তথ্য থাকে না,
-// শুধু "Handle With Care / Fragile" সতর্কবার্তা ব্র্যান্ডের রঙে — তাই অর্ডার সিলেকশনের সাথে
-// এর কোনো সম্পর্ক নেই, সবসময় চালু থাকে। A4 পেজে যতগুলো ধরে ততগুলো একই স্টিকার রিপিট হয়ে ছাপা হয়,
-// পরে কেটে প্রতিটা প্যাকেজে একটা করে লাগানো যায়।
-window.printBrandCareStickerSheet=function(){
-  const w=window.open('','_blank');
-  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const oneSticker=`<div class="cs">
-      <div class="cs-title">FRAGILE</div>
-      <div class="cs-sub">HANDLE WITH CARE — DO NOT DROP OR PRESS</div>
-      <div class="cs-icons">
-        <div class="cs-icon-box">${CS_ICON_FRAGILE}<span>FRAGILE</span></div>
-        <div class="cs-icon-box">${CS_ICON_HANDCARE}<span>HANDLE<br>WITH CARE</span></div>
-      </div>
-      <div class="cs-brand">GLASTIME</div>
-    </div>`;
-  const sheetHTML=Array(24).fill(oneSticker).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Packaging Stickers — GLASTIME</title>
-<style>
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-@page{size:A4 portrait;margin:8mm;}
-body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#fff;}
-.cs-grid{column-count:3;column-gap:6mm;column-fill:auto;}
-.cs{break-inside:avoid;page-break-inside:avoid;margin-bottom:6mm;border-radius:6px;padding:12px 8px 10px;text-align:center;position:relative;
-  background:#C0392B;border:3px solid #fff;box-shadow:0 0 0 1.5px #C0392B;}
-.cs-title{color:#fff;font-weight:900;font-size:1.05rem;letter-spacing:3px;margin-bottom:3px;}
-.cs-sub{color:#fff;font-size:.42rem;font-weight:700;letter-spacing:.3px;margin-bottom:10px;opacity:.95;}
-.cs-icons{display:flex;justify-content:center;gap:8px;margin-bottom:9px;}
-.cs-icon-box{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:6px;padding:6px 9px;color:#C0392B;min-width:52px;}
-.cs-icon-box span{font-size:.36rem;font-weight:800;letter-spacing:.2px;line-height:1.25;}
-.cs-brand{color:rgba(255,255,255,.85);font-size:.4rem;font-weight:800;letter-spacing:2px;border-top:1px solid rgba(255,255,255,.35);padding-top:6px;}
-.bulk-actions{margin:18px auto;text-align:center;}
-.bulk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ .bulk-actions{display:none;} }
-</style></head><body>
-  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
-  <div class="cs-grid">${sheetHTML}</div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
-};
 window.printBulkOrderSheets=function(){
   const ids=selectedOrderIds();
   if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
@@ -7952,7 +7950,7 @@ function handleHash(){
   }
   if(h==='#track'){ms.style.display='block';alp.style.display='none';ap.style.display='none';setTimeout(function(){try{history.replaceState(null,'',location.pathname+location.search);openTrackOrder();}catch(e){}},400);return;}
   if(h==='#admin-login'){ms.style.display='none';alp.style.display='flex';ap.style.display='none';}
-  else if(h==='#admin-dashboard'){if(ST.adminLoggedIn){ms.style.display='none';alp.style.display='none';ap.style.display='block';laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laPaymentLogosAdmin();laQRAdmin();}else{window.location.hash='#admin-login';}}
+  else if(h==='#admin-dashboard'){if(ST.adminLoggedIn){adminTrapInit();ms.style.display='none';alp.style.display='none';ap.style.display='block';laOrders();laProds();laSettings();laCustomers();laBanners();laBrands();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();laIntroVideoAdmin();laPaymentLogosAdmin();laQRAdmin();}else{window.location.hash='#admin-login';}}
   else{ms.style.display='block';alp.style.display='none';ap.style.display='none';}
 }
 window.addEventListener('hashchange',handleHash);
@@ -7981,13 +7979,12 @@ const CROSS='<svg viewBox="0 0 40 40" fill="none" stroke="#22D3EE" stroke-width=
 let S=null, landmarker=null, lmPromise=null;
 const $=id=>document.getElementById(id);
 
-function stopCam(){if(S&&S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;}}
 function setStep(n){[1,2,3].forEach(i=>$('pdm-s'+i).classList.toggle('on',i<=n));S.step=n;}
 function foot(h){$('pdm-foot').innerHTML=h;}
 function stage(h){$('pdm-stage').innerHTML=h;}
 
 window.pdOpen=function(){
-  S={step:1,stream:null,cv:null,card:null,pup:null,mid:null,auto:false,det:null};
+  S={step:1,stream:null,cv:null,card:null,pup:null,mid:null,auto:false,det:null,facing:'user',mirror:true,timer:null,busy:false,ok:0};
   $('pdm').classList.add('on');
   if(window.navReconcile)navReconcile();
   startCam();
@@ -8000,28 +7997,40 @@ window.pdBack=function(){
   if(S.step===3){stepCalib();return;}
 };
 
-async function startCam(){
-  stopCam();setStep(1);$('pdm-title').textContent='ক্যামেরা ও কার্ড';
-  stage(`<div class="pdm-wrap" id="pdm-wrap"><video id="pdm-video" playsinline muted autoplay style="min-width:240px;min-height:320px"></video><div class="pdm-oval"></div><div class="pdm-cardg">কার্ড এখানে</div></div>`);
-  foot(`<div class="pdm-tip">${IC('info')}<span>সামনের ক্যামেরা চালু আছে। আলো ভালো জায়গায় মুখ ডিম্বাকৃতির ভেতরে রাখুন, সোজা ক্যামেরার দিকে তাকান। একটি ATM বা ডেবিট কার্ড কপালে চেপে ধরুন (লম্বা দিক আড়াআড়ি, সম্পূর্ণ দেখা যায় এমন)।</span></div><div class="pdm-cap" onclick="pdCapture()" role="button" aria-label="ছবি তুলুন">${IC('camera')}</div>`);
+const CARD_FOCAL=0.65, DEPTH_OFFSET_MM=12; // focal length ≈ 0.65 × frame width (typical phone camera); card sits ~12 mm in front of the pupil plane
+function stopLive(){if(S&&S.timer){clearInterval(S.timer);S.timer=null;}}
+function stopCam(){stopLive();if(S&&S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null;}}
+
+async function startCam(facing){
+  stopCam();setStep(1);$('pdm-title').textContent='কার্ড ও মুখ';
+  if(facing)S.facing=facing;S.facing=S.facing||'user';S.mirror=S.facing==='user';S.ok=0;S.busy=false;
+  stage(`<div class="pdm-wrap" id="pdm-wrap"><video id="pdm-video" playsinline muted autoplay style="min-width:240px;min-height:320px;${S.mirror?'':'transform:none'}"></video><div class="pdm-oval"></div><div class="pdm-cardg">কার্ড এখানে</div><div class="pdm-stat" id="pdm-stat">ক্যামেরা চালু হচ্ছে…</div><button class="pdm-flip" type="button" onclick="pdFlip()" aria-label="ক্যামেরা বদলান">${IC('camera')}<span>${S.facing==='user'?'পেছনের ক্যামেরা':'সামনের ক্যামেরা'}</span></button></div>`);
+  foot(`<div class="pdm-tip">${IC('info')}<span>${S.facing==='user'?'আলো ভালো জায়গায় মুখ ডিম্বাকৃতির ভেতরে রাখুন, সোজা ক্যামেরার লেন্সের দিকে তাকান।':'পেছনের ক্যামেরায় অন্য কেউ ফোন ধরে মুখ ডিম্বাকৃতির ভেতরে রাখুন।'} একটি ATM বা ডেবিট কার্ড (লম্বা দিক আড়াআড়ি) কপাল ও ভুরুতে সমান করে চেপে ধরুন। <b>কার্ড ও সোজা মুখ ধরা পড়লেই ছবি নিজে থেকে উঠবে, কার্ড ছাড়া উঠবে না।</b></span></div><div class="pdm-cap off" id="pdm-cap" onclick="pdCapture()" role="button" aria-label="ছবি তুলুন">${IC('camera')}</div>`);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     $('pdm-stage').insertAdjacentHTML('beforeend',`<div class="pdm-msg">এই ব্রাউজারে ক্যামেরা চালানো যাচ্ছে না (HTTPS প্রয়োজন)। অনুগ্রহ করে PD ঘরে নিজে লিখুন।</div>`);
     foot(`<div class="pdm-btns"><button class="pdm-b" onclick="pdClose()">বন্ধ করুন</button></div>`);return;
   }
   try{
     let st;
-    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});}
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.facing},width:{ideal:1280},height:{ideal:960}},audio:false});}
     catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     if(!S){st.getTracks().forEach(t=>t.stop());return;}
     S.stream=st;const v=$('pdm-video');v.srcObject=st;v.style.minWidth=v.style.minHeight='';
     await v.play().catch(()=>{});
-    preloadLM();
+    setStat('মডেল লোড হচ্ছে…','');
+    preloadLM().then(lm=>{
+      if(!S||S.step!==1)return;
+      if(!lm){setStat('মাপার মডেল লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন','bad');return;}
+      S.timer=setInterval(liveTick,170);
+    });
   }catch(e){
     const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
-    $('pdm-stage').insertAdjacentHTML('beforeend',`<div class="pdm-msg">${denied?'ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে ক্যামেরা Allow করে আবার চেষ্টা করুন।':'ক্যামেরা চালু করা যায়নি। অন্য অ্যাপে ক্যামেরা ব্যবহার হচ্ছে কিনা দেখুন, অথবা PD নিজে লিখুন।'}</div>`);
+    $('pdm-stage').insertAdjacentHTML('beforeend',`<div class="pdm-msg">${denied?'ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে ক্যামেরা Allow করে আবার চেষ্টা করুন।':'ক্যামেরা চালু করা যায়নি। অন্য অ্যাপ ক্যামেরা ব্যবহার করছে কি না দেখে আবার চেষ্টা করুন।'}</div>`);
     foot(`<div class="pdm-btns"><button class="pdm-b" onclick="pdClose()">বন্ধ করুন</button><button class="pdm-b go" onclick="pdOpen()">আবার চেষ্টা</button></div>`);
   }
 }
+window.pdFlip=function(){if(!S)return;startCam(S.facing==='user'?'environment':'user');};
+function setStat(t,cls){const e=$('pdm-stat');if(e){e.textContent=t;e.className='pdm-stat '+(cls||'');}const c=$('pdm-cap');if(c)c.classList.toggle('off',cls!=='ok');}
 
 function preloadLM(){
   if(lmPromise)return lmPromise;
@@ -8035,29 +8044,114 @@ function preloadLM(){
   return lmPromise;
 }
 
-window.pdCapture=async function(){
-  const v=$('pdm-video');if(!v||!v.videoWidth)return;
-  const w=v.videoWidth,h=v.videoHeight;
-  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const c=cv.getContext('2d');c.translate(w,0);c.scale(-1,1);c.drawImage(v,0,0,w,h);
-  S.cv=cv;stopCam();
-  S.card=[{x:w*.28,y:h*.16},{x:w*.72,y:h*.16}];
-  S.pup=[{x:w*.36,y:h*.42},{x:w*.64,y:h*.42}];   // [screen-left, screen-right]
-  S.mid={x:w*.5,y:h*.42};S.auto=false;
-  stepCalib();
-  // detect in background
-  try{
-    const lm=await preloadLM();
-    if(lm&&S&&S.cv===cv){
-      const r=lm.detect(cv);const f=r&&r.faceLandmarks&&r.faceLandmarks[0];
-      if(f&&f[468]&&f[473]){
-        const a={x:f[468].x*w,y:f[468].y*h},b={x:f[473].x*w,y:f[473].y*h};
-        S.pup=a.x<b.x?[a,b]:[b,a];
-        const bridge=f[168]||f[6];S.mid={x:bridge?bridge.x*w:(a.x+b.x)/2,y:(a.y+b.y)/2};
-        S.auto=true;
-      }
+// ── Detects the card's left/right edges in the band above the eyes (card is held on the forehead).
+// Needs two long, straight, near-vertical edges of opposite polarity at a plausible distance
+// (card width ≈ 1.2–1.6 × the pupil distance). Returns pixel positions or null. ──
+function detectCard(cv,pup,ipd){
+  const w=cv.width,h=cv.height;
+  const mx=(pup[0].x+pup[1].x)/2, ey=(pup[0].y+pup[1].y)/2;
+  const x0=Math.max(4,Math.floor(mx-1.3*ipd)),x1=Math.min(w-5,Math.ceil(mx+1.3*ipd));
+  const y0=Math.max(2,Math.floor(ey-1.55*ipd)),y1=Math.min(h-3,Math.floor(ey-0.30*ipd));
+  const bw=x1-x0,bh=y1-y0;if(bw<60||bh<24)return null;
+  let d;try{d=cv.getContext('2d',{willReadFrequently:true}).getImageData(x0,y0,bw,bh).data;}catch(e){return null;}
+  const gr=new Float32Array(bw*bh);
+  for(let i=0,j=0;i<d.length;i+=4,j++)gr[j]=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+  const T=14,cnt=new Float32Array(bw),sg=new Float32Array(bw),colAbs=new Float32Array(bw);
+  const gx=new Float32Array(bw*bh);
+  for(let y=1;y<bh-1;y++){
+    for(let x=3;x<bw-3;x++){
+      const a=(gr[(y-1)*bw+x+3]+gr[y*bw+x+3]+gr[(y+1)*bw+x+3])/3,b=(gr[(y-1)*bw+x-3]+gr[y*bw+x-3]+gr[(y+1)*bw+x-3])/3;
+      const g=a-b;gx[y*bw+x]=g;
+      if(Math.abs(g)>T){cnt[x]++;colAbs[x]+=Math.abs(g);}
+      sg[x]+=g;
     }
-  }catch(e){console.warn('PD detect failed',e);}
+  }
+  const sm=new Float32Array(bw);for(let x=2;x<bw-2;x++)sm[x]=(cnt[x-2]+cnt[x-1]+cnt[x]+cnt[x+1]+cnt[x+2])/5;
+  const med=[...sm].sort((p,q)=>p-q)[Math.floor(bw/2)]||0;
+  const cx=mx-x0;
+  function edge(lo,hi){
+    let best=-1,bi=-1;for(let x=Math.max(3,Math.floor(lo));x<Math.min(bw-3,Math.ceil(hi));x++)if(sm[x]>best){best=sm[x];bi=x;}
+    if(bi<0||best<0.38*bh||best<2.0*med+4)return null;
+    // refine: centroid of |gx| over ±3 px, and per-row positions for straightness
+    let sw=0,sx=0;for(let x=bi-3;x<=bi+3;x++){sw+=colAbs[x];sx+=colAbs[x]*x;}
+    const xc=sx/(sw||1);
+    let sgn=0;for(let x=bi-2;x<=bi+2;x++)sgn+=sg[x];
+    const top=[],bot=[],rows=[];
+    for(let y=1;y<bh-1;y++){
+      let m=0,mx2=-1;for(let x=Math.round(xc)-5;x<=Math.round(xc)+5;x++){const g=Math.abs(gx[y*bw+x]);if(g>m){m=g;mx2=x;}}
+      if(m>=T){rows.push(y);(y<bh/2?top:bot).push(mx2);}
+    }
+    if(rows.length<0.35*bh)return null;
+    const med2=a=>a.length?[...a].sort((p,q)=>p-q)[Math.floor(a.length/2)]:null;
+    return{x:xc,sgn:sgn,top:med2(top),bot:med2(bot),y:med2(rows)};
+  }
+  const L=edge(cx-1.15*ipd,cx-0.35*ipd),R=edge(cx+0.35*ipd,cx+1.15*ipd);
+  if(!L||!R)return null;
+  if(L.sgn*R.sgn>=0)return null;
+  const W=R.x-L.x;if(W<1.0*ipd||W>1.9*ipd)return null;
+  for(const E of [L,R]){if(E.top!==null&&E.bot!==null&&Math.abs(E.top-E.bot)>0.05*W)return null;}
+  return{xL:L.x+x0,xR:R.x+x0,yc:y0+((L.y+R.y)/2)};
+}
+window._pdDetectCard=detectCard;
+// Checks one frame: face found, upright & facing forward, right size, AND card found.
+function evaluate(cv){
+  const w=cv.width,h=cv.height;
+  const r=landmarker.detect(cv);const f=r&&r.faceLandmarks&&r.faceLandmarks[0];
+  if(!f||!f[468]||!f[473])return{reason:'noface'};
+  const A={x:f[468].x*w,y:f[468].y*h},B={x:f[473].x*w,y:f[473].y*h};
+  const pup=A.x<B.x?[A,B]:[B,A],ipd=dist(A,B);
+  if(ipd<w*0.08)return{reason:'far'};
+  if(ipd>w*0.34)return{reason:'near'};
+  const ang=Math.abs(Math.atan2(pup[1].y-pup[0].y,pup[1].x-pup[0].x)*180/Math.PI);
+  if(ang>5)return{reason:'tilt'};
+  const n=f[1],eR=f[33],eL=f[263];
+  const yaw=Math.abs(n.x-eR.x)/(Math.abs(eL.x-n.x)||1e-6);
+  if(yaw<0.87||yaw>1.15)return{reason:'turn'};
+  const bridge=f[168]||f[6];
+  const mid={x:bridge?bridge.x*w:(A.x+B.x)/2,y:(A.y+B.y)/2};
+  const card=detectCard(cv,pup,ipd);
+  if(!card)return{reason:'nocard'};
+  return{ok:true,pup,mid,ipd,card,w,h};
+}
+const REASON={noface:'মুখ দেখা যাচ্ছে না — ডিম্বাকৃতির ভেতরে আনুন',far:'আরও কাছে আসুন',near:'একটু দূরে যান',tilt:'মাথা সোজা রাখুন (হেলে আছে)',turn:'সোজা ক্যামেরার দিকে তাকান',nocard:'কপালে কার্ড চেপে ধরুন — কার্ড ছাড়া ছবি উঠবে না'};
+function grab(v,mirror,maxW){
+  const w0=v.videoWidth,h0=v.videoHeight,sc=maxW&&w0>maxW?maxW/w0:1,w=Math.round(w0*sc),h=Math.round(h0*sc);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d',{willReadFrequently:true});
+  if(mirror){c.translate(w,0);c.scale(-1,1);}
+  c.drawImage(v,0,0,w,h);return cv;
+}
+function liveTick(){
+  if(!S||S.step!==1||S.busy||!landmarker)return;
+  const v=$('pdm-video');if(!v||!v.videoWidth)return;
+  let res;try{res=evaluate(grab(v,S.mirror,800));}catch(e){return;}
+  if(res.ok){S.ok++;setStat(S.ok>=6?'ছবি তোলা হচ্ছে — স্থির থাকুন':'ঠিক আছে — স্থির থাকুন','ok');if(S.ok>=6)pdCapture();}
+  else{S.ok=0;setStat(REASON[res.reason]||'অপেক্ষা করুন','bad');}
+}
+
+// Takes a burst of frames; only frames with a visible card & good pose count. The median
+// (pupil distance ÷ card width) is used, which cancels random noise from a single shot.
+window.pdCapture=async function(){
+  if(!S||S.busy||S.step!==1||!landmarker)return;
+  const v=$('pdm-video');if(!v||!v.videoWidth)return;
+  const cap=$('pdm-cap');if(cap&&cap.classList.contains('off'))return;
+  S.busy=true;stopLive();setStat('মাপা হচ্ছে…','ok');
+  const good=[];
+  for(let i=0;i<10&&S;i++){
+    try{const cv=grab(v,S.mirror,0);const r=evaluate(cv);if(r.ok){r.cv=cv;r.ratio=dist(r.pup[0],r.pup[1])/(r.card.xR-r.card.xL);good.push(r);}}catch(e){}
+    await new Promise(r=>setTimeout(r,90));
+  }
+  if(!S)return;
+  if(good.length<4){
+    S.busy=false;S.ok=0;setStat('মাপ নেওয়া যায়নি — কার্ড ও মুখ স্থির রাখুন','bad');
+    S.timer=setInterval(liveTick,170);return;
+  }
+  const rs=good.map(g=>g.ratio).sort((a,b)=>a-b),med=rs[Math.floor(rs.length/2)];
+  const pick=good.reduce((a,b)=>Math.abs(b.ratio-med)<Math.abs(a.ratio-med)?b:a);
+  S.cv=pick.cv;stopCam();
+  S.card=[{x:pick.card.xL,y:pick.card.yc},{x:pick.card.xR,y:pick.card.yc}];
+  S.pup=pick.pup;S.mid=pick.mid;S.auto=true;S.cardAuto=true;S.busy=false;
+  stepCalib();
 };
 
 function mountCanvas(){
@@ -8097,11 +8191,11 @@ function stepCalib(){
     lbl.style.left=((a.x+b.x)/2/S.cv.width*100)+'%';lbl.style.top=((a.y+b.y)/2/S.cv.height*100)+'%';
   };
   hs.forEach((d,i)=>drag(d,S.card[i],draw));draw();
-  foot(`<div class="pdm-tip">${IC('info')}<span>দুটি সোনালি বিন্দু টেনে কার্ডের বাম ও ডান কিনারায় বসান। এতে কার্ডের প্রস্থ (85.60 mm) দিয়ে মাপের স্কেল ঠিক হবে।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('camera')} আবার তুলুন</button><button class="pdm-b go" onclick="pdToPupils()">পরের ধাপ ${IC('arrow-left').replace('<svg','<svg style="transform:scaleX(-1)"')}</button></div>`);
+  foot(`<div class="pdm-tip">${IC('info')}<span>কার্ডের বাম ও ডান কিনারা নিজে থেকে ধরা হয়েছে। দুটি বিন্দু ঠিক কিনারায় আছে কি না দেখুন, না থাকলে টেনে ঠিক করুন। কার্ডের প্রস্থ (85.60 mm) দিয়েই স্কেল ঠিক হয়।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('camera')} আবার তুলুন</button><button class="pdm-b go" onclick="pdToPupils()">পরের ধাপ ${IC('arrow-left').replace('<svg','<svg style="transform:scaleX(-1)"')}</button></div>`);
 }
 window.pdToPupils=function(){
   if(dist(S.card[0],S.card[1])<S.cv.width*.08){showToast('কার্ডের দুই কিনারা আরও দূরে বসান','warn');return;}
-  S.mmpp=CARD_MM/dist(S.card[0],S.card[1]);
+  {const cpx=dist(S.card[0],S.card[1]);const Z=CARD_FOCAL*S.cv.width*CARD_MM/cpx;S.mmpp=CARD_MM/cpx*(1+DEPTH_OFFSET_MM/Z);}
   stepPupils();
 };
 
@@ -8113,7 +8207,7 @@ function calc(){
   const left_s=t*Math.sqrt(L2)*S.mmpp;       // screen-left pupil -> mid
   const right_s=(1-t)*Math.sqrt(L2)*S.mmpp;  // mid -> screen-right pupil
   // mirrored view: screen-right is patient's right eye
-  return {total:tot,r:right_s,l:left_s};
+  return S.mirror?{total:tot,r:right_s,l:left_s}:{total:tot,r:left_s,l:right_s};
 }
 function stepPupils(){
   setStep(3);$('pdm-title').textContent='দুই চোখের মণি';
@@ -8129,7 +8223,7 @@ function stepPupils(){
   };
   hp.forEach((d,i)=>drag(d,S.pup[i],draw));drag(hm,S.mid,draw);
   const c0=calc();
-  foot(`<div class="pdm-res" id="pdm-res"><div class="big"></div><div class="sp"></div><span class="pdm-badge">আনুমানিক মাপ</span></div><div class="pdm-tip">${IC('info')}<span>${S.auto?'চোখের মণি স্বয়ংক্রিয়ভাবে ধরা হয়েছে। দরকার হলে নীল ক্রসহেয়ার টেনে ঠিক মণির মাঝখানে বসান।':'মণি স্বয়ংক্রিয়ভাবে ধরা যায়নি। নীল ক্রসহেয়ার দুটি টেনে দুই চোখের মণির ঠিক মাঝখানে বসান।'} সাদা বিন্দুটি নাকের সেতুতে রাখুন।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('arrow-left')} কার্ড</button><button class="pdm-b go" onclick="pdUse()">${IC('check')} এই মাপ ব্যবহার করুন</button></div>`);
+  foot(`<div class="pdm-res" id="pdm-res"><div class="big"></div><div class="sp"></div><span class="pdm-badge" style="background:#DCFCE7;color:#14532D">কার্ড দিয়ে মাপা · দূরত্ব সংশোধিত</span></div><div class="pdm-tip">${IC('info')}<span>${S.auto?'চোখের মণি স্বয়ংক্রিয়ভাবে ধরা হয়েছে। দরকার হলে নীল ক্রসহেয়ার টেনে ঠিক মণির মাঝখানে বসান।':'মণি স্বয়ংক্রিয়ভাবে ধরা যায়নি। নীল ক্রসহেয়ার দুটি টেনে দুই চোখের মণির ঠিক মাঝখানে বসান।'} সাদা বিন্দুটি নাকের সেতুতে রাখুন।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('arrow-left')} কার্ড</button><button class="pdm-b go" onclick="pdUse()">${IC('check')} এই মাপ ব্যবহার করুন</button></div>`);
   draw();
 }
 window.pdUse=function(){
@@ -8406,7 +8500,12 @@ window._gtPop=function(){
   }
   else if(document.getElementById('admin-customer-detail')?.classList.contains('on')){closeCustomerDetail();}
   else if(document.getElementById('pm').style.display==='flex'){closePM();}
-  else if(document.getElementById('ap').style.display==='block'){adminLogout();}
+  else if(document.getElementById('ap').style.display==='block'){
+    // Admin panel: the phone's back button must NEVER leave the panel (or log out). Put the
+    // history entry that was just consumed straight back; only the Logout button exits.
+    history.pushState({gtLayer:'adminTrap'},'',location.href);
+    if(!window._adminBackToast||Date.now()-window._adminBackToast>4000){window._adminBackToast=Date.now();showToast('অ্যাডমিন প্যানেল থেকে বের হতে Logout বাটন চাপুন','warn');}
+  }
   // Nothing tracked is open — we're already on the plain Home page, which is exactly
   // where this back press should land. Do NOT call history.back() here: popstate only
   // ever fires after the browser has already navigated back one step, so calling
@@ -9093,11 +9192,6 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button onclick="printBulkThankYouCards()" id="ao-bulk-ty-btn-side" class="prod-side-btn aoprint-bulk-btn" disabled>
         <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
         <span>থ্যাঙ্ক ইউ কার্ড প্রিন্ট</span>
-      </button>
-      <div class="prod-side-sep"></div>
-      <button onclick="printBrandCareStickerSheet()" id="ao-brand-sticker-btn" class="prod-side-btn" style="color:var(--gold2)">
-        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 8a3 3 0 01-6 0L8 3z"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
-        <span>প্যাকেজিং স্টিকার প্রিন্ট</span>
       </button>
     </nav>
     <div class="prod-main" id="ord-main">
