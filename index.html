@@ -1888,12 +1888,15 @@ body.gt-fsm-lock{width:100%;}
 }
 @media(min-width:1440px){#ms .slider{margin-left:288px;}.hero-chips{margin-left:260px}}
 @media(min-width:640px){#ms .slider{margin-top:calc(var(--header-h) + 16px);}}
+@media(max-width:639px){.sarr-wrap{display:none!important}}   /* mobile: swipe + dots only, no side arrows */
 
 /* ── FOOTER: brand + link columns ── */
 .ft-main{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;padding:28px 18px 8px;border-top:1px solid rgba(255,255,255,.1);text-align:left}
 .ft-brand{grid-column:1/-1}
 .ft-brand .footer-brand{font-size:1.4rem;letter-spacing:5px;margin-bottom:4px}
 .ft-brand .footer-tagline{margin-bottom:14px}
+.ft-brand .js-light-logo-img{transform-origin:left center!important;margin:0 0 14px 16px!important}
+.ft-brand .footer-brand{margin-bottom:12px}
 .ft-brand .fph{margin-bottom:16px}
 .ft-brand .footer-social{justify-content:flex-start;margin:0}
 .ft-contact-col{grid-column:1/-1}
@@ -1951,6 +1954,8 @@ body.gt-fsm-lock{width:100%;}
 .pdm-steps i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18)}
 .pdm-steps i.on{background:var(--gold)}
 .pdm-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;position:relative}
+.pdm-wrap.fit{max-width:none;max-height:none;flex:none}
+.pdm-wrap.fit canvas{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important}
 .pdm-wrap{position:relative;max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;background:#000;border-radius:14px;overflow:hidden}
 .pdm-wrap video,.pdm-wrap canvas{display:block;max-width:100%;max-height:100%}
 #pdm-video{transform:scaleX(-1)}
@@ -2803,7 +2808,6 @@ function renderPM(p){
       <div class="ft-brand">
         <span class="footer-brand brand-font js-light-logo-text">GLASTIME</span>
         <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:30px;object-fit:contain;margin:0 0 6px">
-        <div class="footer-tagline">Vision & Precision</div>
         <div class="fph">
           <svg class="is" style="color:rgba(255,255,255,.6)"><use href="#ic-phone"/></svg>
           <a href="tel:+880${ST.settings.contactNumber}">${ST.settings.contactNumber}</a>
@@ -4312,7 +4316,7 @@ function orderDetailHTML(o,isAdmin){
   function rxBlockHTML(rx,rxImageUrl,itemLabel,ix){
     const hasManualRx=rx&&(f(rx.r?.sph)||f(rx.r?.cyl)||f(rx.r?.axis)||f(rx.r?.add)||f(rx.l?.sph)||f(rx.l?.cyl)||f(rx.l?.axis)||f(rx.l?.add)||f(rx.pd));
     let html='';
-    if(hasManualRx){
+    if(hasManualRx&&!(isAdmin&&rxImageUrl)){   // admin with a photo sees ONE box: the fillable form below (already pre-filled)
       html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;margin-top:6px">
       <div style="font-size:.65rem;font-weight:700;color:var(--green);margin-bottom:6px;display:flex;align-items:center;gap:4px">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -4942,33 +4946,33 @@ body{font-family:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;background:
 .t2-glass .go{width:44px;height:44px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
 .t2-glass .go svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 .t2-b{background:#F5F7FA;color:#0F172A;}
-.t2-hd{left:0;right:0;top:0;height:222px;background:linear-gradient(150deg,#1E40AF,#2563EB 60%,#3B82F6);border-bottom-left-radius:56px;border-bottom-right-radius:56px;overflow:hidden;}
+.t2-hd{left:0;right:0;top:0;height:200px;background:linear-gradient(150deg,#1E40AF,#2563EB 60%,#3B82F6);border-bottom-left-radius:56px;border-bottom-right-radius:56px;overflow:hidden;}
 .t2-hd:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-100px;background:rgba(255,255,255,.12);}
 .t2-hd:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;left:-60px;top:100px;background:rgba(15,23,42,.25);}
-.t2-b h2{left:0;right:0;top:26px;text-align:center;color:#fff;font-size:26px;font-weight:900;letter-spacing:-.6px;line-height:1.05;}
+.t2-b h2{left:0;right:0;top:20px;text-align:center;color:#fff;font-size:24px;font-weight:900;letter-spacing:-.6px;line-height:1.05;}
 .t2-b h2 small{font-size:9px;letter-spacing:.3em;font-weight:700;color:#CFE0FF;margin-top:7px;}
-.t2-qrs{left:0;right:0;top:84px;display:flex;justify-content:center;gap:12px;}
-.t2-qr{position:relative;width:158px;height:158px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 14px 30px rgba(15,23,42,.28);}
-.t2-qrs.two .t2-qr{width:134px;height:150px;padding:16px 16px 26px;}
+.t2-qrs{left:0;right:0;top:68px;display:flex;justify-content:center;gap:12px;}
+.t2-qr{position:relative;width:136px;height:136px;background:#fff;border-radius:20px;padding:16px;box-shadow:0 14px 30px rgba(15,23,42,.28);}
+.t2-qrs.two .t2-qr{width:120px;height:140px;padding:14px 14px 24px;}
 .t2-qr img{width:100%;height:100%;object-fit:contain;display:block;}
-.t2-qr em{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-style:normal;font-size:7.5px;letter-spacing:.22em;font-weight:900;color:#2563EB;}
+.t2-qr em{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:normal;font-size:7.5px;letter-spacing:.22em;font-weight:900;color:#2563EB;}
 .t2-qrs:not(.two) .t2-qr em{display:none;}
-.t2-crn{position:absolute;width:20px;height:20px;border:3.5px solid #2563EB;}
-.t2-crn.a{left:8px;top:8px;border-right:0;border-bottom:0;border-top-left-radius:8px;}
-.t2-crn.b{right:8px;top:8px;border-left:0;border-bottom:0;border-top-right-radius:8px;}
-.t2-crn.c{left:8px;bottom:8px;border-right:0;border-top:0;border-bottom-left-radius:8px;}
-.t2-crn.d{right:8px;bottom:8px;border-left:0;border-top:0;border-bottom-right-radius:8px;}
-.t2-rows{left:32px;right:32px;top:238px;}
+.t2-crn{position:absolute;width:16px;height:16px;border:3px solid #2563EB;}
+.t2-crn.a{left:6px;top:6px;border-right:0;border-bottom:0;border-top-left-radius:8px;}
+.t2-crn.b{right:6px;top:6px;border-left:0;border-bottom:0;border-top-right-radius:8px;}
+.t2-crn.c{left:6px;bottom:6px;border-right:0;border-top:0;border-bottom-left-radius:8px;}
+.t2-crn.d{right:6px;bottom:6px;border-left:0;border-top:0;border-bottom-right-radius:8px;}
+.t2-rows{left:30px;right:30px;top:214px;}
 .t2-rows.noqr{top:100px;}
-.t2-r{display:flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;padding:4px 0;color:#0F172A;}
-.t2-r i{width:24px;height:24px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
+.t2-r{display:flex;align-items:center;gap:9px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;padding:2px 0;color:#0F172A;}
+.t2-r i{width:20px;height:20px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
 .t2-r i svg,.t2-pl i svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-.t2-pol{left:0;right:0;bottom:0;height:206px;background:#0F172A;border-top-left-radius:30px;border-top-right-radius:30px;padding:20px 24px 0;overflow:hidden;}
-.t2-pl{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;font-size:10.5px;line-height:1.4;color:#CBD5E1;}
+.t2-pol{left:0;right:0;bottom:0;height:254px;background:#0F172A;border-top-left-radius:28px;border-top-right-radius:28px;padding:16px 22px 0;overflow:hidden;}
+.t2-pl{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;font-size:11px;line-height:15px;color:#CBD5E1;}
 .t2-pl i{width:20px;height:20px;border-radius:7px;background:#2563EB;display:flex;align-items:center;justify-content:center;flex:none;}
 .t2-pl i svg{width:11px;height:11px;}
-.t2-pl span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.t2-pl b{display:block;color:#fff;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1px;}
+.t2-pl span{display:block;max-height:60px;overflow:hidden;}
+.t2-pl b{display:block;color:#fff;font-size:8.5px;line-height:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1px;}
 .t2-actions{position:fixed;left:0;right:0;top:0;padding:10px;text-align:center;background:#0F172A;z-index:9;}
 .t2-actions button{padding:10px 26px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
 .t2-actions span{color:#CBD5E1;font-size:.72rem;margin-left:12px;}
@@ -8155,15 +8159,22 @@ window.pdCapture=async function(){
 };
 
 function mountCanvas(){
-  stage(`<div class="pdm-wrap" id="pdm-wrap"></div>`);
+  stage(`<div class="pdm-wrap fit" id="pdm-wrap"></div>`);
   const wrap=$('pdm-wrap');const cv=S.cv;
   const view=document.createElement('canvas');view.width=cv.width;view.height=cv.height;
   view.getContext('2d').drawImage(cv,0,0);
   wrap.appendChild(view);
-  const stg=$('pdm-stage');
-  const mw=stg.clientWidth-20,mh=stg.clientHeight-20,sc=Math.min(mw/cv.width,mh/cv.height);
-  view.style.width=Math.round(cv.width*sc)+'px';view.style.height=Math.round(cv.height*sc)+'px';
   wrap.insertAdjacentHTML('beforeend','<svg class="pdm-svg" id="pdm-svg" viewBox="0 0 '+cv.width+' '+cv.height+'" preserveAspectRatio="none"></svg>');
+  // Size the photo box to fit the stage while keeping the photo's exact aspect ratio. Re-run after the
+  // footer changes height (the stage shrinks/grows) and on resize, so the overlay handles always sit on the photo.
+  S.fit=function(){
+    const stg=$('pdm-stage'),wr=$('pdm-wrap');if(!stg||!wr||!S||!S.cv)return;
+    const mw=stg.clientWidth-20,mh=stg.clientHeight-20,sc=Math.min(mw/cv.width,mh/cv.height);
+    wr.style.width=Math.max(50,Math.floor(cv.width*sc))+'px';wr.style.height=Math.max(50,Math.floor(cv.height*sc))+'px';
+  };
+  S.fit();
+  try{if(S.ro)S.ro.disconnect();if(window.ResizeObserver){S.ro=new ResizeObserver(()=>{if(S&&S.fit)S.fit();});S.ro.observe($('pdm-stage'));}}catch(e){}
+  if(!window._pdFitBound){window._pdFitBound=true;window.addEventListener('resize',()=>{if(S&&S.fit)S.fit();});}
   return wrap;
 }
 function place(el,pt){el.style.left=(pt.x/S.cv.width*100)+'%';el.style.top=(pt.y/S.cv.height*100)+'%';}
@@ -8190,8 +8201,9 @@ function stepCalib(){
     const [a,b]=S.card;$('pdm-svg').innerHTML=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2563EB" stroke-width="${S.cv.width/260}" stroke-dasharray="${S.cv.width/80}"/>`;
     lbl.style.left=((a.x+b.x)/2/S.cv.width*100)+'%';lbl.style.top=((a.y+b.y)/2/S.cv.height*100)+'%';
   };
-  hs.forEach((d,i)=>drag(d,S.card[i],draw));draw();
+  hs.forEach((d,i)=>drag(d,S.card[i],draw));
   foot(`<div class="pdm-tip">${IC('info')}<span>কার্ডের বাম ও ডান কিনারা নিজে থেকে ধরা হয়েছে। দুটি বিন্দু ঠিক কিনারায় আছে কি না দেখুন, না থাকলে টেনে ঠিক করুন। কার্ডের প্রস্থ (85.60 mm) দিয়েই স্কেল ঠিক হয়।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('camera')} আবার তুলুন</button><button class="pdm-b go" onclick="pdToPupils()">পরের ধাপ ${IC('arrow-left').replace('<svg','<svg style="transform:scaleX(-1)"')}</button></div>`);
+  S.fit();draw();
 }
 window.pdToPupils=function(){
   if(dist(S.card[0],S.card[1])<S.cv.width*.08){showToast('কার্ডের দুই কিনারা আরও দূরে বসান','warn');return;}
@@ -8224,7 +8236,7 @@ function stepPupils(){
   hp.forEach((d,i)=>drag(d,S.pup[i],draw));drag(hm,S.mid,draw);
   const c0=calc();
   foot(`<div class="pdm-res" id="pdm-res"><div class="big"></div><div class="sp"></div><span class="pdm-badge" style="background:#DCFCE7;color:#14532D">কার্ড দিয়ে মাপা · দূরত্ব সংশোধিত</span></div><div class="pdm-tip">${IC('info')}<span>${S.auto?'চোখের মণি স্বয়ংক্রিয়ভাবে ধরা হয়েছে। দরকার হলে নীল ক্রসহেয়ার টেনে ঠিক মণির মাঝখানে বসান।':'মণি স্বয়ংক্রিয়ভাবে ধরা যায়নি। নীল ক্রসহেয়ার দুটি টেনে দুই চোখের মণির ঠিক মাঝখানে বসান।'} সাদা বিন্দুটি নাকের সেতুতে রাখুন।</span></div><div class="pdm-btns"><button class="pdm-b" onclick="pdBack()">${IC('arrow-left')} কার্ড</button><button class="pdm-b go" onclick="pdUse()">${IC('check')} এই মাপ ব্যবহার করুন</button></div>`);
-  draw();
+  S.fit();draw();
 }
 window.pdUse=function(){
   const c=calc();const m={total:String(Math.round(c.total)),r:Math.round(c.r),l:Math.round(c.l)};
@@ -8752,7 +8764,6 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   <!-- HERO SLIDER -->
   <div class="slider" id="hslider"></div>
-  <div class="hero-chips" id="heroChips"></div>
 
   <!-- SHOP BY BRAND -->
   <div class="brand-sec reveal-sec" id="brandSec" style="display:none">
@@ -8829,7 +8840,6 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="ft-brand">
         <span class="footer-brand brand-font js-light-logo-text">GLASTIME</span>
         <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:30px;object-fit:contain;margin:0 0 6px">
-        <div class="footer-tagline">Vision & Precision</div>
         <div class="fph">
           <svg class="is" style="color:rgba(255,255,255,.6)"><use href="#ic-phone"/></svg>
           <a href="tel:+8801317324720" id="fct">01317324720</a>
