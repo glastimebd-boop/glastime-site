@@ -897,9 +897,9 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .brand-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;}
 .brand-row::-webkit-scrollbar{display:none;}
 .brand-tile{flex:0 0 104px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
-.brand-tile-img{width:104px;height:72px;border-radius:16px;background:var(--white);border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden;transition:border-color var(--ease);}
-.brand-tile-img img{width:100%;height:100%;object-fit:contain;padding:10px;}
-.brand-tile:hover .brand-tile-img,.brand-tile.on .brand-tile-img{border-color:var(--black);}
+.brand-tile-img{width:104px;height:72px;border-radius:16px;background:var(--white);border:none;display:block;overflow:hidden;box-shadow:0 0 0 1px var(--border);transition:box-shadow var(--ease);}
+.brand-tile-img img{display:block;width:100%;height:100%;object-fit:cover;}
+.brand-tile:hover .brand-tile-img,.brand-tile.on .brand-tile-img{box-shadow:0 0 0 2px var(--black);}
 .brand-tile-name{font-size:.7rem;font-weight:600;color:var(--gray);max-width:104px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .brand-tile.on .brand-tile-name{color:var(--black);}
 @media(min-width:900px){.brand-sec{padding:26px 28px 4px;}#catTiles{padding:26px 28px 4px;}}
@@ -1135,6 +1135,9 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .lo input{display:none;}
 .lo-inner{display:flex;align-items:center;gap:7px;padding:10px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--bg);font-size:.8rem;font-weight:500;color:var(--gray);transition:var(--ease);}
 .lo input:checked+.lo-inner{border-color:var(--blue);background:var(--blue);color:#fff;}
+.lo-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;}
+.lo-t b{font-weight:600;font-size:.8rem;}
+.lo-t small{font-size:.62rem;font-weight:400;opacity:.8;}
 /* ─── Product specifications (replaces old Return/Delivery/Warranty
    trust badges) — Frame Description / Lens Information / Frame
    Measurements / About This Product. Content is admin-editable per
@@ -1325,9 +1328,6 @@ body.gt-fsm-lock{width:100%;}
 .fsm-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;cursor:pointer;display:grid;place-items:center;transition:var(--ease);}
 .fsm-close:hover{background:rgba(255,255,255,.26);}
 .fsm-close svg{width:14px;height:14px;}
-.fsm-lang{display:flex;gap:6px;padding:10px 14px;flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);}
-.fsm-lang-btn{flex:1;padding:6px 10px;border-radius:100px;border:1.5px solid var(--border2);background:var(--white);color:var(--gray);font-weight:700;font-size:.72rem;cursor:pointer;transition:var(--ease);}
-.fsm-lang-btn.on{background:var(--navy);border-color:var(--navy);color:#fff;}
 .fsm-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 18px 20px;color:var(--black);font-size:.85rem;line-height:1.8;}
 .fsm-body h4{font-size:.86rem;font-weight:800;color:var(--navy);margin:14px 0 6px;}
 .fsm-body h4:first-child{margin-top:0;}
@@ -1633,8 +1633,8 @@ body.gt-fsm-lock{width:100%;}
   .pm-name{font-size:1.5rem;}
   .pm-price{font-size:1.6rem;}
 
-  /* ── DYNAMIC PAGE FLOW (Eye Prescription / Lens Index / Select Glass /
-     Delivery Info / Custom Color Glass) — was stuck at the mobile 540px
+  /* ── DYNAMIC PAGE FLOW (Eye Prescription / Lens Index / Select Lens /
+     Delivery Info / Custom Color Lens) — was stuck at the mobile 540px
      with its header (.dh) and body (.dbody) each hacked with their own
      mismatched width formula, which is what caused the header to look
      half cut-off and the page to drift sideways on desktop. Fixed below
@@ -1862,12 +1862,12 @@ const ST={
   brands:[],
   banners:[],
   categories:[],
-  settings:{deliveryCharge:100,deliveryEnabled:true,contactNumber:'01317324720',glassPrices:{white:300,bluecut:500,photosun:600,bluecutPhotosun:800,custom:400},highIndexPrices:{i156:500,i161:1000,i167:1500,i174:2500},logoUrl:null,logoScale:100,menuBgUrl:null,discountCode:'GLASTIME10',discountPercent:10,footerTagline:'Vision & Precision',introImages:[],introEnabled:false,introVideoButtonText:'Enter Website',introTagline:'',introTaglineScale:100,address:'',email:'',socialLinks:{facebook:{url:''},instagram:{url:''},whatsapp:{url:''},tiktok:{url:''},youtube:{url:''}},mapAddress:'',announcementEnabled:false,announcementText:'',lightLogoUrl:null,lightLogoScale:100,bkashNumber:'',nagadNumber:'',bkashLogoUrl:null,bkashLogoScale:100,nagadLogoUrl:null,nagadLogoScale:100,returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি গ্লাস রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।',
+  settings:{deliveryCharge:100,deliveryEnabled:true,contactNumber:'01317324720',glassPrices:{white:300,bluecut:500,photosun:600,bluecutPhotosun:800,custom:400},highIndexPrices:{i156:500,i161:1000,i167:1500,i174:2500},logoUrl:null,logoScale:100,menuBgUrl:null,discountCode:'GLASTIME10',discountPercent:10,footerTagline:'Vision & Precision',introImages:[],introEnabled:false,introVideoButtonText:'Enter Website',introTagline:'',introTaglineScale:100,address:'',email:'',socialLinks:{facebook:{url:''},instagram:{url:''},whatsapp:{url:''},tiktok:{url:''},youtube:{url:''}},mapAddress:'',announcementEnabled:false,announcementText:'',lightLogoUrl:null,lightLogoScale:100,bkashNumber:'',nagadNumber:'',bkashLogoUrl:null,bkashLogoScale:100,nagadLogoUrl:null,nagadLogoScale:100,returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি লেন্স রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।',
   // Per-category Thank You Card policy text (Return/Care/Warranty differ by product type).
   // The old flat returnPolicy/careInstructions/warrantyTerms fields above are kept as a fallback
   // for any group left blank, so existing data never produces an empty-looking card.
   policyGroups:{
-    sunglassFrame:{returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি গ্লাস রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।'},
+    sunglassFrame:{returnPolicy:'ডেলিভারির ৩ দিনের মধ্যে প্রোডাক্ট অপরিবর্তিত ও অক্ষত অবস্থায় থাকলে এক্সচেঞ্জ করা যাবে। প্রেসক্রিপশন অনুযায়ী কাস্টম তৈরি লেন্স রিটার্নযোগ্য নয়।',careInstructions:'চশমা পরিষ্কার করতে নরম মাইক্রোফাইবার কাপড় ব্যবহার করুন। রোদে বা গরম জায়গায় দীর্ঘ সময় রাখবেন না। ব্যবহারের পর নির্দিষ্ট বক্সে সংরক্ষণ করুন।',warrantyTerms:'ফ্রেমে ৬ মাসের ম্যানুফ্যাকচারিং ত্রুটি ওয়ারেন্টি প্রযোজ্য। ভাঙা বা স্ক্র্যাচড লেন্স ওয়ারেন্টির আওতাভুক্ত নয়।'},
     watch:{returnPolicy:'',careInstructions:'',warrantyTerms:''},
     contact:{returnPolicy:'',careInstructions:'',warrantyTerms:''}
   },
@@ -2307,10 +2307,10 @@ window.scrollCatRow=function(secId,dir){
 // Quick add to cart from product card
 window.quickAddCart=function(pid){
   const p=ST.products.find(x=>x.id===pid);if(!p)return;
-  // চশমা/সানগ্লাসের মতো প্রোডাক্টে গ্লাস-টাইপ (Power/Plain/Only Frame) বাছাই করা আবশ্যক —
+  // চশমা/সানগ্লাসের মতো প্রোডাক্টে লেন্স-টাইপ (Power/Plain/Only Frame) বাছাই করা আবশ্যক —
   // তাই প্রোডাক্ট কার্ডের এই কুইক "Add" বাটনে সরাসরি কার্টে না ঢুকিয়ে প্রোডাক্ট পেজ খুলে
-  // দেওয়া হচ্ছে, যাতে গ্লাস সিলেক্ট না করে কোনো অর্ডার চলে যেতে না পারে। শুধু এক্সেসরি/ঘড়ির
-  // মতো প্রোডাক্টে (যেখানে গ্লাস সিলেকশনের প্রশ্নই আসে না) আগের মতো সরাসরি কুইক-অ্যাড হবে।
+  // দেওয়া হচ্ছে, যাতে লেন্স সিলেক্ট না করে কোনো অর্ডার চলে যেতে না পারে। শুধু এক্সেসরি/ঘড়ির
+  // মতো প্রোডাক্টে (যেখানে লেন্স সিলেকশনের প্রশ্নই আসে না) আগের মতো সরাসরি কুইক-অ্যাড হবে।
   const isAccessory=(p.category==='accessory'||p.category==='watch');
   if(!isAccessory){
     window.openProd(pid);
@@ -2482,7 +2482,7 @@ function productReviewsHTML(p){
         <div class="pm-rev-msg">${r.message||r.text||''}</div>
       </div>
     </div>`).join('')}</div>`
-    :`<div style="font-size:.78rem;color:var(--gray);padding:6px 0">এই প্রোডাক্টের জন্য এখনো কোনো রিভিউ নেই। প্রথম রিভিউ লিখুন!</div>`;
+    :`<div style="font-size:.78rem;color:var(--gray);padding:6px 0">No reviews yet. Be the first to write one!</div>`;
   return `<div class="pm-rev-sec"><div class="pm-rev-title">Customer Reviews ${writeBtn}</div>${body}</div>`;
 }
 
@@ -2495,7 +2495,7 @@ function renderPM(p){
   const isC=p.category==='contact';
   const isA=p.category==='accessory';
   const isW=p.category==='watch';
-  // "শুধু সানগ্লাস" হিসেবে সেট করা প্রোডাক্টে Power/Plain Glass সিলেকশন স্টেপ স্কিপ হয়ে যাবে —
+  // "শুধু সানগ্লাস" হিসেবে সেট করা প্রোডাক্টে Power/Plain Lens সিলেকশন স্টেপ স্কিপ হয়ে যাবে —
   // এক্সেসরি/ঘড়ির মতো সরাসরি কোয়ান্টিটি সিলেক্ট করে অর্ডার করা যাবে, কোনো লেন্স অপশন ছাড়াই।
   const isSunglassOnly=(p.category==='sunglass'&&!!p.sunglassOnly);
   const isFrameLens=(p.category==='sunglass'||p.category==='power'||isC)&&!isSunglassOnly;
@@ -2504,13 +2504,14 @@ function renderPM(p){
   const opts=isC?
     `<label class="lo"><input type="radio" name="lt" value="power_lens"><span class="lo-inner"><svg class="is"><use href="#ic-eye"/></svg> Power</span></label>
      <label class="lo"><input type="radio" name="lt" value="without_power"><span class="lo-inner"><svg class="is"><use href="#ic-glasses"/></svg> Without Power</span></label>`:
-    `<label class="lo"><input type="radio" name="lt" value="power"><span class="lo-inner"><svg class="is"><use href="#ic-eye"/></svg> Power Glass</span></label>
-     <label class="lo"><input type="radio" name="lt" value="plain"><span class="lo-inner"><svg class="is"><use href="#ic-glasses"/></svg> Plain Glass</span></label>`;
-  // Power/Plain Glass-এর নিচে একটা তৃতীয় অপশন — সানগ্লাস ক্যাটাগরিতে "Only Sunglass", আর Power
+    `<label class="lo"><input type="radio" name="lt" value="power"><span class="lo-inner"><svg class="is"><use href="#ic-eye"/></svg><span class="lo-t"><b>Power Lens</b><small>With your prescription</small></span></span></label>
+     <label class="lo"><input type="radio" name="lt" value="plain"><span class="lo-inner"><svg class="is"><use href="#ic-glasses"/></svg><span class="lo-t"><b>Plain Lens</b><small>No power, just protection</small></span></span></label>`;
+  // Power/Plain Lens-এর নিচে একটা তৃতীয় অপশন — সানগ্লাস ক্যাটাগরিতে "Only Sunglass", আর Power
   // Frames ক্যাটাগরিতে "Only Frame" — এটা বেছে নিলে লেন্স/পাওয়ারের কোনো ধাপ ছাড়াই সরাসরি ঠিকানা
   // পেজে চলে যাবে, ঠিক যেভাবে sunglassOnly প্রোডাক্টে পুরো লেন্স ধাপটাই এড়িয়ে যাওয়া হয়।
   const onlyOptLabel=p.category==='sunglass'?'Only Sunglass':(p.category==='power'?'Only Frame':null);
-  const onlyOpt=(!isC&&onlyOptLabel)?`<label class="lo lo-only"><input type="radio" name="lt" value="none"><span class="lo-inner"><svg class="is"><use href="#ic-close"/></svg> ${onlyOptLabel}</span></label>`:'';
+  const onlyOptSub=p.category==='sunglass'?'Frame with original lens':'Frame only, no lens';
+  const onlyOpt=(!isC&&onlyOptLabel)?`<label class="lo lo-only"><input type="radio" name="lt" value="none"><span class="lo-inner"><svg class="is"><use href="#ic-close"/></svg><span class="lo-t"><b>${onlyOptLabel}</b><small>${onlyOptSub}</small></span></span></label>`:'';
   const ck=`${p.category}-${p.subCategory}`;
   const selColorIdx=(p.colorVariants&&p.colorVariants.length)?Math.max(0,p.colorVariants.findIndex(cv=>ST.cur.selColor&&cv.hex===ST.cur.selColor.hex&&cv.name===ST.cur.selColor.name)):-1;
   const selVarIdx=(p.variants&&p.variants.length)?Math.max(0,p.variants.findIndex(v=>ST.cur.selVar&&v.l===ST.cur.selVar.l)):-1;
@@ -2586,7 +2587,7 @@ function renderPM(p){
         </div>`:''}
 
         <!-- Glass Type -->
-        ${isFrameLens?`<div style="font-size:.8rem;font-weight:600;margin-bottom:8px;color:var(--navy)">${isC?'Select Lens Type':'Select Glass Type'}</div>
+        ${isFrameLens?`<div style="font-size:.8rem;font-weight:600;margin-bottom:8px;color:var(--navy)">Select Lens Type</div>
         <div style="display:flex;gap:7px;${onlyOpt?'margin-bottom:7px':'margin-bottom:16px'}">${opts}</div>
         ${onlyOpt?`<div style="display:flex;margin-bottom:16px">${onlyOpt}</div>`:''}`:''}
 
@@ -2811,7 +2812,7 @@ function rxPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db
       <tr><td class="rxe">Left<small>OS/LE</small></td><td><input class="rxi" id="ls" placeholder="-1.00"></td><td><input class="rxi" id="lc" placeholder="-0.50"></td><td><input class="rxi" id="la" placeholder="170"></td><td><input class="rxi" id="ld" placeholder="+1.00"></td></tr>
     </tbody>
   </table></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
-  <button class="bcnf" onclick="svRx()">Next — Select Glass <svg class="is"><use href="#ic-chevron-right"/></svg></button>
+  <button class="bcnf" onclick="svRx()">Next — Select Lens <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 </div>`);
   document.querySelector('input[name="lensvariant"][value="single"]').checked=true;
   ST.cur.lensVariant='single';
@@ -2968,18 +2969,18 @@ window.confirmHiIndex=function(){
   showDP('addr','hi');
 };
 
-function gsPage(){const gp=ST.settings.glassPrices;const pp=ST._dpPrev||'rx';setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('${pp}')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Select Glass</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
+function gsPage(){const gp=ST.settings.glassPrices;const pp=ST._dpPrev||'rx';setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('${pp}')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Select Lens</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
 <div class="dbody">
   ${ST.cur.glassType==='power'?`<div class="ib"><svg class="is"><use href="#ic-info"/></svg> সাধারণ পাওয়ারের মূল্য প্রদর্শিত হচ্ছে। হাই-পাওয়ারের ক্ষেত্রে অর্ডার কনফার্মের পর আমাদের প্রতিনিধি সঠিক মূল্য জানিয়ে দেবেন।</div>`:''}
   ${advanceNoticeHTML()}
   <div class="gg">
-    <div class="gc" onclick="pglass('white',this)"><div class="gci wg"></div><div class="gcn">White Glass</div><div class="gcp">৳${gp.white}</div></div>
+    <div class="gc" onclick="pglass('white',this)"><div class="gci wg"></div><div class="gcn">White Lens</div><div class="gcp">৳${gp.white}</div></div>
     <div class="gc" onclick="pglass('bluecut',this)"><div class="gci bg2c"></div><div class="gcn">Blue Cut</div><div class="gcp">৳${gp.bluecut}</div></div>
     <div class="gc" onclick="pglass('photosun',this)"><div class="gci pg2c"></div><div class="gcn">Photosun</div><div class="gcp">৳${gp.photosun}</div></div>
     <div class="gc" onclick="pglass('bluecutPhotosun',this)"><div class="gci bpgc"></div><div class="gcn">Blue Cut+Photosun</div><div class="gcp">৳${gp.bluecutPhotosun}</div></div>
-    <div class="gc" onclick="pglass('custom',this)" style="grid-column:1/-1"><div class="gci cgc"></div><div class="gcn">Custom Colour Glass</div><div class="gcp">৳${gp.custom}</div></div>
+    <div class="gc" onclick="pglass('custom',this)" style="grid-column:1/-1"><div class="gci cgc"></div><div class="gcn">Custom Colour Lens</div><div class="gcp">৳${gp.custom}</div></div>
   </div>
-  ${ST.cur.glassType!=='power'?`<div class="ngr" onclick="pglass('none',this)"><svg class="is"><use href="#ic-close"/></svg> No Glass</div>`:''}
+  ${ST.cur.glassType!=='power'?`<div class="ngr" onclick="pglass('none',this)"><svg class="is"><use href="#ic-close"/></svg> No Lens</div>`:''}
 </div>`);
 }
 window.pglass=function(t,el){
@@ -2999,7 +3000,7 @@ window.pglass=function(t,el){
 };
 const SOL=[{c:'M4',n:'Grey Dark',h:'#1c1c2e'},{c:'N4',n:'Green Dark',h:'#003d3d'},{c:'O4',n:'Brown Dark',h:'#5c1a28'},{c:'P4',n:'Blue Dark',h:'#0d3580'},{c:'Q4',n:'Violet Dark',h:'#3d1060'},{c:'R4',n:'Pink Dark',h:'#aa0060'},{c:'S4',n:'Yellow Dark',h:'#8a7800'},{c:'M5',n:'Grey',h:'#55556a'},{c:'N5',n:'Green',h:'#2b5240'},{c:'O5',n:'Brown',h:'#7a5030'},{c:'P5',n:'Blue',h:'#1a4ab0'},{c:'Q5',n:'Violet',h:'#6a2090'},{c:'R5',n:'Pink',h:'#cc3388'},{c:'S5',n:'Yellow',h:'#a8a010'},{c:'M6',n:'Grey Light',h:'#9999b0'},{c:'N6',n:'Green Light',h:'#7a9e7a'},{c:'O6',n:'Brown Light',h:'#b89070'},{c:'P6',n:'Blue Light',h:'#7098d0'},{c:'Q6',n:'Violet Light',h:'#b888cc'},{c:'R6',n:'Pink Light',h:'#ee88bb'},{c:'S6',n:'Yellow Light',h:'#d8cc55'}];
 const GRD=[{c:'A1',n:'Grey Dark',f:'#1c1c2e',t:'#e8e8f0'},{c:'B1',n:'Green Dark',f:'#003d3d',t:'#d0eeee'},{c:'C1',n:'Brown Dark',f:'#5c1a28',t:'#f0d8dc'},{c:'D1',n:'Blue Dark',f:'#0d3580',t:'#d0dcf8'},{c:'E1',n:'Violet Dark',f:'#3d1060',t:'#e8d0f8'},{c:'F1',n:'Pink Dark',f:'#aa0060',t:'#f8d0e8'},{c:'G1',n:'Yellow Dark',f:'#8a7800',t:'#f8f0c0'},{c:'A2',n:'Grey',f:'#666',t:'#e8e8e8'},{c:'B2',n:'Green',f:'#2b5240',t:'#c8e8d8'},{c:'C2',n:'Brown',f:'#7a5030',t:'#f0ddc8'},{c:'D2',n:'Blue',f:'#1a4ab0',t:'#c8d8f8'},{c:'E2',n:'Violet',f:'#6a2090',t:'#e8c8f8'},{c:'F2',n:'Pink',f:'#cc3388',t:'#f8c8e0'},{c:'G2',n:'Yellow',f:'#a8a010',t:'#f8f4b0'},{c:'A3',n:'Grey Light',f:'#aaa',t:'#f0f0f0'},{c:'B3',n:'Green Light',f:'#7a9e7a',t:'#d8f0d8'},{c:'C3',n:'Brown Light',f:'#b89070',t:'#f8ead8'},{c:'D3',n:'Blue Light',f:'#7098d0',t:'#d0e4f8'},{c:'E3',n:'Violet Light',f:'#b888cc',t:'#f0d8f8'},{c:'F3',n:'Pink Light',f:'#ee88bb',t:'#fce8f2'},{c:'G3',n:'Yellow Light',f:'#d8cc55',t:'#faf8cc'}];
-function csPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('gs')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Custom Color Glass</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
+function csPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('gs')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Custom Color Lens</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
 <div class="dbody">
   <div class="ctb"><button class="ct on" id="cts" onclick="swCT('sol')">Solid Colors</button><button class="ct" id="ctg" onclick="swCT('grd')">Gradient Colors</button></div>
   <div id="cc"></div>
@@ -3026,7 +3027,7 @@ function addrPage(){
   const accTot=accItems.reduce((s,i)=>s+i.total,0);
   const tot=(p.price*qty)+gpr+hipr+accTot+del;
   ST.cur._tot=tot;
-  const gl={white:'White Glass',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Glass'};
+  const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const _pp=ST._dpPrev||'gs';
   setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('${_pp}')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Delivery Info</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
 <div class="dbody">
@@ -3085,7 +3086,7 @@ function addrPage(){
   </button>
 </div>`);
 }
-// ── ADVANCE PAYMENT GATE — Power/Plain Glass orders require the glass cost paid in advance
+// ── ADVANCE PAYMENT GATE — Power/Plain Lens orders require the glass cost paid in advance
 // (bKash/Nagad) before the order is placed, since a custom-cut lens can't be resold if refused.
 // Contact lens ('power_lens'/'without_power') is deliberately excluded — only 'power'/'plain'. ──
 function calcAdvanceAmount(){
@@ -3112,7 +3113,7 @@ function advanceNoticeHTML(){
   if(!bk&&!ng)return '';
   if(ST.cur.glassType!=='power')return '';
   const methods=[bk?'bKash':null,ng?'Nagad':null].filter(Boolean).join('/');
-  return `<div class="ib" style="background:#FEF3E2;border-left-color:#F5A623"><svg class="is" style="color:#F5A623"><use href="#ic-info"/></svg> এই গ্লাসের দাম (হাই-ইনডেক্স নিলে সেটাসহ) অর্ডার কনফার্ম করার আগে ${methods}-এ অগ্রিম পাঠাতে হবে।</div>`;
+  return `<div class="ib" style="background:#FEF3E2;border-left-color:#F5A623"><svg class="is" style="color:#F5A623"><use href="#ic-info"/></svg> এই লেন্সের দাম (হাই-ইনডেক্স নিলে সেটাসহ) অর্ডার কনফার্ম করার আগে ${methods}-এ অগ্রিম পাঠাতে হবে।</div>`;
 }
 // Entry point for both "Confirm Order" buttons (single item and cart). Validates the address
 // fields (same check placeOrd/placeMultiOrd do), then either places the order directly or — if
@@ -3146,7 +3147,7 @@ function showAdvancePay(kind,amount,tot){
   }
   setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('${pp}')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Advance Payment</span></div>
 <div class="dbody">
-  <div class="ib"><svg class="is"><use href="#ic-info"/></svg><div>আপনার অর্ডারে Power/Plain Glass আছে — গ্লাসের দাম <strong>৳${amount.toLocaleString()}</strong> অগ্রিম পাঠাতে হবে।</div></div>
+  <div class="ib"><svg class="is"><use href="#ic-info"/></svg><div>আপনার অর্ডারে Power/Plain Lens আছে — লেন্সের দাম <strong>৳${amount.toLocaleString()}</strong> অগ্রিম পাঠাতে হবে।</div></div>
   <div style="font-size:.78rem;font-weight:700;color:var(--navy);margin:16px 0 9px">Choose Payment Method</div>
   <div style="display:flex;gap:12px;margin-bottom:6px">
     ${bk?`<button class="adv-method-btn" id="adv-btn-bkash" onclick="selectAdvMethod('bKash','${bk}')" style="flex:1;position:relative;padding:12px 8px 12px;border:none;border-radius:14px;cursor:pointer;font-family:var(--ff);background:linear-gradient(135deg,#E2136E,#C4126A);box-shadow:0 4px 14px rgba(226,19,110,.28);transition:.18s;overflow:hidden">
@@ -3166,7 +3167,7 @@ function showAdvancePay(kind,amount,tot){
     <div style="font-size:.72rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Amount</div>
     <div style="font-size:1.15rem;font-weight:800;color:var(--blue)">৳${amount.toLocaleString()}</div>
   </div>
-  <div class="af2"><label>Transaction ID</label><input class="fi" id="adv-txid" style="box-shadow:0 0 0 3px rgba(0,0,0,.15);border-color:var(--blue)"></div>
+  <div class="af2"><label>The number you sent money from</label><input class="fi" id="adv-sender" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="off" oninput="this.value=this.value.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/[^0-9]/g,'').slice(0,11)" style="box-shadow:0 0 0 3px rgba(0,0,0,.15);border-color:var(--blue)"><div style="font-size:.68rem;color:var(--gray);margin-top:5px">Enter the 11-digit bKash/Nagad number you used to send the money.</div></div>
   <button class="bcnf ord-cta" onclick="finalizeOrderWithAdvance('${kind}',${tot},${amount})"><svg class="is"><use href="#ic-check"/></svg> Confirm Order</button>
 </div>`);
 }
@@ -3184,9 +3185,10 @@ window.selectAdvMethod=function(method,number){
 };
 window.finalizeOrderWithAdvance=function(kind,tot,amount){
   if(!window._advSelectedMethod){showToast('Please select bKash or Nagad','warn');return;}
-  const txid=gv('adv-txid');
-  if(!txid){showToast('Please enter the Transaction ID','warn');return;}
-  const advInfo={method:window._advSelectedMethod,amount,transactionId:txid,verified:false};
+  const bnd='০১২৩৪৫৬৭৮৯';
+  const sender=gv('adv-sender').replace(/[০-৯]/g,d=>bnd.indexOf(d)).replace(/\D/g,'');
+  if(!/^01[3-9]\d{8}$/.test(sender)){showToast('Please enter the 11-digit number you sent money from (e.g. 01XXXXXXXXX)','warn');return;}
+  const advInfo={method:window._advSelectedMethod,amount,senderNumber:sender,verified:false};
   if(kind==='single')placeOrd(tot,advInfo);else placeMultiOrd(tot,advInfo);
 };
 window.placeMultiOrd=async function(grand,advancePayment){
@@ -3197,7 +3199,7 @@ window.placeMultiOrd=async function(grand,advancePayment){
   const dist=document.getElementById('madi')?.value?.trim()||cache.dist||'';
   if(!name||!phone||!addr||!dist){showToast('Please fill all fields','warn');return;}
   window._checkoutCache=null;
-  const gl={white:'White Glass',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Glass'};
+  const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const items=ST.cart.map(item=>({name:item.name,price:item.price,category:item.category||null,subCategory:item.subCategory||null,glass:item.glass,glassPrice:item.glassPrice,hiIndex:item.hiIndex,hiIndexPrice:item.hiIndexPrice,variant:item.variant,color:item.color||null,colorVariant:item.colorVariant||null,lensVariant:item.lensVariant,rx:item.rx||null,rxImageUrl:item.rxImageUrl||null,qty:item.qty||1,accessories:item.accessories||[],total:item.total}));
   const newOrdId=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
   const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,items:items,product:{name:items.map(i=>i.name).join(', '),price:grand},multi:true,deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:grand,status:'pending',createdAt:new Date().toISOString()};
@@ -3303,7 +3305,7 @@ function updateCartBadge(){
 }
 window.openCart=function(){document.getElementById('cartpg').style.display='flex';setBNav('cart');navPush('cart');renderCartPage();updateInnerNav();};
 window.closeCart=function(){document.getElementById('cartpg').style.display='none';setBNav('home');navPop();updateInnerNav();};
-function glassLabel(g){return{white:'White Glass',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Glass'}[g]||g;}
+function glassLabel(g){return{white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'}[g]||g;}
 function renderCartPage(){
   const body=document.getElementById('cart-body');
   const trackBlock=`<div style="margin-top:12px;padding:12px;background:var(--blue3);border-radius:var(--r);border:1.5px solid var(--border2);text-align:center">
@@ -3349,7 +3351,7 @@ window.checkoutItem=function(cartId){
   closeCart();
   const accQty={};
   (item.accessories||[]).forEach(a=>{accQty[a.id]=a.qty;});
-  // আইটেমটা আগে কার্টে যোগ হওয়ার সময় যা যা বাছাই করা হয়েছিল (গ্লাস, লেন্স ইনডেক্স,
+  // আইটেমটা আগে কার্টে যোগ হওয়ার সময় যা যা বাছাই করা হয়েছিল (লেন্স, লেন্স ইনডেক্স,
   // প্রেসক্রিপশন, কালার) — সবকিছু এখানে ফিরিয়ে আনা হচ্ছে, যাতে আগে থেকে বাছাই করা থাকলে
   // সেটা আর নতুন করে জিজ্ঞাসা করতে না হয়।
   ST.cur={product:p,selVar:item.variant,selColor:item.colorVariant||null,qty:item.qty||1,accQty,
@@ -3358,10 +3360,10 @@ window.checkoutItem=function(cartId){
     rx:item.rx||null,_rxImageUrl:item.rxImageUrl||null,
     _fromCart:cartId};
   navPush('pm');renderPM(p);updateInnerNav();
-  // আইটেমের গ্লাস টাইপ আগে থেকেই বাছাই করা থাকলে (অর্থাৎ সম্পূর্ণ configured) প্রোডাক্ট
+  // আইটেমের লেন্স টাইপ আগে থেকেই বাছাই করা থাকলে (অর্থাৎ সম্পূর্ণ configured) প্রোডাক্ট
   // পেজে থামিয়ে পুরো সিলেকশন প্রসেস আবার করানোর দরকার নেই — সরাসরি ঠিকানা/চেকআউট পেজে
-  // নিয়ে যাওয়া হচ্ছে। গ্লাস এখনো বাছাই করা না থাকলে (পুরনো/অসম্পূর্ণ আইটেম) প্রোডাক্ট পেজেই
-  // থাকবে যাতে ইউজার গ্লাস বেছে নিতে পারে।
+  // নিয়ে যাওয়া হচ্ছে। লেন্স এখনো বাছাই করা না থাকলে (পুরনো/অসম্পূর্ণ আইটেম) প্রোডাক্ট পেজেই
+  // থাকবে যাতে ইউজার লেন্স বেছে নিতে পারে।
   if(item.glassType){
     document.getElementById('pm').style.display='none';
     showDP('addr','pm');
@@ -3483,12 +3485,12 @@ window.doTrackOrder=async function(){
 window.proceedCartToOrder=function(){
   if(!ST.cart.length){showToast('Cart is empty','warn');return;}
   // একসাথে সব আইটেম অর্ডার করার আগে চেক করা হচ্ছে — কার্টে এমন কোনো আইটেম আছে কিনা যেটার
-  // গ্লাস টাইপ (Power/Plain/Only Frame) এখনো বাছাই করা হয়নি (পুরনো সেশনের কুইক-অ্যাড করা
-  // আইটেম হতে পারে)। থাকলে সেই আইটেমের গ্লাস সিলেকশন ছাড়া অর্ডার কনফার্ম হতে দেওয়া হবে না —
+  // লেন্স টাইপ (Power/Plain/Only Frame) এখনো বাছাই করা হয়নি (পুরনো সেশনের কুইক-অ্যাড করা
+  // আইটেম হতে পারে)। থাকলে সেই আইটেমের লেন্স সিলেকশন ছাড়া অর্ডার কনফার্ম হতে দেওয়া হবে না —
   // বরং সরাসরি সেই আইটেমের "Checkout This Item" ফ্লোতে পাঠিয়ে দেওয়া হবে।
   const incomplete=ST.cart.find(x=>!x.isAccessory&&!x.glassType);
   if(incomplete){
-    showToast(`"${incomplete.name}" এর জন্য আগে গ্লাস টাইপ বাছাই করুন`,'warn');
+    showToast(`"${incomplete.name}" এর জন্য আগে লেন্স টাইপ বাছাই করুন`,'warn');
     window.checkoutItem(incomplete.id);
     return;
   }
@@ -3497,7 +3499,7 @@ window.proceedCartToOrder=function(){
   const total=ST.cart.reduce((s,x)=>s+x.total,0);
   const del=ST.settings.deliveryEnabled?ST.settings.deliveryCharge:0;
   const grand=total+del;
-  const gl={white:'White Glass',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Glass'};
+  const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const lv={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
   // Build multi-item order summary then show addr page
   ST.cur={_multiCart:true,_tot:grand,_cartSnapshot:[...ST.cart]};
@@ -3573,30 +3575,24 @@ window.closeAuth=function(){document.getElementById('am').style.display='none';n
 
 /* ─── Footer service info popup (Fast Shipping / Secure Payment / 24-7 Support / 100% Genuine) ─── */
 window.FS_INFO_DEFAULT={
-  shipping:{icon:'#ic-delivery',titleBn:'দ্রুত ডেলিভারি',titleEn:'Fast Shipping',bodyBn:'',bodyEn:''},
-  payment:{icon:'#ic-lock',titleBn:'নিরাপদ পেমেন্ট',titleEn:'Secure Payment',bodyBn:'',bodyEn:''},
-  support:{icon:'#ic-headset',titleBn:'২৪/৭ সাপোর্ট',titleEn:'24/7 Support',bodyBn:'',bodyEn:''},
-  genuine:{icon:'#ic-shield',titleBn:'১০০% অরিজিনাল',titleEn:'100% Genuine',bodyBn:'',bodyEn:''}
+  shipping:{icon:'#ic-delivery',title:'Fast Shipping',body:''},
+  payment:{icon:'#ic-lock',title:'Secure Payment',body:''},
+  support:{icon:'#ic-headset',title:'24/7 Support',body:''},
+  genuine:{icon:'#ic-shield',title:'100% Genuine',body:''}
 };
-window._fsCurKey=null;window._fsLang='en';
+window._fsCurKey=null;
 /* অ্যাডমিন প্যানেল থেকে কাস্টমাইজ করা থাকলে ST.settings.footerInfo[key] থেকে এসে
    ডিফল্ট লেখা ওভাররাইড করে — কাস্টমাইজ না করলে নিচের ডিফল্ট কন্টেন্টই দেখাবে। */
 window.getFsInfo=function(key){
   const def=window.FS_INFO_DEFAULT[key];if(!def)return null;
-  const custom=(ST.settings&&ST.settings.footerInfo&&ST.settings.footerInfo[key])||{};
-  return{
-    icon:def.icon,
-    titleBn:custom.titleBn||def.titleBn,
-    titleEn:custom.titleEn||def.titleEn,
-    bodyBn:custom.bodyBn||def.bodyBn,
-    bodyEn:custom.bodyEn||def.bodyEn,
-  };
+  const c=(ST.settings&&ST.settings.footerInfo&&ST.settings.footerInfo[key])||{};
+  return{icon:def.icon,title:c.title||c.titleEn||def.title,body:c.body||c.bodyEn||c.bodyBn||def.body};
 };
 window.openFsInfo=function(key){
   const d=window.getFsInfo(key);if(!d)return;
-  window._fsCurKey=key;window._fsLang='en';
+  window._fsCurKey=key;
   document.getElementById('fsm-icon').innerHTML=`<svg class="is"><use href="${d.icon}"/></svg>`;
-  setFsLang('en');
+  renderFsInfo();
   document.getElementById('fs-info-modal').classList.add('on');
   // মোবাইলে শুধু overflow:hidden দিয়ে ব্যাকগ্রাউন্ড টাচ-স্ক্রল পুরোপুরি আটকায় না (বিশেষত
   // iOS Safari-তে), তাই body-কে position:fixed করে বর্তমান স্ক্রল পজিশনে "লক" করে রাখা
@@ -3620,15 +3616,10 @@ window.closeFsInfo=function(){
   document.body.style.right='';
   window.scrollTo(0,window._fsmScrollY||0);
 };
-window.setFsLang=function(lang){
+window.renderFsInfo=function(){
   const key=window._fsCurKey;const d=key&&window.getFsInfo(key);if(!d)return;
-  window._fsLang=lang;
-  document.getElementById('fsm-lang-bn').classList.toggle('on',lang==='bn');
-  document.getElementById('fsm-lang-en').classList.toggle('on',lang==='en');
-  document.getElementById('fsm-title').textContent=lang==='bn'?d.titleBn:d.titleEn;
-  const body=lang==='bn'?d.bodyBn:d.bodyEn;
-  const emptyMsg=lang==='bn'?'এখনো কোনো তথ্য যোগ করা হয়নি।':'No details have been added yet.';
-  document.getElementById('fsm-body').innerHTML=body||`<p style="color:var(--gray);text-align:center;padding:26px 0">${emptyMsg}</p>`;
+  document.getElementById('fsm-title').textContent=d.title;
+  document.getElementById('fsm-body').innerHTML=d.body||'<p style="color:var(--gray);text-align:center;padding:26px 0">No details have been added yet.</p>';
   document.getElementById('fsm-body').scrollTop=0;
 };
 
@@ -3640,13 +3631,11 @@ window.fsPlainToHtml=function(txt){
 };
 window.loadFooterInfoCatToForm=function(key){
   const c=(ST.settings&&ST.settings.footerInfo&&ST.settings.footerInfo[key])||{};
-  const tb=document.getElementById('ftri-title-bn'),te=document.getElementById('ftri-title-en'),
-        bb=document.getElementById('ftri-body-bn'),be=document.getElementById('ftri-body-en');
-  if(!tb)return;
-  tb.value=c.titleBn||'';te.value=c.titleEn||'';
-  bb.value=c.bodyBnPlain||'';be.value=c.bodyEnPlain||'';
-  const def=window.FS_INFO_DEFAULT[key]||{};
-  tb.placeholder=def.titleBn||'';te.placeholder=def.titleEn||'';
+  const t=document.getElementById('ftri-title'),b=document.getElementById('ftri-body');
+  if(!t)return;
+  t.value=c.title||c.titleEn||'';
+  b.value=c.bodyPlain||c.bodyEnPlain||c.bodyBnPlain||'';
+  t.placeholder=(window.FS_INFO_DEFAULT[key]||{}).title||'';
 };
 window.onFtriCatChange=function(){
   window.loadFooterInfoCatToForm(document.getElementById('ftri-cat').value);
@@ -3658,15 +3647,9 @@ window.laFooterInfoAdmin=function(){
 window.saveFooterInfoCat=async function(){
   const key=document.getElementById('ftri-cat').value;
   if(!ST.settings.footerInfo)ST.settings.footerInfo={};
-  const titleBn=document.getElementById('ftri-title-bn').value.trim();
-  const titleEn=document.getElementById('ftri-title-en').value.trim();
-  const bodyBnPlain=document.getElementById('ftri-body-bn').value.trim();
-  const bodyEnPlain=document.getElementById('ftri-body-en').value.trim();
-  ST.settings.footerInfo[key]={
-    titleBn,titleEn,bodyBnPlain,bodyEnPlain,
-    bodyBn:bodyBnPlain?window.fsPlainToHtml(bodyBnPlain):'',
-    bodyEn:bodyEnPlain?window.fsPlainToHtml(bodyEnPlain):'',
-  };
+  const title=document.getElementById('ftri-title').value.trim();
+  const bodyPlain=document.getElementById('ftri-body').value.trim();
+  ST.settings.footerInfo[key]={title,bodyPlain,body:bodyPlain?window.fsPlainToHtml(bodyPlain):''};
   if(window.saveSettingsToFirebase)await window.saveSettingsToFirebase(ST.settings);
   showToast('সেভ হয়েছে!','ok');
 };
@@ -4105,7 +4088,7 @@ window.adminLogout=function(){window._adminTrap=false;if(window.stopOrdersLiveSy
 // ── SHARED: full order detail block (item summary + Rx table + accessories + Rx image) ──
 // Used identically by Admin order cards, Account order history, and Track Order results.
 function orderDetailHTML(o,isAdmin){
-  const gl={white:'White Glass',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Glass'};
+  const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const lv={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
   const idx={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
   const f=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
@@ -4493,9 +4476,9 @@ function renderOrdersList(){
   if(window.updateBulkPrintBar)updateBulkPrintBar();
   updateDashboard();
 }
-// Advance-payment (bKash/Nagad, Power/Plain Glass orders) status badge shown on the order
-// details — lets the admin see at a glance whether the transaction ID has been checked yet, and
-// mark it verified after confirming it in their bKash/Nagad app. On customer-facing pages
+// Advance-payment (bKash/Nagad, Power/Plain Lens orders) status badge shown on the order
+// details — lets the admin see at a glance whether the payment has been checked yet, and
+// mark it verified after confirming the payment in their bKash/Nagad app. On customer-facing pages
 // (Track Order, own Account) the "Verify করুন" button is hidden — only admin can mark payments
 // verified. Once an order is Delivered without any advance payment on file, it shows a plain
 // "Paid via COD" badge instead, so every delivered order ends up with a consistent paid status.
@@ -4512,7 +4495,7 @@ function paymentStatusBadgeHTML(o,isAdmin){
     return `<div style="margin:0 0 12px;background:${ap.verified?'var(--greens)':'#FEF3E2'};border:1.5px solid ${ap.verified?'var(--green)':'#F5A623'};border-radius:var(--r2);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div style="font-size:.76rem;line-height:1.6;flex:1;min-width:180px">
         <span style="font-weight:800;color:${col}">${ap.method}</span> Advance — <b>৳${(ap.amount||0).toLocaleString()}</b><br>
-        Transaction ID: <b>${ap.transactionId||'-'}</b>
+        Sent from: <b>${ap.senderNumber||"-"}</b>
         <table style="width:100%;max-width:220px;font-size:.78rem;border-collapse:collapse;margin-top:8px">
           <tr><td style="padding:1px 0;color:var(--gray)">Total</td><td style="padding:1px 0;text-align:right;font-weight:700">৳${(o.total||0).toLocaleString()}</td></tr>
           <tr><td style="padding:1px 0;color:var(--gray)">${ap.method} Advance</td><td style="padding:1px 0;text-align:right;font-weight:700;color:${col}">− ৳${(ap.amount||0).toLocaleString()}</td></tr>
@@ -5379,7 +5362,7 @@ function prodCard(p,isPreview){
           <label style="font-size:.65rem;font-weight:700;color:var(--navy);display:block;margin-bottom:5px">অর্ডার টাইপ</label>
           <label style="display:flex;align-items:flex-start;gap:5px;font-size:.68rem;color:var(--navy);margin-bottom:5px;cursor:pointer">
             <input type="radio" name="ap-sg-mode-${p.id}" ${!p.sunglassOnly?'checked':''} onchange="stageProdEdit('${p.id}','sunglassOnly',false)" style="margin-top:1px">
-            <span>গ্লাস সহ অর্ডার (Power/Plain Glass অপশন দেখাবে)</span>
+            <span>লেন্স সহ অর্ডার (Power/Plain Lens অপশন দেখাবে)</span>
           </label>
           <label style="display:flex;align-items:flex-start;gap:5px;font-size:.68rem;color:var(--navy);cursor:pointer">
             <input type="radio" name="ap-sg-mode-${p.id}" ${p.sunglassOnly?'checked':''} onchange="stageProdEdit('${p.id}','sunglassOnly',true)" style="margin-top:1px">
@@ -6074,7 +6057,7 @@ window.renderNPDynamicFields=function(){
       <label style="font-size:.7rem;font-weight:700;color:var(--navy);display:block;margin-bottom:6px">অর্ডার টাইপ</label>
       <label style="display:flex;align-items:flex-start;gap:6px;font-size:.72rem;color:var(--navy);margin-bottom:6px;cursor:pointer">
         <input type="radio" name="np-sg-mode" ${!stage.sunglassOnly?'checked':''} onchange="window._npStage.sunglassOnly=false" style="margin-top:2px">
-        <span>গ্লাস সহ অর্ডার (Power/Plain Glass অপশন দেখাবে) — ডিফল্ট</span>
+        <span>লেন্স সহ অর্ডার (Power/Plain Lens অপশন দেখাবে) — ডিফল্ট</span>
       </label>
       <label style="display:flex;align-items:flex-start;gap:6px;font-size:.72rem;color:var(--navy);cursor:pointer">
         <input type="radio" name="np-sg-mode" ${stage.sunglassOnly?'checked':''} onchange="window._npStage.sunglassOnly=true" style="margin-top:2px">
@@ -8422,7 +8405,7 @@ window._gtPop=function(){
   else if(document.getElementById('lb').style.display==='flex'){closeLB();}
   else if(document.getElementById('am').style.display==='flex'){closeAuth();}
   // Account/Cart/Track Order/Reviews are full-screen overlays (z-index 1500) that can be opened
-  // FROM WITHIN a checkout step (Prescription/Select Glass/Delivery Info etc. — the "dp" panel,
+  // FROM WITHIN a checkout step (Prescription/Select Lens/Delivery Info etc. — the "dp" panel,
   // z-index 1200) via the header cart button, WITHOUT dp ever being hidden underneath. So these
   // four must be checked before dp below — otherwise a hardware back press sees dp's own
   // style.display is still "flex" and wrongly runs dp's back logic (jumping straight past the
@@ -8800,10 +8783,6 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="fsm-close" onclick="closeFsInfo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div class="fsm-icon" id="fsm-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
       <div class="fsm-title" id="fsm-title">Fast Shipping</div>
-    </div>
-    <div class="fsm-lang">
-      <button class="fsm-lang-btn on" id="fsm-lang-en" onclick="setFsLang('en')">English</button>
-      <button class="fsm-lang-btn" id="fsm-lang-bn" onclick="setFsLang('bn')">বাংলা</button>
     </div>
     <div class="fsm-body" id="fsm-body"></div>
   </div>
@@ -9357,10 +9336,10 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
   <div class="asec2" id="asftrinfo">
-    <h2 class="ast">Footer Info Popups</h2>
+    <h2 class="ast">Service Info Popups</h2>
     <div class="sc" style="margin-bottom:14px">
-      <h3><svg class="is"><use href="#ic-shield"/></svg> ফুটারের ৪টা কার্ডের পপ-আপ লেখা</h3>
-      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইটের ফুটারে Fast Shipping, Secure Payment, 24/7 Support আর 100% Genuine কার্ডে ক্লিক করলে যে পপ-আপ খোলে, তার লেখা এখান থেকে লিখতে/বদলাতে পারবেন। নিচে যে ক্যাটাগরি বাছবেন তার বাংলা ও English দুই ভাষার টাইটেল/বিস্তারিত লেখা আলাদাভাবে এডিট করা যাবে। <strong style="color:var(--navy)">যতক্ষণ না এখান থেকে সেভ করবেন, ততক্ষণ ওয়েবসাইটে ওই পপ-আপে কোনো বিস্তারিত লেখা দেখাবে না</strong> — তাই প্রতিটা ক্যাটাগরির জন্য নিজের লেখা দিয়ে একবার সেভ করে নিন।</p>
+      <h3><svg class="is"><use href="#ic-shield"/></svg> হোম পেজের ৪টা সার্ভিস কার্ডের পপ-আপ লেখা</h3>
+      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">ওয়েবসাইটের হোম পেজে Fast Shipping, Secure Payment, 24/7 Support আর 100% Genuine কার্ডে ক্লিক করলে যে পপ-আপ খোলে, তার লেখা এখান থেকে লিখতে/বদলাতে পারবেন। নিচে যে ক্যাটাগরি বাছবেন তার বাংলা ও English দুই ভাষার টাইটেল/বিস্তারিত লেখা আলাদাভাবে এডিট করা যাবে। <strong style="color:var(--navy)">যতক্ষণ না এখান থেকে সেভ করবেন, ততক্ষণ ওয়েবসাইটে ওই পপ-আপে কোনো বিস্তারিত লেখা দেখাবে না</strong> — তাই প্রতিটা ক্যাটাগরির জন্য নিজের লেখা দিয়ে একবার সেভ করে নিন।</p>
 
       <div style="margin-bottom:14px">
         <label style="font-size:.78rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">কোন কার্ডের লেখা এডিট করবেন</label>
@@ -9372,24 +9351,13 @@ window.addEventListener('DOMContentLoaded',()=>{
         </select>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-        <div>
-          <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">টাইটেল (বাংলা)</label>
-          <input type="text" id="ftri-title-bn" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem">
-        </div>
-        <div>
-          <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">Title (English)</label>
-          <input type="text" id="ftri-title-en" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem">
-        </div>
-      </div>
-
       <div style="margin-bottom:10px">
-        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">বিস্তারিত লেখা (বাংলা) — নতুন প্যারাগ্রাফের জন্য একটা খালি লাইন রাখুন</label>
-        <textarea id="ftri-body-bn" rows="6" style="width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem;resize:vertical"></textarea>
+        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">টাইটেল</label>
+        <input type="text" id="ftri-title" style="width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem">
       </div>
       <div style="margin-bottom:14px">
-        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">Details (English) — leave a blank line between paragraphs</label>
-        <textarea id="ftri-body-en" rows="6" style="width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem;resize:vertical"></textarea>
+        <label style="font-size:.74rem;font-weight:700;color:var(--gray);display:block;margin-bottom:6px">বিস্তারিত লেখা — নতুন প্যারাগ্রাফের জন্য একটা খালি লাইন রাখুন</label>
+        <textarea id="ftri-body" rows="7" style="width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:var(--ff);font-size:.82rem;resize:vertical"></textarea>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -9479,7 +9447,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="sr2"><label>Charge (৳)</label><input class="si" type="number" id="sdc" value="100"></div>
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-glasses"/></svg> Glass Prices</h3>
-      <div class="sr2"><label>White Glass (৳)</label><input class="si" type="number" id="sgwhite" value="300"></div>
+      <div class="sr2"><label>White Lens (৳)</label><input class="si" type="number" id="sgwhite" value="300"></div>
       <div class="sr2"><label>Blue Cut (৳)</label><input class="si" type="number" id="sgbluecut" value="500"></div>
       <div class="sr2"><label>Photosun (৳)</label><input class="si" type="number" id="sgphotosun" value="600"></div>
       <div class="sr2"><label>Blue Cut+Photosun (৳)</label><input class="si" type="number" id="sgbcp" value="800"></div>
@@ -9495,8 +9463,8 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="sc"><h3><svg class="is"><use href="#ic-phone"/></svg> Contact</h3>
       <div class="sr2"><label>Customer Helpline</label><input class="si" type="text" id="sct" value="01317324720" style="width:165px"></div>
     </div>
-    <div class="sc"><h3><svg class="is"><use href="#ic-shield"/></svg> Advance Payment (Power/Plain Glass)</h3>
-      <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">Power বা Plain Glass অর্ডার করলে কাস্টমারকে গ্লাসের দাম অগ্রিম পাঠাতে বলা হবে এই নাম্বারগুলোতে। খালি রাখলে সেই মাধ্যমটা কাস্টমারকে দেখানো হবে না।</p>
+    <div class="sc"><h3><svg class="is"><use href="#ic-shield"/></svg> Advance Payment (Power/Plain Lens)</h3>
+      <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">Power বা Plain Lens অর্ডার করলে কাস্টমারকে লেন্সের দাম অগ্রিম পাঠাতে বলা হবে এই নাম্বারগুলোতে। খালি রাখলে সেই মাধ্যমটা কাস্টমারকে দেখানো হবে না।</p>
       <div class="sr2"><label>bKash Number</label><input class="si" type="text" id="sbkn" placeholder="01XXXXXXXXX" style="width:165px"></div>
       <div class="sr2"><label>Nagad Number</label><input class="si" type="text" id="sngn" placeholder="01XXXXXXXXX" style="width:165px"></div>
       <div style="border-top:1.5px dashed var(--border);margin:14px 0 12px"></div>
