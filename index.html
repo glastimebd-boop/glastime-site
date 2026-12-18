@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GLASTIME — Vision & Precision</title>
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#0A0A0A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GLASTIME">
 <meta property="og:title" content="GLASTIME — Vision & Precision">
@@ -723,8 +723,8 @@
   --blue2:#1D4ED8;
   --blue3:#EAF1FF;
   --blue4:#C7D8FB;
-  --navy:#0F172A;
-  --black:#0F172A;
+  --navy:#0A0A0A;
+  --black:#0A0A0A;
   --gray:#64748B;
   --gray2:#94A3B8;
   --border:#E2E8F0;
@@ -736,9 +736,9 @@
   --gold:#2563EB;
   --gold2:#1D4ED8;
   --golds:#EAF1FF;
-  --sh0:0 1px 4px rgba(15,23,42,.08);
+  --sh0:0 1px 4px rgba(0,0,0,.08);
   --sh1:0 4px 20px rgba(37,99,235,.18);
-  --sh2:0 12px 40px rgba(15,23,42,.2);
+  --sh2:0 12px 40px rgba(0,0,0,.2);
   --r:14px;--r2:10px;--r3:6px;--r4:50px;
   --nb:0px;
   --header-h:60px;
@@ -766,7 +766,7 @@ body.gt-intro-active{overflow:hidden;}
 .iv-stack{position:relative;order:2;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;z-index:1;}
 .iv-card{position:absolute;width:70vw;max-width:330px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -16px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity;}
 .iv-card img{width:100%;height:100%;object-fit:cover;display:block;}
-.iv-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,0) 55%,rgba(15,23,42,.5) 100%);}
+.iv-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%);}
 .iv-card[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0deg) scale(1);opacity:1;z-index:5;}
 .iv-card[data-pos="1"]{transform:translateX(34%) translateZ(-140px) rotateY(-18deg) scale(.84);opacity:.7;z-index:4;}
 .iv-card[data-pos="2"]{transform:translateX(56%) translateZ(-260px) rotateY(-22deg) scale(.7);opacity:.35;z-index:3;}
@@ -775,7 +775,7 @@ body.gt-intro-active{overflow:hidden;}
 @media(min-width:640px){.iv-card{width:46vw;max-width:300px;}}
 @media(min-width:980px){.iv-card{width:30vw;max-width:360px;}}
 @media(min-width:1440px){.iv-card{width:400px;max-width:400px;}}
-.iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.55) 0%,rgba(15,23,42,0) 26%,rgba(15,23,42,0) 62%,rgba(15,23,42,.9) 100%);pointer-events:none;z-index:2;}
+.iv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,rgba(0,0,0,.9) 100%);pointer-events:none;z-index:2;}
 .iv-center{position:relative;order:1;flex:0 0 auto;width:100%;padding:34px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;z-index:6;}
 .iv-bottom{position:relative;order:3;flex:0 0 auto;width:100%;padding:16px 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;z-index:6;}
 .iv-dots{display:flex;align-items:center;justify-content:center;gap:6px;}
@@ -826,87 +826,127 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 /* Scrolling announcement strip — admin-editable text (Settings → Header
    Announcement). Hidden by default via inline display:none; JS
    (applyAnnouncement) toggles it on/off and fills in the text. */
-.nb-marquee{overflow:hidden;white-space:nowrap;background:#FDF3D9;}
-.nb-marquee-track{
-  display:inline-block;padding-left:100%;white-space:nowrap;
-  color:var(--navy);font-weight:700;font-size:.66rem;line-height:22px;
-  animation:nbMarqueeScroll linear infinite;
-}
-@keyframes nbMarqueeScroll{0%{transform:translateX(0);}100%{transform:translateX(-100%);}}
-.navbar-top{
-  display:flex;flex-wrap:wrap;align-items:center;
-  padding:6px 10px 0 48px;gap:6px;
-}
-.navbar-top>.nb-icon,.navbar-top>.nb-logo,.navbar-top>.nb-cart-wrap{height:52px;}
-.nb-icon{background:var(--blue);border:none;cursor:pointer;
-  width:32px;height:32px;border-radius:var(--r2);
-  display:grid;place-items:center;color:#fff;
-  flex-shrink:0;transition:background var(--ease),transform var(--ease);}
-.nb-icon .is{width:16px;height:16px;}
-.nb-icon:hover{background:var(--navy);}
-.nb-logo{
-  order:1;flex:0 0 auto;text-align:left;margin-right:auto;
-  font-size:.92rem;font-weight:900;letter-spacing:1.5px;
-  color:var(--navy);text-decoration:none;
-  display:flex;align-items:center;justify-content:flex-start;gap:5px;
-}
-.nb-logo-dot{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--blue);flex-shrink:0;
-}
-.nb-cart-wrap{position:relative;flex-shrink:0;order:5;display:flex;align-items:center;justify-content:center;}
-.nb-cart-wrap .nb-icon{height:100%;}
-/* Reviews/Account icons now show on mobile too, alongside cart and
-   menu — four matching blue icon buttons on the right, same as
-   desktop. Sizing above is tuned so all four fit comfortably. */
-.nb-desktop-only{display:grid;}
-.nb-reviews-btn{order:3;}
-.nb-account-btn{order:4;}
-.navbar-top>.nb-icon:first-child{order:6;}
-#cart-badge{
-  position:absolute;top:0;right:0;
-  background:var(--red);color:#fff;
-  border-radius:50%;width:14px;height:14px;
-  font-size:.46rem;font-weight:800;
-  display:none;place-items:center;
-  border:2px solid var(--white);
-  line-height:10px;text-align:center;
-}
 
-/* ─── SEARCH BAR (always visible on homepage; hidden on the product
-   details page header on mobile — not needed there, per admin request) ─── */
-.search-bar{
-  flex:1 1 100%;order:99;
-  margin:0 -10px 0 -48px;
-  padding:4px 12px 6px;
-  background:var(--white);
-}
-#pm .search-bar{display:none!important;}
-.search-bar-inner{
-  position:relative;
-}
-.search-bar-inner input{
-  width:100%;padding:8px 40px 8px 40px;
-  border:1.5px solid var(--border2);
-  border-radius:var(--r4);
-  background:var(--bg);
-  font-family:var(--ff);font-size:.85rem;
-  color:var(--black);outline:none;
-  transition:border-color var(--ease),box-shadow var(--ease),background var(--ease);
-}
-.search-bar-inner input:focus{
-  border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(15,23,42,.12);
-  background:var(--white);
-}
-.search-bar-inner input::placeholder{color:var(--gray2);}
-.sb-icon{
-  position:absolute;left:13px;top:50%;transform:translateY(-50%);
-  color:var(--gray);pointer-events:none;
-}
+
+
+
+/* ─── NAVBAR (simple, one row: menu+search · logo · account+cart) ─── */
+.nb-marquee{background:#0A0A0A;overflow:hidden;white-space:nowrap;}
+.nb-marquee-track{display:block;padding:0 12px;text-align:center;color:#fff;font-weight:500;font-size:.72rem;line-height:34px;overflow:hidden;text-overflow:ellipsis;}
+.navbar-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;padding:0 10px;}
+.nbx-side{display:flex;align-items:center;gap:2px;}
+.nbx-r{justify-content:flex-end;}
+.nb-icon{position:relative;width:40px;height:40px;border:none;border-radius:50%;background:none;color:var(--black);display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:background var(--ease);}
+.nb-icon .is{width:22px;height:22px;stroke-width:1.8;}
+.nb-icon:hover{background:var(--bg2);}
+.nb-logo{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--black);font-size:1.05rem;font-weight:900;letter-spacing:3px;}
+.nb-logo img{max-height:26px!important;}
+.navbar .js-cart-badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--blue);color:#fff;border:none;font-size:.58rem;font-weight:800;line-height:16px;place-items:center;}
+/* search: icon opens a bar that slides down */
+.search-bar{max-height:0;overflow:hidden;background:var(--white);transition:max-height .25s ease;}
+.search-bar.open{max-height:68px;border-top:1px solid var(--border);}
+.search-bar-inner{display:flex;align-items:center;gap:12px;padding:10px 12px;}
+.sb-field{position:relative;flex:1;}
+.sb-field input{width:100%;padding:10px 14px 10px 40px;border:1.5px solid var(--border);border-radius:var(--r4);background:var(--bg);font-family:var(--ff);font-size:.86rem;color:var(--black);outline:none;transition:border-color var(--ease),background var(--ease);}
+.sb-field input:focus{border-color:var(--black);background:var(--white);}
+.sb-field input::placeholder{color:var(--gray2);}
+.sb-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--gray);pointer-events:none;display:flex;}
+.sb-cancel{background:none;border:none;font-family:var(--ff);font-size:.84rem;font-weight:700;color:var(--black);cursor:pointer;padding:6px 2px;}
+@media(min-width:980px){.navbar-top{height:64px;padding:0 24px;}.nb-logo{font-size:1.3rem;}.nb-logo img{max-height:30px!important;}}
+
+/* ─── HOME HERO (one static image, admin-editable) ─── */
+.hero{position:relative;height:min(118vw,560px);overflow:hidden;background:var(--black);}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%);}
+.hero-txt{position:absolute;left:20px;right:20px;bottom:26px;z-index:2;color:#fff;}
+.hero-eyebrow{display:block;font-size:.62rem;letter-spacing:.3em;font-weight:800;color:#93C5FD;text-transform:uppercase;}
+.hero-title{font-size:clamp(1.9rem,8.4vw,2.7rem);line-height:1.05;letter-spacing:-.03em;font-weight:900;margin:8px 0 14px;max-width:520px;}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;border:none;background:#fff;color:var(--black);font-family:var(--ff);font-size:.82rem;font-weight:700;padding:11px 12px 11px 20px;border-radius:30px;cursor:pointer;}
+.hero-btn i{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;}
+.hero-btn i svg{width:12px;height:12px;}
+@media(min-width:640px){#ms .hero{margin-top:var(--header-h);height:520px;}.hero-txt{left:40px;bottom:44px;}}
+@media(min-width:1440px){.hero{height:560px;}}
+
+/* ─── SHOP BY CATEGORY (tiles) ─── */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+.sec-h h2{font-size:1.1rem;font-weight:800;letter-spacing:-.01em;color:var(--black);}
+#catTiles{padding:22px 16px 4px;}
+.cat-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cat-row::-webkit-scrollbar{display:none;}
+.cat-tile{flex:0 0 92px;border:none;background:none;font-family:var(--ff);text-align:center;cursor:pointer;color:var(--black);}
+.cat-tile i{display:grid;place-items:center;height:92px;border-radius:20px;background:var(--bg2);margin-bottom:8px;overflow:hidden;transition:background var(--ease);}
+.cat-tile i svg{width:38px;height:38px;stroke-width:1.5;}
+.cat-tile i img{width:100%;height:100%;object-fit:cover;}
+.cat-tile:hover i{background:var(--border);}
+.cat-tile span{font-size:.74rem;font-weight:600;display:block;line-height:1.3;}
+
+/* ─── TRUST STRIP (black) ─── */
+#svcStrip{margin:18px 16px 0;border-radius:18px;background:var(--black);padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.svc{display:flex;align-items:center;gap:10px;padding:12px 10px;color:#fff;cursor:pointer;border-radius:14px;}
+.svc:active{background:rgba(255,255,255,.08);}
+.svc svg{width:22px;height:22px;flex-shrink:0;stroke-width:1.6;color:#93C5FD;}
+.svc b{display:block;font-size:.76rem;font-weight:700;}
+.svc small{display:block;font-size:.64rem;color:rgba(255,255,255,.6);line-height:1.35;}
+@media(min-width:900px){#svcStrip{grid-template-columns:repeat(4,1fr);margin:24px 28px 0;}}
+@media(min-width:980px){#ms #svcStrip{margin-left:268px;}}
+@media(min-width:1440px){#ms #svcStrip{margin-left:288px;}}
+
+/* ─── SHOP BY BRAND (square logo cards) ─── */
+.brand-sec{padding:22px 16px 4px;}
+.brand-sec-title{font-size:1.1rem;font-weight:800;letter-spacing:-.01em;color:var(--black);margin-bottom:14px;}
+.brand-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;}
+.brand-row::-webkit-scrollbar{display:none;}
+.brand-tile{flex:0 0 104px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
+.brand-tile-img{width:104px;height:72px;border-radius:16px;background:var(--white);border:1.5px solid var(--border);display:grid;place-items:center;overflow:hidden;transition:border-color var(--ease);}
+.brand-tile-img img{width:100%;height:100%;object-fit:contain;padding:10px;}
+.brand-tile:hover .brand-tile-img,.brand-tile.on .brand-tile-img{border-color:var(--black);}
+.brand-tile-name{font-size:.7rem;font-weight:600;color:var(--gray);max-width:104px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand-tile.on .brand-tile-name{color:var(--black);}
+@media(min-width:900px){.brand-sec{padding:26px 28px 4px;}#catTiles{padding:26px 28px 4px;}}
+
+/* ─── FOOTER (black, Thank-You-card style) ─── */
+footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255,255,255,.72);margin-bottom:var(--nb);margin-top:28px;padding:34px 20px 22px;}
+.gf-glow{position:absolute;left:-80px;top:-100px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.38),rgba(37,99,235,0) 70%);pointer-events:none;}
+.gf-mark{position:absolute;right:-30px;top:40px;width:190px;height:190px;color:#fff;opacity:.045;stroke-width:1.2;pointer-events:none;}
+.gt-ft>*:not(.gf-glow):not(.gf-mark){position:relative;z-index:1;}
+.gf-cols{display:grid;grid-template-columns:1fr 1fr;}
+.gf-col{padding:0 14px 6px 0;}
+.gf-col+.gf-col{padding:0 0 6px 18px;border-left:1px solid rgba(255,255,255,.12);}
+.gt-ft h4{font-size:.66rem;letter-spacing:.24em;font-weight:800;text-transform:uppercase;color:#93C5FD;margin:0 0 12px;}
+.gf-col button{display:block;background:none;border:none;color:rgba(255,255,255,.78);font-family:var(--ff);font-size:.86rem;padding:6px 0;cursor:pointer;text-align:left;}
+.gf-col button:hover{color:#fff;}
+.gf-sec{margin-top:26px;}
+.footer-social{display:none;flex-direction:column;}
+.gf-link{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.85);text-decoration:none;font-size:.86rem;}
+.gf-link:first-child{border-top:1px solid rgba(255,255,255,.12);}
+.gf-link span{flex:1;}
+.gf-link .ix{width:18px;height:18px;}
+.gf-link .gf-ch{width:14px;height:14px;opacity:.5;}
+.gf-link:hover{color:#fff;}
+.gf-box{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;background:rgba(255,255,255,.05);backdrop-filter:blur(6px);}
+.footer-contact{display:none;}
+.fc-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:.84rem;color:rgba(255,255,255,.85);line-height:1.5;}
+.fc-row .is{flex-shrink:0;width:16px;height:16px;color:#93C5FD;margin-top:2px;}
+.fc-row a{color:inherit;text-decoration:none;}
+.footer-map{display:none;margin-top:4px;}
+.fl-card{position:relative;height:220px;border-radius:var(--r2);overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);}
+.fl-card img{display:block;width:100%;height:100%;object-fit:cover;}
+.fl-card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;}
+.fl-btn{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 9px;border-radius:999px;background:#fff;color:#1D4ED8;font-size:.68rem;font-weight:800;letter-spacing:.01em;text-decoration:none;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:.2s;}
+.fl-btn .is{width:12px;height:12px;}
+.fl-btn .fl-ar{width:10px;height:10px;opacity:.75;}
+.fl-btn:hover{background:#EAF1FF;transform:translateY(-1px);}
+.gf-bottom{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.gf-bottom small{font-size:.68rem;color:rgba(255,255,255,.45);}
+.gf-pill{font-size:.58rem;letter-spacing:.2em;font-weight:800;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:6px 12px;color:rgba(255,255,255,.7);}
+@media(min-width:980px){footer.gt-ft{padding:46px 40px 26px;}.gf-wrap{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:44px;}.gf-wrap .gf-sec{margin-top:0;}.gf-wrap .gf-cols{grid-column:auto;}}
+/* side-menu social list (light panel) */
+#sm .footer-social{margin:14px 16px 8px;}
+#sm .gf-link{color:var(--black);border-color:var(--border);}
+#sm.has-bg .gf-link{color:#fff;border-color:rgba(255,255,255,.3);}
 
 /* ─── SIDE MENU ─── */
-#mo{display:none;position:fixed;inset:0;background:rgba(10,22,40,.45);z-index:1000;}
+#mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;}
 #mo.show{display:block;}
 #sm{position:fixed;top:0;left:-300px;width:280px;height:100%;background:var(--white);z-index:1001;transition:left var(--ease);box-shadow:var(--sh2);overflow-y:auto;overscroll-behavior:contain;}
 #sm.open{left:0;}
@@ -924,71 +964,22 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .sr:hover{background:var(--blue3);color:var(--blue);border-left-color:var(--blue);}
 
 /* ─── SIDE MENU: optional full background image (admin-uploaded) ─── */
-#sm.has-bg .menu-top{background:rgba(10,22,40,.55);backdrop-filter:blur(3px);}
+#sm.has-bg .menu-top{background:rgba(0,0,0,.55);backdrop-filter:blur(3px);}
 #sm.has-bg .menu-brand{text-shadow:0 1px 6px rgba(0,0,0,.5);}
-#sm.has-bg .mg{background:rgba(10,22,40,.28);border-bottom-color:rgba(255,255,255,.18);}
+#sm.has-bg .mg{background:rgba(0,0,0,.28);border-bottom-color:rgba(255,255,255,.18);}
 #sm.has-bg .mr{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);}
 #sm.has-bg .mrl{color:#fff;}
 #sm.has-bg .mrl svg{color:var(--gold);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));}
 #sm.has-bg .mr:hover{background:rgba(255,255,255,.16);}
 #sm.has-bg .ix{color:#fff;}
-#sm.has-bg .sub{background:rgba(10,22,40,.4);}
+#sm.has-bg .sub{background:rgba(0,0,0,.4);}
 #sm.has-bg .sr{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);}
 #sm.has-bg .sr:hover{background:rgba(255,255,255,.18);color:#fff;border-left-color:var(--blue);}
 
 /* ─── SIDE MENU: social links row (reuses footer-social rendering) ─── */
-.menu-social{justify-content:center;gap:8px;margin:18px 0 6px;padding:0 16px;}
-.menu-social .fs-ic{width:30px;height:30px;background:rgba(10,22,40,.08);border:1px solid rgba(10,22,40,.14);color:var(--navy);}
-.menu-social .fs-ic svg{width:14px;height:14px;}
-.menu-social .fs-ic:hover{background:var(--blue);border-color:var(--blue);color:#fff;}
-#sm.has-bg .menu-social .fs-ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff;}
 
-/* ─── HERO SLIDER ─── */
 
-.slider{position:relative;height:210px;overflow:hidden;background:var(--navy);border-radius:0 0 20px 20px;box-shadow:var(--sh1);}
-@media(min-width:480px){.slider{height:300px;}}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;}
-.slide.active{opacity:1;z-index:1;}
-.slide img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block;transform:scale(1.08);transition:transform 6.5s cubic-bezier(.25,.46,.45,.94);}
-/* স্লাইড অ্যাক্টিভ হওয়ার মুহূর্তে ছবিটা ধীরে ধীরে জুম-আউট হয়ে স্বাভাবিক সাইজে আসে —
-   এই "Ken Burns" ইফেক্টটাই আধুনিক হাই-কোয়ালিটি সাইটের হিরো ব্যানারে বেশি দেখা যায়,
-   স্ট্যাটিক ছবির বদলে একটা হালকা জীবন্ত motion তৈরি করে। */
-.slide.active img{transform:scale(1);}
-.slider::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.12) 0%,rgba(15,23,42,0) 35%,rgba(15,23,42,.35) 100%);pointer-events:none;z-index:2;}
-.sarr-wrap{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;pointer-events:none;z-index:5;}
-.sarr{pointer-events:all;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:50%;width:34px;height:34px;cursor:pointer;display:grid;place-items:center;color:#fff;transition:var(--ease);}
-.sarr:hover{background:rgba(255,255,255,.38);}
-.sdots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:5;}
-.sdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);border:none;cursor:pointer;padding:0;transition:var(--ease);}
-/* ── ব্যানার CTA বাটন — অ্যাডমিন-কনফিগার করা থাকলে স্লাইডের নিচে-বামে দেখায় ── */
-.sld-btn{position:absolute;right:14px;bottom:16px;z-index:6;display:none;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(150deg,var(--gold),var(--gold2));color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.2px;border-radius:100px;text-decoration:none;box-shadow:0 6px 16px rgba(37,99,235,.45);border:none;cursor:pointer;transition:var(--ease);}
-.sld-btn.on{display:inline-flex;}
-.sld-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,.55);}
-.sld-btn:active{transform:translateY(0) scale(.96);}
-.sld-btn svg{width:12px;height:12px;flex-shrink:0;}
-@media(min-width:480px){.sld-btn{right:18px;bottom:22px;padding:9px 18px;font-size:.76rem;}}
-.sdot.on{background:var(--white);width:18px;border-radius:3px;}
 
-/* ─── SHOP BY BRAND (horizontal scroll row) ───
-   .home-cat-sec নিজেই ১২px (এবং ৯০০px+ এ ২৪px) হরাইজন্টাল প্যাডিং রাখে, তারপর তার ভেতরের
-   h2 আরও ১২px প্যাডিং যোগ করে গোল্ডেন বার-সহ টাইটেল বসায় — মোট ইনডেন্ট ২৪px (ডেস্কটপে ৩৬px)।
-   আগে .brand-sec এর নিজের কোনো হরাইজন্টাল প্যাডিং ছিল না, তাই "Shop By Brand"-এর গোল্ডেন বারটা
-   অন্য ক্যাটাগরির বার থেকে আলাদা জায়গায় (বেশি বামে) বসে যাচ্ছিল। এখন একই প্যাডিং প্যাটার্ন
-   ব্যবহার করে দুটোকে এক কলামে/সিরিয়ালে আনা হলো। ── */
-.brand-sec{padding:18px 12px 4px;}
-.brand-sec-title{font-size:1.05rem;font-weight:800;color:var(--navy);padding:0;margin-bottom:12px;}
-.brand-row{display:flex;gap:12px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
-.brand-row::-webkit-scrollbar{display:none;}
-.brand-tile{flex:0 0 auto;width:92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
-.brand-tile-img{width:78px;height:78px;border-radius:50%;background:var(--white);border:1.5px solid var(--border);overflow:hidden;display:grid;place-items:center;transition:var(--ease);}
-.brand-tile-img img{width:100%;height:100%;object-fit:cover;}
-.brand-tile:hover .brand-tile-img,.brand-tile.on .brand-tile-img{border-color:var(--gold);box-shadow:0 0 0 2px rgba(37,99,235,.3);}
-.brand-tile-name{font-size:.74rem;font-weight:600;color:var(--gray);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px;}
-.brand-tile.on .brand-tile-name{color:var(--gold2);}
-.brand-tile:hover{transform:translateY(-3px);transition:var(--ease);}
-
-/* ─── প্রিমিয়াম সেকশন হেডিং: গোল্ডেন accent বার, সব সেকশনের টাইটেলে (Shop By Brand, ক্যাটাগরি নাম, All Products) ─── */
-.brand-sec-title,#st,.home-cat-sec .sh h2{border-left:4px solid var(--gold);padding-left:12px;}
 
 /* ─── PRODUCT PAGE: CUSTOMER REVIEWS (horizontal scroll) ─── */
 .pm-rev-sec{margin-top:18px;}
@@ -1052,8 +1043,6 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
   .home-cat-sec .sh h2{font-size:1.3rem;}
   .home-cat-row .pc{flex:0 0 220px;}
   .hcn-arrows{display:flex;}
-  .brand-sec{padding:22px 24px 6px;}
-  .brand-sec-title{font-size:1.2rem;}
 }
 
 /* ─── PRODUCT CARD ─── */
@@ -1091,9 +1080,9 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
   padding:7px 11px;font-size:.72rem;font-weight:700;
   cursor:pointer;display:flex;align-items:center;gap:4px;
   transition:var(--ease);flex-shrink:0;
-  box-shadow:0 2px 8px rgba(15,23,42,.35);
+  box-shadow:0 2px 8px rgba(0,0,0,.35);
 }
-.pc-cart:hover{background:var(--gold2);box-shadow:0 4px 14px rgba(15,23,42,.45);}
+.pc-cart:hover{background:var(--gold2);box-shadow:0 4px 14px rgba(0,0,0,.45);}
 .es{grid-column:1/-1;text-align:center;padding:50px;display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--gray);font-size:.84rem;}
 
 /* ─── BOTTOM NAV (5 items) ─── */
@@ -1125,7 +1114,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 /* ─── PRODUCT DETAIL PAGE (full page like DP) ─── */
 #pm{display:none;position:fixed;inset:0;z-index:1100;flex-direction:column;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;}
 .pm-box{width:100%;max-width:600px;margin:0 auto;background:var(--bg);flex:1;}
-.pm-ia{position:relative;aspect-ratio:1/1;background:linear-gradient(150deg,var(--navy),var(--blue2));overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;box-shadow:0 20px 38px -14px rgba(15,23,42,.5),0 8px 18px -6px rgba(15,23,42,.3);}
+.pm-ia{position:relative;aspect-ratio:1/1;background:linear-gradient(150deg,var(--navy),var(--blue2));overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;box-shadow:0 20px 38px -14px rgba(0,0,0,.5),0 8px 18px -6px rgba(0,0,0,.3);}
 .pm-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;cursor:pointer;}
 .pm-i.on{opacity:1;}
 .pm-thumbs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--border);}
@@ -1154,7 +1143,7 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .pm-fl-mobile{display:contents;}
 .pm-fl-desktop{display:none;}
 .pm-spec-card{
-  background:linear-gradient(135deg,var(--navy),#1E293B);
+  background:linear-gradient(135deg,var(--navy),#1F1F1F);
   color:#fff;border-radius:var(--r);padding:18px 16px;position:relative;overflow:hidden;
   box-sizing:border-box;width:100%;max-width:100%;
 }
@@ -1283,12 +1272,12 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .wa-order-btn:hover{background:#25D36614;}
 .wa-order-btn .is{color:#25D366;}
 .ssc{text-align:center;padding:54px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:100vh;justify-content:center;}
-.schk{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;box-shadow:0 6px 20px rgba(15,23,42,.35);}
+.schk{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);}
 .ssc h2{font-size:1.5rem;font-weight:900;color:var(--navy);}
 .ssc p{color:var(--gray);font-size:.85rem;line-height:1.65;max-width:280px;}
 
 /* ─── AUTH MODAL ─── */
-#am{display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,22,40,.5);align-items:center;justify-content:center;padding:14px;}
+#am{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:14px;}
 .abox{background:var(--white);border-radius:var(--r);padding:24px 20px;width:100%;max-width:320px;box-shadow:var(--sh2);position:relative;z-index:1;}
 .atabs{display:flex;border-bottom:1.5px solid var(--border);margin-bottom:16px;}
 .atab2{flex:1;padding:9px;text-align:center;font-weight:700;font-size:.79rem;cursor:pointer;color:var(--gray);border-bottom:2.5px solid transparent;transition:var(--ease);}
@@ -1318,71 +1307,18 @@ body.gt-ready{visibility:visible;opacity:1;transition:opacity .18s ease;}
 .cart-total-row{display:flex;justify-content:space-between;font-weight:900;font-size:1rem;border-top:2px solid var(--blue);padding-top:9px;margin-top:9px;color:var(--blue);}
 
 /* ─── FOOTER ─── */
-footer{background:linear-gradient(135deg,var(--navy),#1E293B);color:rgba(255,255,255,.7);padding:0;margin-bottom:var(--nb);}
-/* Service features strip */
-.footer-services{
-  display:grid;grid-template-columns:repeat(2,1fr);
-  gap:1px;background:rgba(255,255,255,.1);
-  border-bottom:1px solid rgba(255,255,255,.12);
-}
-.fs-item{
-  padding:18px 14px;display:flex;align-items:center;gap:12px;
-  background:transparent;transition:var(--ease);cursor:pointer;
-}
-.fs-item:hover{background:rgba(255,255,255,.04);}
-.fs-item:active{background:rgba(255,255,255,.08);}
-.fs-icon{
-  width:44px;height:44px;border-radius:50%;
-  background:linear-gradient(150deg,var(--gold),var(--gold2));
-  display:grid;place-items:center;flex-shrink:0;color:var(--navy);
-  border:none;box-shadow:0 4px 14px rgba(37,99,235,.35);
-}
-.fs-title{font-size:.78rem;font-weight:800;color:#fff;margin-bottom:3px;letter-spacing:.2px;}
-.fs-sub{font-size:.65rem;color:rgba(255,255,255,.65);line-height:1.5;}
-/* Footer bottom */
-.footer-bottom{padding:12px 16px 18px;text-align:center;background:transparent;}
-.footer-brand{font-size:1.3rem;font-weight:900;color:#fff;letter-spacing:4px;display:block;margin-bottom:4px;}
-.footer-tagline{font-size:.75rem;color:rgba(255,255,255,.55);margin-bottom:16px;letter-spacing:.3px;}
-.fph{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r4);padding:10px 20px;margin-bottom:16px;}
-.fph a{color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;}
-footer small{color:rgba(255,255,255,.35);font-size:.68rem;}
 
 /* Footer extras: contact / social / map / payment (JS-populated from settings) */
-.footer-extra{padding:24px 16px 4px;background:transparent;border-top:1px solid rgba(255,255,255,.1);}
-.footer-contact{display:none;text-align:left;max-width:420px;margin:0 auto 20px;}
-.fc-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:.78rem;color:rgba(255,255,255,.75);line-height:1.5;}
-.fc-row .is{flex-shrink:0;width:16px;height:16px;color:#7fb3ff;margin-top:2px;}
-.fc-row a{color:rgba(255,255,255,.75);text-decoration:none;}
-.footer-social{display:none;justify-content:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
-.fs-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;color:#fff;text-decoration:none;transition:.2s;overflow:hidden;}
-.fs-ic svg{width:17px;height:17px;}
-.fs-ic img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.fs-ic:hover{background:var(--blue);border-color:var(--blue);}
-.footer-map{display:none;max-width:520px;margin:0 auto 10px;}
-.footer-map iframe{display:block;width:100%;border-radius:var(--r2);}
-.fl-card{position:relative;height:220px;border-radius:var(--r2);overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);}
-.fl-card img{display:block;width:100%;height:100%;object-fit:cover;}
-.fl-card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(11,18,32,.55),rgba(11,18,32,0));pointer-events:none;}
-.fl-btn{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 9px;border-radius:999px;background:#fff;color:#1D4ED8;font-size:.68rem;font-weight:800;letter-spacing:.01em;text-decoration:none;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:.2s;}
-.fl-btn .is{width:12px;height:12px;}
-.fl-btn .fl-ar{width:10px;height:10px;opacity:.75;}
-.fl-btn:hover{background:#EAF1FF;transform:translateY(-1px);}
-.footer-payment{display:none;text-align:center;margin-bottom:20px;}
-@media(min-width:980px){
-  .footer-contact{max-width:none;}
-  .fc-row{display:inline-flex;margin:0 22px 10px;}
-  .footer-contact{text-align:center;}
-}
 
 /* ─── FOOTER SERVICE INFO POPUP (Fast Shipping / Secure Payment / 24-7 Support /
      100% Genuine কার্ডে ক্লিক করলে বড়, সুন্দর ডিটেলস পপ-আপ আসে — বাংলা/English টগল সহ ── */
 html.gt-fsm-lock,body.gt-fsm-lock{overflow:hidden;}
 body.gt-fsm-lock{width:100%;}
-#fs-info-modal{display:none;position:fixed;inset:0;z-index:4500;background:rgba(6,16,32,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;}
+#fs-info-modal{display:none;position:fixed;inset:0;z-index:4500;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;}
 #fs-info-modal.on{display:flex;}
-.fsm-box{background:var(--white);border-radius:20px;width:100%;max-width:440px;max-height:min(680px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -18px rgba(15,23,42,.5);animation:fsmPop .32s cubic-bezier(.22,1,.36,1) both;}
+.fsm-box{background:var(--white);border-radius:20px;width:100%;max-width:440px;max-height:min(680px,90vh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -18px rgba(0,0,0,.5);animation:fsmPop .32s cubic-bezier(.22,1,.36,1) both;}
 @keyframes fsmPop{from{opacity:0;transform:translateY(18px) scale(.96);}to{opacity:1;transform:translateY(0) scale(1);}}
-.fsm-head{position:relative;display:flex;align-items:center;gap:11px;padding:16px 52px 14px 16px;background:linear-gradient(135deg,var(--navy),#1E293B);flex-shrink:0;}
+.fsm-head{position:relative;display:flex;align-items:center;gap:11px;padding:16px 52px 14px 16px;background:linear-gradient(135deg,var(--navy),#1F1F1F);flex-shrink:0;}
 .fsm-icon{width:38px;height:38px;border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--gold2));display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.4);flex-shrink:0;}
 .fsm-icon svg{width:19px;height:19px;}
 .fsm-title{color:#fff;font-size:.98rem;font-weight:800;letter-spacing:.2px;line-height:1.3;}
@@ -1490,7 +1426,7 @@ body.gt-fsm-lock{width:100%;}
 .cat-dd-btn.open{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue3);}
 .cat-dd-btn svg{width:16px;height:16px;color:var(--blue);flex-shrink:0;transition:.2s;}
 .cat-dd-btn.open svg.cat-dd-chev{transform:rotate(180deg);}
-.cat-dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid var(--border);border-radius:var(--r2);box-shadow:0 12px 32px rgba(10,22,40,.18);z-index:40;overflow:hidden;max-height:0;opacity:0;pointer-events:none;transition:max-height .25s ease,opacity .2s ease;overscroll-behavior:contain;}
+.cat-dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid var(--border);border-radius:var(--r2);box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:40;overflow:hidden;max-height:0;opacity:0;pointer-events:none;transition:max-height .25s ease,opacity .2s ease;overscroll-behavior:contain;}
 .cat-dd-menu.open{max-height:400px;opacity:1;pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;}
 .cat-dd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;font-size:.83rem;font-weight:600;color:var(--black);cursor:pointer;transition:.12s;border-bottom:1px solid var(--bg2);}
 .cat-dd-item:last-child{border-bottom:none;}
@@ -1581,10 +1517,9 @@ body.gt-fsm-lock{width:100%;}
    instead of a stretched-out phone screen. */
 @media(min-width:640px){
   /* Homepage gets real breathing room + a wider multi-column product grid */
-  #ms{max-width:1200px;margin:0 auto;background:var(--white);box-shadow:0 0 60px rgba(10,22,40,.08);min-height:100vh;}
+  #ms{max-width:1200px;margin:0 auto;background:var(--white);box-shadow:0 0 60px rgba(0,0,0,.08);min-height:100vh;}
   .bottom-nav{max-width:1200px;margin:0 auto;}
   .pg{grid-template-columns:repeat(3,1fr);}
-  .slider{border-radius:0 0 var(--r) var(--r);}
 
   /* Admin panel: use the extra width for a real dashboard feel */
   #ap{max-width:1100px;margin:0 auto;}
@@ -1611,7 +1546,7 @@ body.gt-fsm-lock{width:100%;}
    ───────────────────────────────────────────────────────────────── */
 @media(min-width:980px){
   html,body{font-size:15.5px;}
-  #ms{max-width:1320px;box-shadow:0 0 80px rgba(10,22,40,.06);}
+  #ms{max-width:1320px;box-shadow:0 0 80px rgba(0,0,0,.06);}
 
   /* Desktop shouldn't keep a mobile-style bottom tab bar — it reads as an
      app screen stretched to fit a monitor. Hide it and reclaim the space
@@ -1620,55 +1555,7 @@ body.gt-fsm-lock{width:100%;}
   .bottom-nav{display:none;}
   .inner-bottom-nav{display:none !important;}
 
-  /* ── NAVBAR: one calm horizontal row — logo · search · icons ──
-     No display:contents trick anymore (that relied on nested items
-     inheriting flex-order from a grandparent, which some Android
-     WebView/Chrome builds render inconsistently). Instead .navbar-top
-     is the ONE real flex container for everything — menu button, logo,
-     cart, reviews, account, and the search bar all live inside it as
-     true direct children, so `order` always behaves predictably.
-     Left to right: logo, search bar, reviews, account, cart, hamburger. */
-  .navbar{
-    background:var(--white);
-    border-bottom:1px solid var(--border);
-  }
-  .nb-marquee-track{font-size:.78rem;line-height:28px;}
-  .navbar-top{
-    flex-wrap:nowrap;gap:14px;
-    padding:16px 30px 16px 76px;
-  }
-  .nb-desktop-only{display:grid;}
-  .navbar-top>.nb-icon:first-child{width:58px;height:46px;border-radius:var(--r2);}
-  .navbar-top>.nb-icon{height:46px;}
-  .nb-icon{width:58px;height:46px;border-radius:var(--r2);background:var(--blue);color:#fff;}
-  .nb-icon:hover{background:var(--navy);}
-  .nb-icon .is{width:22px;height:22px;}
-  .nb-logo{
-    font-size:1.4rem;letter-spacing:4px;gap:8px;
-    justify-content:flex-start;margin-right:0;flex-shrink:0;
-  }
-  .nb-logo-dot{width:8px;height:8px;}
-  .nb-cart-wrap{margin-left:2px;flex-shrink:0;}
-  .search-bar{
-    display:block;
-    order:2;flex:1 1 auto;min-width:120px;padding:0;border-bottom:none;
-    max-width:340px;margin:0 auto 0 110px;
-  }
-  #pm .search-bar{display:block!important;}
-  .search-bar-inner input{
-    padding:11px 18px 11px 42px;font-size:.86rem;
-    border-radius:var(--r2);border-color:var(--border);
-  }
-  .search-bar-inner input:focus{box-shadow:0 0 0 4px rgba(37,99,235,.14);}
 
-  /* ── HERO SLIDER: taller, editorial ── */
-  .slider{height:380px;border-radius:0;}
-  .sarr{width:44px;height:44px;}
-  .sdots{bottom:20px;gap:7px;}
-  .sdot{width:7px;height:7px;}
-  .sdot.on{width:24px;}
-  .sld-btn{right:36px;bottom:40px;padding:12px 26px;font-size:.86rem;gap:8px;}
-  .sld-btn svg{width:15px;height:15px;}
 
   /* ── SECTION HEADINGS: classic serif accent + centered rule — এই centered স্টাইলটা
      শুধু #ps (সার্চ/ফিল্টার রেজাল্ট পেজের "All Products" টাইটেল) এর জন্য। হোমপেজের প্রতিটা
@@ -1692,7 +1579,7 @@ body.gt-fsm-lock{width:100%;}
   /* ── PRODUCT GRID: more air, quieter cards, refined hover ── */
   .pg{gap:30px;}
   .pc{border-radius:2px;border-color:var(--border);transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;}
-  .pc:hover{transform:translateY(-6px);box-shadow:0 22px 46px rgba(10,22,40,.12);border-color:var(--border2);}
+  .pc:hover{transform:translateY(-6px);box-shadow:0 22px 46px rgba(0,0,0,.12);border-color:var(--border2);}
   .pb{padding:14px 16px 16px;}
   .pn{font-size:.92rem;letter-spacing:.2px;}
   .pd2{font-size:.74rem;}
@@ -1700,16 +1587,6 @@ body.gt-fsm-lock{width:100%;}
   .pc-cart{padding:9px 15px;font-size:.74rem;border-radius:var(--r3);}
   .cat-badge{font-size:.6rem;padding:3px 10px;letter-spacing:.6px;}
 
-  /* ── FOOTER: classic, more generous spacing ── */
-  .footer-services{grid-template-columns:repeat(4,1fr);gap:1px;}
-  .fs-item{padding:30px 22px;gap:14px;}
-  .fs-icon{width:48px;height:48px;}
-  .fs-title{font-size:.82rem;}
-  .fs-sub{font-size:.68rem;}
-  .footer-bottom{padding:52px 20px 34px;}
-  .footer-brand{font-size:1.7rem;letter-spacing:6px;}
-  .footer-tagline{font-size:.78rem;margin-bottom:20px;}
-  .fph{padding:11px 24px;}
 
   /* ── PRODUCT DETAIL PAGE: classic two-column desktop layout ──
      Image (+thumbs+try-on) AND the trust badges (Return/Delivery/Warranty)
@@ -1854,15 +1731,12 @@ body.gt-fsm-lock{width:100%;}
     transition:none;z-index:850;
   }
   #sm .menu-top{display:none;}
-  .sm-desktop-link{display:block!important;}
-  #ms .navbar-top>.nb-icon:first-child{display:none;} /* হোমপেজের হ্যামবার্গার — সাইডবার সবসময় দেখা যাচ্ছে বলে আর দরকার নেই */
-  .nb-pm-cart-wrap{display:none;} /* প্রোডাক্ট ডিটেলস পেজে বামের Home বাটনই যথেষ্ট, আলাদা Cart আইকন দরকার নেই */
-  .nb-reviews-btn,.nb-account-btn{display:none;} /* এই দুটো এখন সাইডবারে */
+  #ms .nbx-menu{display:none;} /* সাইডবার সবসময় দেখা যাচ্ছে বলে হ্যামবার্গার দরকার নেই */
 
   /* মূল কনটেন্ট — শুধু হোমপেজ — সাইডবারের প্রস্থ অনুযায়ী ডানে সরানো। প্রোডাক্ট ডিটেলস পেজ (#pm)
      এখানে রাখা হয়নি: #pm পুরো স্ক্রিন ঢেকে সাইডবারের উপরে (বেশি z-index) ভেসে থাকে, তাই ওখানে
      সাইডবার আদৌ দেখাই যায় না — মার্জিন দিলে শুধু বাঁ পাশে একটা অকারণ ফাঁকা জায়গা তৈরি হতো। */
-  #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:240px;}
+  #ms .hero,#catTiles,#svcStrip,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:240px;}
 
   /* ── হোমপেজের ক্যাটাগরি-রো হেডার (.home-cat-sec .sh) উপরের centered .sh স্টাইল থেকে বাদ —
      মোবাইলের মতোই বামে-সারিবদ্ধ রাখা হলো, "Shop By Brand"-এর সাথে একই কলামে থাকার জন্য।
@@ -1879,10 +1753,10 @@ body.gt-fsm-lock{width:100%;}
      হোভারে লিফট + নেভি ফিল, মসৃণ ট্রানজিশন। ── */
   .hcn-btn{
     width:34px;height:34px;border-color:var(--border2);
-    box-shadow:0 2px 8px rgba(10,22,40,.08);
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
     transition:background var(--ease),color var(--ease),border-color var(--ease),box-shadow var(--ease),transform var(--ease);
   }
-  .hcn-btn:hover{box-shadow:0 6px 16px rgba(15,23,42,.22);transform:translateY(-1px);}
+  .hcn-btn:hover{box-shadow:0 6px 16px rgba(0,0,0,.22);transform:translateY(-1px);}
   .hcn-btn:active{transform:translateY(0) scale(.94);}
 }
 
@@ -1894,7 +1768,6 @@ body.gt-fsm-lock{width:100%;}
   #ms{max-width:1680px;}
   .bottom-nav{max-width:1680px;}
   .pg{grid-template-columns:repeat(5,1fr);}
-  .slider{height:420px;}
   #pm{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
   .pm-box{max-width:1440px;grid-template-columns:540px 1fr;}
   #cartpg,#accpg,#dp,#reviewpg,#trackpg{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
@@ -1904,67 +1777,20 @@ body.gt-fsm-lock{width:100%;}
   #asprod,#asord{margin-left:430px!important;}
   #ap{max-width:1500px;}
   /* স্টোরফ্রন্ট: সাইডবারসহ মূল কনটেন্টও বড় মনিটরে আরও চওড়া জায়গা ব্যবহার করবে */
-  #ms .slider,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:260px;}
+  #ms .hero,#catTiles,#svcStrip,#brandSec,#home-cat-sections,#ps,#ms footer{margin-left:260px;}
   #sm{width:260px;}
 }
 
 
-/* ── MODERN HERO: floating rounded card + category chips ── */
-.slider{margin:12px 14px 0;border-radius:20px !important;box-shadow:0 10px 30px rgba(15,23,42,.14);}
-.slider::after{background:linear-gradient(180deg,rgba(15,23,42,0) 55%,rgba(15,23,42,.38) 100%);}
-.sdots{bottom:12px;background:rgba(15,23,42,.35);backdrop-filter:blur(6px);padding:5px 9px;border-radius:20px;}
-.hero-chips{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.hero-chips::-webkit-scrollbar{display:none}
-.hero-chip{flex-shrink:0;border:1.5px solid var(--border);background:var(--white);color:var(--black);font-family:var(--ff);font-weight:700;font-size:.78rem;padding:9px 16px;border-radius:50px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:var(--ease)}
-.hero-chip svg{width:15px;height:15px;color:var(--blue)}
-.hero-chip:hover,.hero-chip:active{background:var(--blue);border-color:var(--blue);color:#fff}
-.hero-chip:hover svg,.hero-chip:active svg{color:#fff}
-@media(min-width:980px){
-  .slider{margin:18px 28px 0 28px;border-radius:24px !important;}
-  #ms .slider{margin-left:268px;}
-  .hero-chips{padding:18px 28px 2px;margin-left:240px;flex-wrap:wrap;overflow:visible}
-}
-@media(min-width:1440px){#ms .slider{margin-left:288px;}.hero-chips{margin-left:260px}}
-@media(min-width:640px){#ms .slider{margin-top:calc(var(--header-h) + 16px);}}
-@media(max-width:639px){.sarr-wrap{display:none!important}}   /* mobile: swipe + dots only, no side arrows */
 
-/* ── FOOTER: brand + link columns ── */
-.ft-main{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;padding:28px 18px 8px;border-top:1px solid rgba(255,255,255,.1);text-align:left}
-.ft-brand{grid-column:1/-1}
-.ft-brand .footer-brand{font-size:1.4rem;letter-spacing:5px;margin-bottom:4px}
-.ft-brand .footer-tagline{margin-bottom:14px}
-.ft-brand .js-light-logo-img{transform-origin:left center!important;margin:0 0 14px 16px!important}
-.ft-brand .footer-brand{margin-bottom:12px}
-.ft-brand .fph{margin-bottom:16px}
-.ft-brand .footer-social{justify-content:flex-start;margin:0}
-.ft-contact-col{grid-column:1/-1}
-.ft-col h4{color:#fff;font-size:.74rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 10px}
-.ft-col button,.ft-col a.ft-link{display:block;background:none;border:none;color:rgba(255,255,255,.7);font-family:var(--ff);font-size:.84rem;padding:6px 0;cursor:pointer;text-align:left;text-decoration:none;transition:color .2s}
-.ft-col button:hover,.ft-col a.ft-link:hover{color:#fff}
-.ft-col .footer-contact{max-width:none;margin:0;text-align:left}
-.ft-col .fc-row{display:flex;margin:0 0 10px}
-.ft-extra{border-top:none;padding:6px 18px 0}
-.ft-bottom{margin-top:14px;padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.1);text-align:center}
-@media(min-width:980px){
-  .ft-main{grid-template-columns:1.5fr 1fr 1fr 1.5fr;gap:30px;padding:44px 40px 12px}
-  .ft-brand{grid-column:auto}
-  .ft-contact-col{grid-column:auto}
-  .ft-extra{padding:6px 40px 0}
-  .ft-bottom{padding:16px 40px 22px}
-}
 
-/* ── HEADER: lighter, modern icon buttons ── */
-.nb-icon{background:var(--bg);color:var(--black);border:1px solid var(--border);}
-.nb-icon:hover{background:var(--blue);border-color:var(--blue);color:#fff;}
-.nb-cart-wrap .nb-icon{background:var(--blue);border-color:var(--blue);color:#fff;}
-.nb-cart-wrap .nb-icon:hover{background:var(--blue2);}
 
 /* ── ADMIN DASHBOARD ── */
 .dc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .dc-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh0)}
 .dc-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
 .dc-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dc-blue{background:var(--blue3);color:var(--blue)}.dc-green{background:#DCFCE7;color:#15803D}.dc-amber{background:#FEF3C7;color:#B45309}.dc-dark{background:#E2E8F0;color:#0F172A}
+.dc-blue{background:var(--blue3);color:var(--blue)}.dc-green{background:#DCFCE7;color:#15803D}.dc-amber{background:#FEF3C7;color:#B45309}.dc-dark{background:#E2E8F0;color:#0A0A0A}
 .dc-lab{font-size:.66rem;color:var(--gray);font-weight:600}
 .dc-val{font-size:1.25rem;font-weight:800;color:var(--black);line-height:1.2}
 .dc-sub{font-size:.62rem;color:var(--gray2)}
@@ -1983,7 +1809,7 @@ body.gt-fsm-lock{width:100%;}
 .pd-cam-btn .pd-cb-ic{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pd-cam-btn b{display:block;font-size:.8rem;font-weight:700}
 .pd-cam-btn small{display:block;font-size:.68rem;color:var(--gray);margin-top:1px}
-#pdm{display:none;position:fixed;inset:0;z-index:3600;background:#0B1220;flex-direction:column;font-family:var(--ff);color:#fff}
+#pdm{display:none;position:fixed;inset:0;z-index:3600;background:#000000;flex-direction:column;font-family:var(--ff);color:#fff}
 #pdm.on{display:flex}
 .pdm-h{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--blue);flex-shrink:0}
 .pdm-h button{background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -2006,7 +1832,7 @@ body.gt-fsm-lock{width:100%;}
 .pdm-h1.mid::after{background:#fff;width:12px;height:12px;border-color:var(--gold)}
 .pdm-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pdm-lbl{position:absolute;transform:translate(-50%,-135%);background:var(--gold);color:#fff;font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:10px;pointer-events:none;white-space:nowrap}
-.pdm-foot{flex-shrink:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#101A2E}
+.pdm-foot{flex-shrink:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#0A0A0A}
 .pdm-tip{display:flex;gap:8px;font-size:.76rem;line-height:1.5;color:#D5DBE6;margin-bottom:10px}
 .pdm-tip svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--gold)}
 .pdm-btns{display:flex;gap:8px}
@@ -2020,10 +1846,10 @@ body.gt-fsm-lock{width:100%;}
 .pdm-res .big small{font-size:.9rem;font-weight:600;color:#B8C2D3;margin-left:3px}
 .pdm-res .sp{margin-top:6px;font-size:.84rem;color:#E8ECF3}
 .pdm-badge{display:inline-block;margin-top:8px;background:#FFE9B8;color:#6B4A00;font-size:.66rem;font-weight:800;padding:3px 10px;border-radius:12px}
-.pdm-stat{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;background:rgba(15,23,42,.82);color:#fff;font-size:.74rem;font-weight:700;padding:8px 10px;border-radius:10px}
+.pdm-stat{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;background:rgba(0,0,0,.82);color:#fff;font-size:.74rem;font-weight:700;padding:8px 10px;border-radius:10px}
 .pdm-stat.ok{background:#16A34A}
 .pdm-stat.bad{background:rgba(185,28,28,.9)}
-.pdm-flip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.75);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 10px;font-size:.66rem;font-weight:700;font-family:var(--ff);cursor:pointer}
+.pdm-flip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.75);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 10px;font-size:.66rem;font-weight:700;font-family:var(--ff);cursor:pointer}
 .pdm-flip svg{width:14px;height:14px}
 .pdm-cap.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
 .pdm-msg{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);text-align:center;background:rgba(0,0,0,.75);padding:16px;border-radius:12px;font-size:.84rem;line-height:1.6}
@@ -2046,7 +1872,7 @@ const ST={
     contact:{returnPolicy:'',careInstructions:'',warrantyTerms:''}
   },
   facebookQrUrl:null,websiteQrUrl:null},
-  cur:{},user:null,adminLoggedIn:false,_si:0,_st:null,_bnav:'home',cart:[]
+  cur:{},user:null,adminLoggedIn:false,_bnav:'home',cart:[]
 };
 const CL={'sunglass-gents':'Gents Sunglass','sunglass-ladies':'Ladies Sunglass','sunglass-baby':'Baby Sunglass','power-gents':'Gents Frame','power-ladies':'Ladies Frame','power-baby':'Baby Frame','watch-gents':'Gents Watch','watch-ladies':'Ladies Watch','watch-kids':'Kids Watch','contact-contact':'Contact Lens','accessory-accessory':'Accessories'};
 const LINK_CATS=[{k:'sunglass-gents',l:'Gents Sunglass'},{k:'sunglass-ladies',l:'Ladies Sunglass'},{k:'sunglass-baby',l:'Baby Sunglass'},{k:'power-gents',l:'Gents Frame'},{k:'power-ladies',l:'Ladies Frame'},{k:'power-baby',l:'Baby Frame'},{k:'watch-gents',l:'Gents Watch'},{k:'watch-ladies',l:'Ladies Watch'},{k:'watch-kids',l:'Kids Watch'},{k:'contact-contact',l:'Contact Lens'}];
@@ -2057,13 +1883,13 @@ function szHTMLCard(sz){
   const{lens:l=52,bridge:b=18,temple:t=140}=sz;
   return`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px 6px 7px;margin:5px 0;text-align:center">
     <svg width="100" height="38" viewBox="0 0 130 52" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 5px">
-      <line x1="0" y1="16" x2="14" y2="22" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
-      <rect x="14" y="8" width="42" height="30" rx="12" stroke="#0F172A" stroke-width="2.5" fill="rgba(15,23,42,0.08)"/>
-      <path d="M56 23 Q65 18 74 23" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <rect x="74" y="8" width="42" height="30" rx="12" stroke="#0F172A" stroke-width="2.5" fill="rgba(15,23,42,0.08)"/>
-      <line x1="116" y1="22" x2="130" y2="16" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
-      <text x="35" y="29" text-anchor="middle" font-size="11" fill="#0F172A" font-family="Inter,sans-serif" font-weight="700">${l}</text>
-      <text x="95" y="29" text-anchor="middle" font-size="11" fill="#0F172A" font-family="Inter,sans-serif" font-weight="700">${l}</text>
+      <line x1="0" y1="16" x2="14" y2="22" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="14" y="8" width="42" height="30" rx="12" stroke="#0A0A0A" stroke-width="2.5" fill="rgba(0,0,0,0.08)"/>
+      <path d="M56 23 Q65 18 74 23" stroke="#0A0A0A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="74" y="8" width="42" height="30" rx="12" stroke="#0A0A0A" stroke-width="2.5" fill="rgba(0,0,0,0.08)"/>
+      <line x1="116" y1="22" x2="130" y2="16" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="35" y="29" text-anchor="middle" font-size="11" fill="#0A0A0A" font-family="Inter,sans-serif" font-weight="700">${l}</text>
+      <text x="95" y="29" text-anchor="middle" font-size="11" fill="#0A0A0A" font-family="Inter,sans-serif" font-weight="700">${l}</text>
       <text x="65" y="17" text-anchor="middle" font-size="8" fill="#6B7280" font-family="Inter,sans-serif">${b}</text>
     </svg>
     <div style="display:flex;justify-content:center;gap:0">
@@ -2128,12 +1954,6 @@ function frameMeasurementsHTML(p){
 /* ব্যানার ডেটা দুই ধরনের হতে পারে — পুরনো সাদা স্ট্রিং (শুধু ছবির URL) অথবা নতুন অবজেক্ট
    {img, btnText, linkType, linkValue} — CTA বাটন সহ। দুটোই সাপোর্ট করা হয়েছে। */
 function bannerImg(b){return typeof b==='string'?b:(b&&b.img)||'';}
-function bannerBtnHtml(b,i){
-  if(!b||typeof b==='string')return'';
-  if(!b.btnText||!b.linkType||b.linkType==='none')return'';
-  if(!b.linkValue)return'';
-  return `<button class="sld-btn on" onclick="goBannerLink(${i})">${b.btnText}<svg><use href="#ic-chevron-right"/></svg></button>`;
-}
 window.goBannerLink=function(i){
   const b=ST.banners[i];if(!b||typeof b==='string')return;
   if(b.linkType==='category'&&b.linkValue){
@@ -2147,35 +1967,38 @@ window.goBannerLink=function(i){
     else{window.location.href=b.linkValue;}
   }
 };
-function initSlider(){
-  const w=document.getElementById('hslider');if(!w)return;
-  if(!ST.banners.length){w.style.display='none';return;}
+function renderHero(){
+  const w=document.getElementById('hero');if(!w)return;
+  const b=(ST.banners||[])[0];const img=bannerImg(b);
+  if(!img){w.style.display='none';w.innerHTML='';return;}
+  const st=ST.settings||{};
+  const eb=st.heroEyebrow!==undefined?st.heroEyebrow:'Premium Eyewear';
+  const tt=st.heroTitle!==undefined?st.heroTitle:'Find your perfect frame.';
+  const hasBtn=b&&typeof b==='object'&&b.btnText&&b.linkType&&b.linkType!=='none'&&b.linkValue;
+  const btn=hasBtn?`<button class="hero-btn" onclick="goBannerLink(0)">${escHtml(b.btnText)}<i><svg class="is"><use href="#ic-chevron-right"/></svg></i></button>`:'';
+  const src=(window.cldUrl&&/^https?:/i.test(img))?window.cldUrl(img,1400):img;
   w.style.display='';
-  w.innerHTML=ST.banners.map((b,i)=>`<div class="slide ${i===0?'active':''}" id="sl${i}"><img src="${bannerImg(b)}" alt="Banner" loading="${i===0?'eager':'lazy'}">${bannerBtnHtml(b,i)}</div>`).join('')+
-  `<div class="sarr-wrap"><button class="sarr" onclick="mvSlide(-1)"><svg class="is"><use href="#ic-chevron-left"/></svg></button><button class="sarr" onclick="mvSlide(1)"><svg class="is"><use href="#ic-chevron-right"/></svg></button></div>
-  <div class="sdots">${ST.banners.map((_,i)=>`<button class="sdot ${i===0?'on':''}" onclick="goSl(${i})"></button>`).join('')}</div>`;
-  startSlider();
-  if(!w._gtBound){
-    w._gtBound=true;let x0=null,y0=null;
-    w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearInterval(ST._st);},{passive:true});
-    w.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)mvSlide(dx<0?1:-1);else startSlider();},{passive:true});
-    w.addEventListener('mouseenter',()=>clearInterval(ST._st));
-    w.addEventListener('mouseleave',startSlider);
-  }
+  w.innerHTML=`<img src="${escHtml(src)}" alt="" fetchpriority="high">`+((eb||tt||btn)?`<div class="hero-txt">${eb?`<span class="hero-eyebrow">${escHtml(eb)}</span>`:''}${tt?`<h1 class="hero-title">${escHtml(tt).replace(/\n/g,'<br>')}</h1>`:''}${btn}</div>`:'');
 }
-function renderHeroChips(){
+window.renderHero=renderHero;
+function renderCatTiles(){
   if(window.renderFooterExtras)try{renderFooterExtras();}catch(e){}
-  const el=document.getElementById('heroChips');if(!el)return;
+  const sec=document.getElementById('catTiles'),el=document.getElementById('catRow');if(!sec||!el)return;
   const cats=(ST.categories||[]).filter(c=>c&&c.key&&c.label);
-  if(!cats.length){el.style.display='none';return;}
-  el.style.display='';
-  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  el.innerHTML=cats.map(c=>`<button class="hero-chip" onclick="filterCat('${String(c.key).replace(/'/g,"\\'")}','all')"><svg><use href="#ic-glasses"/></svg>${esc(c.label)}</button>`).join('');
+  if(!cats.length){sec.style.display='none';return;}
+  sec.style.display='';
+  const ico=c=>{const k=String(c.key).toLowerCase();if(c.icon)return String(c.icon).replace(/^#?/,'#');if(/watch/.test(k))return '#ic-watch';if(/lens|contact/.test(k))return '#ic-eye';return '#ic-glasses';};
+  el.innerHTML=cats.map(c=>`<button class="cat-tile" onclick="filterCat('${String(c.key).replace(/'/g,"\\'")}','all')"><i><svg class="is"><use href="${escHtml(ico(c))}"/></svg></i><span>${escHtml(c.label)}</span></button>`).join('');
 }
-window.renderHeroChips=renderHeroChips;
-function startSlider(){clearInterval(ST._st);ST._st=setInterval(()=>mvSlide(1),4500);}
-window.mvSlide=function(d){const n=ST.banners.length;ST._si=(ST._si+d+n)%n;goSl(ST._si);};
-window.goSl=function(i){ST._si=i;document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('active',j===i));document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on',j===i));startSlider();};
+window.renderCatTiles=renderCatTiles;
+window.toggleSearch=function(force){
+  const bar=document.getElementById('search-bar-main'),inp=document.getElementById('search-input-main');if(!bar)return;
+  const open=force===undefined?!bar.classList.contains('open'):!!force;
+  bar.classList.toggle('open',open);
+  if(open){setTimeout(()=>{if(inp)inp.focus();},260);}
+  else{if(inp){if(inp.value){inp.value='';doSearch('');}inp.blur();}}
+  setTimeout(()=>{syncNavbarSpacer();},300);
+};
 
 // ── SCROLL-REVEAL OBSERVER ──
 // পেজের যেকোনো .reveal-sec উপাদান ভিউপোর্টে আসা মাত্র .reveal-in যোগ করে হালকা fade+slide-up
@@ -2198,7 +2021,7 @@ window.initRevealObserver=function(){
 
 // ── SHOP BY BRAND ROW (homepage) ──
 function renderBrandRow(){
-  renderHeroChips();
+  renderCatTiles();
   const sec=document.getElementById('brandSec');const row=document.getElementById('brandRow');
   if(!sec||!row)return;
   if(!ST.brands||!ST.brands.length){sec.style.display='none';return;}
@@ -2246,7 +2069,6 @@ function setBNav(tab){
 window.bnClick=function(tab){
   if(tab==='home'){filterCat('all','all');setBNav('home');}
   else if(tab==='shop'){toggleMenu();setBNav('home');}
-  else if(tab==='reviews'){openReviews();}
   else if(tab==='cart'){openCart();}
   else if(tab==='account'){openAcc();}
 };
@@ -2702,32 +2524,17 @@ function renderPM(p){
       <div class="nb-marquee-track" id="nb-marquee-track-pm"></div>
     </div>
     <div class="navbar-top">
-      <button class="nb-icon" onclick="closePM()" aria-label="Home" title="Home">
-        <svg class="is"><use href="#ic-home"/></svg>
-      </button>
-      <a href="#" class="nb-logo" onclick="closePM();return false;">
-        <span class="nb-logo-dot js-nb-dot"></span>
-        <span class="brand-font js-nb-logo-text">GLASTIME</span>
-        <img class="js-nb-logo-img" src="" alt="GLASTIME" style="display:none;max-height:36px;object-fit:contain;transition:.2s;">
-        <span class="nb-logo-dot js-nb-dot"></span>
-      </a>
-      <div class="nb-cart-wrap nb-pm-cart-wrap">
-        <button class="nb-icon" onclick="openCart()" style="position:relative">
-          <svg class="is"><use href="#ic-cart"/></svg>
-          <span class="js-cart-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:15px;height:15px;font-size:.5rem;font-weight:800;place-items:center;border:2px solid #fff;line-height:13px;text-align:center">0</span>
-        </button>
+      <div class="nbx-side nbx-l">
+        <button class="nb-icon" onclick="closePM()" aria-label="Home" title="Home"><svg class="is"><use href="#ic-home"/></svg></button>
+        <button class="nb-icon" onclick="closePM();setTimeout(()=>toggleSearch(true),80)" aria-label="Search"><svg class="is"><use href="#ic-search"/></svg></button>
       </div>
-      <button class="nb-icon nb-desktop-only nb-reviews-btn" onclick="openReviews()" aria-label="Reviews" title="Reviews">
-        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="13" y2="13"/></svg>
-      </button>
-      <button class="nb-icon nb-desktop-only nb-account-btn" onclick="openAcc()" aria-label="Account" title="Account">
-        <svg class="is"><use href="#ic-user"/></svg>
-      </button>
-      <div class="search-bar">
-        <div class="search-bar-inner">
-          <span class="sb-icon"><svg class="is"><use href="#ic-search"/></svg></span>
-          <input type="text" placeholder="Search" onfocus="closePM()" oninput="doSearch(this.value)" autocomplete="off">
-        </div>
+      <a href="#" class="nb-logo" onclick="closePM();return false;">
+        <span class="brand-font js-nb-logo-text">GLASTIME</span>
+        <img class="js-nb-logo-img" src="" alt="GLASTIME" style="display:none;object-fit:contain;transition:.2s;">
+      </a>
+      <div class="nbx-side nbx-r">
+        <button class="nb-icon" onclick="openAcc()" aria-label="Account"><svg class="is"><use href="#ic-user"/></svg></button>
+        <button class="nb-icon" onclick="openCart()" aria-label="Cart"><svg class="is"><use href="#ic-cart"/></svg><span class="js-cart-badge" style="display:none">0</span></button>
       </div>
     </div>
   </div>
@@ -2742,7 +2549,7 @@ function renderPM(p){
         <div class="pm-thumbs" id="pm-thumbs-${p.id}" style="${imgs.length>1?'':'display:none'}">${pmThumbsHTML(p,imgs)}</div>
 
         ${(p.tryOnPng&&p.tryOnPng!=='null'&&p.category!=='watch')?`<div style="padding:10px 14px 10px">
-          <button onclick="openTryOn('${p.id}')" style="width:100%;padding:11px 16px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--ff);font-weight:700;font-size:.84rem;letter-spacing:.3px;box-shadow:0 4px 14px rgba(10,22,40,.3);transition:.2s">
+          <button onclick="openTryOn('${p.id}')" style="width:100%;padding:11px 16px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--ff);font-weight:700;font-size:.84rem;letter-spacing:.3px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:.2s">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M2 15s0-4 4-4h12c4 0 4 4 4 4"/><line x1="10" y1="15" x2="14" y2="15"/></svg>
             Try It On
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -2823,57 +2630,7 @@ function renderPM(p){
            যাতে দুই পেজের ফুটার স্টাইল সবসময় একইরকম থাকে (ভবিষ্যতে কোনো একটায় পরিবর্তন করলে
            দুই জায়গাতেই এক সাথে প্রতিফলিত হবে) — spans full width beneath both columns on desktop -->
       <div class="pm-footer-block">
-        <footer style="border-radius:var(--r);overflow:hidden">
-          <div class="footer-services">
-            <div class="fs-item" onclick="openFsInfo('shipping')">
-              <div class="fs-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
-              <div><div class="fs-title">Fast Shipping</div><div class="fs-sub">Delivery within<br>2-4 days</div></div>
-            </div>
-            <div class="fs-item" onclick="openFsInfo('payment')">
-              <div class="fs-icon"><svg class="is"><use href="#ic-lock"/></svg></div>
-              <div><div class="fs-title">Secure Payment</div><div class="fs-sub">100% Secure Payment</div></div>
-            </div>
-            <div class="fs-item" onclick="openFsInfo('support')">
-              <div class="fs-icon"><svg class="is"><use href="#ic-headset"/></svg></div>
-              <div><div class="fs-title">24/7 Support</div><div class="fs-sub">We're always<br>here to help</div></div>
-            </div>
-            <div class="fs-item" onclick="openFsInfo('genuine')">
-              <div class="fs-icon"><svg class="is"><use href="#ic-shield"/></svg></div>
-              <div><div class="fs-title">100% Genuine</div><div class="fs-sub">Guaranteed<br>Original Products</div></div>
-            </div>
-          </div>
-          <div class="ft-main">
-      <div class="ft-brand">
-        <span class="footer-brand brand-font js-light-logo-text">GLASTIME</span>
-        <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:30px;object-fit:contain;margin:0 0 6px">
-        <div class="fph">
-          <svg class="is" style="color:rgba(255,255,255,.6)"><use href="#ic-phone"/></svg>
-          <a href="tel:+880${ST.settings.contactNumber}">${ST.settings.contactNumber}</a>
-        </div>
-        <div class="footer-social js-footer-social"></div>
-      </div>
-      <div class="ft-col">
-        <h4>Shop</h4>
-        <div class="js-footer-cats"></div>
-      </div>
-      <div class="ft-col">
-        <h4>Help</h4>
-        <button type="button" onclick="ftNav('track')">Track Order</button>
-        <button type="button" onclick="ftNav('acc')">My Account</button>
-        <button type="button" onclick="ftNav('cart')">Cart</button>
-        <button type="button" onclick="ftNav('reviews')">Customer Reviews</button>
-      </div>
-      <div class="ft-col ft-contact-col">
-        <h4>Contact</h4>
-        <div class="footer-contact js-footer-contact"></div>
-      </div>
-    </div>
-    <div class="footer-extra ft-extra">
-      <div class="footer-map js-footer-map"></div>
-      <div class="footer-payment js-footer-payment"></div>
-    </div>
-    <div class="ft-bottom"><small>© 2026 <span class="brand-font">GLASTIME</span>. All rights reserved.</small></div>
-  </footer>
+        <footer class="gt-ft" style="border-radius:var(--r);margin-top:0">${gtFooterInner()}</footer>
       </div>
     </div>
   </div>`;
@@ -3158,7 +2915,7 @@ function hiPage(){
   // rec is only a suggestion badge, never auto-selected
   setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('rx')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Lens Index</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
 <div class="dbody">
-  ${hasRx?`<div style="background:linear-gradient(135deg,var(--navy),#1E293B);border-radius:var(--r);padding:14px;margin-bottom:14px;color:#fff">
+  ${hasRx?`<div style="background:linear-gradient(135deg,var(--navy),#1F1F1F);border-radius:var(--r);padding:14px;margin-bottom:14px;color:#fff">
     <div style="font-size:.78rem;font-weight:600;margin-bottom:4px;opacity:.8">Your Power</div>
     <div style="font-size:1.4rem;font-weight:800">±${mp.toFixed(2)}</div>
     ${rec?`<div style="font-size:.72rem;margin-top:4px;opacity:.75">Recommended: <strong>Index ${recLabel[rec]}</strong></div>`:''}
@@ -3409,7 +3166,7 @@ function showAdvancePay(kind,amount,tot){
     <div style="font-size:.72rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Amount</div>
     <div style="font-size:1.15rem;font-weight:800;color:var(--blue)">৳${amount.toLocaleString()}</div>
   </div>
-  <div class="af2"><label>Transaction ID</label><input class="fi" id="adv-txid" style="box-shadow:0 0 0 3px rgba(15,23,42,.15);border-color:var(--blue)"></div>
+  <div class="af2"><label>Transaction ID</label><input class="fi" id="adv-txid" style="box-shadow:0 0 0 3px rgba(0,0,0,.15);border-color:var(--blue)"></div>
   <button class="bcnf ord-cta" onclick="finalizeOrderWithAdvance('${kind}',${tot},${amount})"><svg class="is"><use href="#ic-check"/></svg> Confirm Order</button>
 </div>`);
 }
@@ -3694,7 +3451,7 @@ window.doTrackOrder=async function(){
   }
   if(!orders.length){res.innerHTML=`<div style="text-align:center;padding:30px;color:var(--gray);font-size:.84rem"><svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg><p style="margin-top:10px">No orders found for this number</p></div>`;return;}
   orders.sort((a,b)=>(toJSDate(b.createdAt)?.getTime()||0)-(toJSDate(a.createdAt)?.getTime()||0));
-  const stColors={pending:'#d97706',processing:'#0F172A',shipped:'#7c3aed',delivered:'#16A34A'};
+  const stColors={pending:'#d97706',processing:'#0A0A0A',shipped:'#7c3aed',delivered:'#16A34A'};
   const stBg={pending:'#fef9ee',processing:'#E7E9EC',shipped:'#f3e8ff',delivered:'#DCFCE7'};
   const stLabel={pending:'Pending',processing:'Processing',shipped:'Shipped',delivered:'Delivered'};
   const stSteps=['pending','processing','shipped','delivered'];
@@ -4796,7 +4553,7 @@ function printLogoHTML(maxHeight){
   const url=ST.settings&&ST.settings.logoUrl;
   const scale=(ST.settings&&ST.settings.logoScale||100)/100;
   if(url)return `<img src="${url}" style="height:${maxHeight}px;max-width:200px;object-fit:contain;transform:scale(${scale});transform-origin:left center">`;
-  return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#0F172A">GLASTIME</div>`;
+  return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#0A0A0A">GLASTIME</div>`;
 }
 // Light/white variant — same idea but pulls the footer's white logo (Settings → Light Logo), for
 // use on the dark gradient sticker background where the regular (dark) logo wouldn't be visible.
@@ -4897,7 +4654,7 @@ function gtQrDataUrl(text){
     loadQRGen(()=>{
       try{
         const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(d);
-        new QRCode(d,{text:text,width:320,height:320,colorDark:'#0F172A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+        new QRCode(d,{text:text,width:320,height:320,colorDark:'#0A0A0A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
         setTimeout(()=>{const c=d.querySelector('canvas'),i=d.querySelector('img');
           const u=c?c.toDataURL('image/png'):(i&&i.src&&i.src.indexOf('data:')===0?i.src:'');d.remove();fin(u);},250);
       }catch(e){fin('');}
@@ -5206,7 +4963,7 @@ window.printOrderSheet=function(id){
 <title>Order Sheet — ${o.id} — GLASTIME</title>
 <style>
 :root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
---navy:#0F172A;--black:#0F172A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
+--navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
 --red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 body{font-family:'Inter',system-ui,sans-serif;padding:28px;color:var(--black);max-width:760px;margin:0 auto;background:#fff;}
@@ -5312,7 +5069,7 @@ window.printBulkOrderSheets=function(){
 <title>Order Sheets (${orders.length}) — GLASTIME</title>
 <style>
 :root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
---navy:#0F172A;--black:#0F172A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
+--navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
 --red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 body{font-family:'Inter',system-ui,sans-serif;padding:16px;color:var(--black);background:#fff;}
@@ -6869,7 +6626,7 @@ function applyMenuBg() {
   if(!sm) return;
   const url = ST.settings.menuBgUrl;
   if(url) {
-    sm.style.backgroundImage = `linear-gradient(rgba(10,22,40,.62),rgba(10,22,40,.74)),url('${url}')`;
+    sm.style.backgroundImage = `linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.74)),url('${url}')`;
     sm.style.backgroundSize = 'cover';
     sm.style.backgroundPosition = 'center';
     sm.style.backgroundRepeat = 'no-repeat';
@@ -7162,7 +6919,7 @@ window.genQR=function(){
   document.getElementById('qr-pct-label').textContent='Discount: '+pct+'%';
   loadQRGen(()=>{
     try{
-      new QRCode(wrap,{text:code,width:160,height:160,colorDark:'#0F172A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+      new QRCode(wrap,{text:code,width:160,height:160,colorDark:'#0A0A0A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
     }catch(e){showToast('QR তৈরিতে সমস্যা','warn');return;}
     // QRCode renders asynchronously — grab dataUrl after short delay
     setTimeout(()=>{
@@ -7392,7 +7149,6 @@ function applyLogo(){
     }
   });
   document.querySelectorAll('.js-nb-logo-text').forEach(txt=>{txt.style.display=url?'none':'';});
-  document.querySelectorAll('.js-nb-dot').forEach(dot=>{dot.style.display=url?'none':'';});
 }
 // Light/white logo variant — for dark or bright backgrounds where the main
 // (blue) navbar logo wouldn't be visible: side menu header, footer, intro
@@ -7647,7 +7403,7 @@ function laSettings(){
 window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getElementById('sdc').value;ST.settings.deliveryEnabled=document.getElementById('sde').checked;ST.settings.contactNumber=document.getElementById('sct').value;ST.settings.bkashNumber=(document.getElementById('sbkn')?.value||'').trim();ST.settings.nagadNumber=(document.getElementById('sngn')?.value||'').trim();
   // নোট: Return/Care/Warranty টেক্সট এখন Categories ট্যাব থেকে ম্যানেজ হয় (per-category .policy field),
   // তাই এখানে আর policyGroups টেক্সটবক্স রিড করা হয় না — আগের ডেটা (legacy fallback হিসেবে) অক্ষতই থাকে।
-  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};const fc=document.getElementById('fct');if(fc)fc.textContent=ST.settings.contactNumber;
+  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};
   const sane=document.getElementById('sane');if(sane)ST.settings.announcementEnabled=sane.checked;
   const sant=document.getElementById('sant');if(sant)ST.settings.announcementText=sant.value.trim();
   const dc=document.getElementById('set-disc-code');
@@ -7722,12 +7478,26 @@ function laSocialLinksAdmin(){
    now appears on both the homepage footer AND the product-details
    page footer — one settings save updates every instance on screen. ── */
 
+window.gtFooterInner=function(){return `<div class="gf-glow"></div><svg class="gf-mark"><use href="#ic-glasses"/></svg>
+<div class="gf-wrap">
+  <div class="gf-cols">
+    <div class="gf-col"><h4>Shop</h4><div class="js-footer-cats"></div></div>
+    <div class="gf-col"><h4>Help</h4>
+      <button type="button" onclick="ftNav('track')">Track Order</button>
+      <button type="button" onclick="ftNav('acc')">My Account</button>
+      <button type="button" onclick="ftNav('cart')">Cart</button>
+    </div>
+  </div>
+  <div class="gf-sec"><h4>Follow us</h4><div class="footer-social js-footer-social"></div></div>
+  <div class="gf-sec"><h4>Contact</h4><div class="gf-box"><div class="footer-contact js-footer-contact"></div><div class="footer-map js-footer-map"></div></div></div>
+</div>
+<div class="gf-bottom"><small>© 2026 <span class="brand-font">GLASTIME</span>. All rights reserved.</small><span class="gf-pill footer-tagline"></span></div>`;};
+window.renderFooterShell=function(){const f=document.getElementById('main-footer');if(f&&!f.dataset.on){f.innerHTML=gtFooterInner();f.dataset.on='1';}};
 window.ftNav=function(k){
   const pm=document.getElementById('pm');if(pm&&pm.style.display==='flex'&&window.closePM)closePM();
   if(k==='track')openTrackOrder&&openTrackOrder();
   else if(k==='acc')openAcc();
   else if(k==='cart')openCart();
-  else if(k==='reviews')openReviews();
 };
 window.ftCat=function(key){
   const pm=document.getElementById('pm');if(pm&&pm.style.display==='flex'&&window.closePM)closePM();
@@ -7741,6 +7511,7 @@ function mapsLinkFromSetting(v){
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);
 }
 function renderFooterExtras(){
+  renderFooterShell();
   const s=ST.settings||{};
   document.querySelectorAll('.js-footer-cats').forEach(b=>{
     const cats=(ST.categories||[]).filter(c=>c&&c.key&&c.label);
@@ -7763,9 +7534,10 @@ function renderFooterExtras(){
       if(!v.url)return;
       const href=socialHref(pl.key,v.url);
       const inner=(pl.icon?`<svg class="ix"><use href="#${pl.icon}"/></svg>`:`<svg class="ix"><use href="#ic-${pl.key}"/></svg>`);
-      sh+=`<a href="${escHtml(href)}" target="_blank" rel="noopener" class="fs-ic" aria-label="${pl.label}">${inner}</a>`;
+      sh+=`<a href="${escHtml(href)}" target="_blank" rel="noopener" class="gf-link" aria-label="${pl.label}">${inner}<span>${pl.label}</span><svg class="gf-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>`;
     });
     sb.innerHTML=sh;sb.style.display=sh?'flex':'none';
+    const gs=sb.closest('.gf-sec');if(gs)gs.style.display=sh?'':'none';
   });
   document.querySelectorAll('.js-footer-map').forEach(mb=>{
     // লাইভ ম্যাপ বাদ — এখন অ্যাডমিনের আপলোড করা ছবি (ম্যাপের একই সাইজে) + ডান নিচে ছোট
@@ -7776,9 +7548,9 @@ function renderFooterExtras(){
       mb.style.display='block';
     }else{mb.innerHTML='';mb.style.display='none';}
   });
-  document.querySelectorAll('.js-footer-payment').forEach(pb=>{
-    pb.innerHTML='';
-    pb.style.display='none';
+  document.querySelectorAll('.gf-box').forEach(bx=>{
+    const has=[...bx.children].some(c=>c.style.display&&c.style.display!=='none'&&c.innerHTML.trim());
+    if(bx.parentElement)bx.parentElement.style.display=has?'':'none';
   });
 }
 /* ─── ব্যানার কার্ড: ছবি + বাটনের লেখা/লিংক কনফিগ ─── */
@@ -7828,7 +7600,31 @@ function banCardHtml(b,i){
     <button class="ban-save-btn" onclick="saveBannerBtn(${i})">বাটন সেভ করুন</button>
   </div>`;
 }
-function laBanners(){const c=document.getElementById('bths2');if(!c)return;c.innerHTML=ST.banners.map((b,i)=>banCardHtml(b,i)).join('');}
+function laBanners(){
+  const c=document.getElementById('bths2');
+  const st=ST.settings||{};
+  const e1=document.getElementById('hero-eyebrow');if(e1)e1.value=st.heroEyebrow!==undefined?st.heroEyebrow:'Premium Eyewear';
+  const e2=document.getElementById('hero-title');if(e2)e2.value=st.heroTitle!==undefined?st.heroTitle:'Find your perfect frame.';
+  if(!c)return;
+  const list=ST.banners||[];
+  let html=list.length?banCardHtml(list[0],0):'<div class="ae">এখনো কোনো Hero ছবি নেই — উপরে আপলোড করুন</div>';
+  if(list.length>1)html+=`<div style="margin-top:10px;padding:10px;border:1px dashed var(--border2);border-radius:var(--r2);font-size:.74rem;color:var(--gray)">পুরনো স্লাইডারের আরও ${list.length-1}টা ছবি জমা আছে, যেগুলো আর দেখানো হয় না।<br><button class="ban-save-btn" style="margin-top:8px;background:var(--red)" onclick="trimExtraBanners()">বাড়তি ${list.length-1}টা ছবি মুছুন</button></div>`;
+  c.innerHTML=html;
+}
+window.trimExtraBanners=async function(){
+  if(!confirm('বাড়তি ছবিগুলো মুছে ফেলবেন? Hero ছবিটা থাকবে।'))return;
+  (ST.banners||[]).slice(1).forEach(b=>{if(window.logDeletedMedia)window.logDeletedMedia(bannerImg(b));});
+  ST.banners=(ST.banners||[]).slice(0,1);
+  laBanners();
+  if(window.saveBannersToFirebase)await window.saveBannersToFirebase(ST.banners);
+  showToast('বাড়তি ছবি মুছে গেছে','ok');
+};
+window.saveHeroText=async function(){
+  ST.settings.heroEyebrow=(document.getElementById('hero-eyebrow')?.value||'').trim();
+  ST.settings.heroTitle=(document.getElementById('hero-title')?.value||'').trim();
+  let ok=true;if(window.saveSettingsToFirebase)ok=await window.saveSettingsToFirebase(ST.settings);
+  renderHero();showToast(ok?'Hero লেখা সেভ হয়েছে':'সেভ ব্যর্থ — ইন্টারনেট চেক করুন',ok?'ok':'warn');
+};
 window.onBanLinkTypeChange=function(i){
   const lt=document.getElementById('ban-ltype-'+i).value;
   const fieldWrap=document.getElementById('ban-lval-field-'+i);
@@ -7849,11 +7645,24 @@ window.saveBannerBtn=async function(i){
     ST.banners[i]={img,btnText,linkType,linkValue};
   }
   if(window.saveBannersToFirebase)await window.saveBannersToFirebase(ST.banners);
-  initSlider();
+  renderHero();
   showToast('ব্যানার বাটন সেভ হয়েছে!','ok');
 };
-window.delBanner=async function(i){if(window.logDeletedMedia)window.logDeletedMedia(bannerImg(ST.banners[i]));ST.banners.splice(i,1);laBanners();initSlider();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner removed','ok');};
-window.addBanner=async function(files){showToast('Banner আপলোড হচ্ছে...','ok');for(const f of Array.from(files)){let url=null;if(window.uploadToCloudinary){url=await window.uploadToCloudinary(f,'glastime/banners');}if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}ST.banners.push(url);}laBanners();initSlider();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner saved!','ok');};
+window.delBanner=async function(i){if(window.logDeletedMedia)window.logDeletedMedia(bannerImg(ST.banners[i]));ST.banners.splice(i,1);laBanners();renderHero();if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}showToast('Banner removed','ok');};
+window.addBanner=async function(files){
+  const f=files&&files[0];if(!f)return;
+  showToast('Hero ছবি আপলোড হচ্ছে...','ok');
+  let url=null;
+  if(window.uploadToCloudinary){url=await window.uploadToCloudinary(f,'glastime/banners');}
+  if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}
+  const old=(ST.banners||[])[0];
+  const keep=(old&&typeof old==='object')?{btnText:old.btnText||'',linkType:old.linkType||'none',linkValue:old.linkValue||''}:{btnText:'',linkType:'none',linkValue:''};
+  (ST.banners||[]).forEach(b=>{if(window.logDeletedMedia)window.logDeletedMedia(bannerImg(b));});
+  ST.banners=[Object.assign({img:url},keep)];
+  laBanners();renderHero();
+  if(window.saveBannersToFirebase){await window.saveBannersToFirebase(ST.banners);}
+  showToast('Hero ছবি সেভ হয়েছে!','ok');
+};
 
 // ── FACEBOOK/META CATALOG FEED EXPORT ──
 window.exportProductFeedCSV=function(){
@@ -8686,7 +8495,7 @@ function openProductFromURL(){
   }catch(e){}
 }
 window.addEventListener('DOMContentLoaded',()=>{
-  initSlider();renderBrandRow();renderProducts();handleHash();
+  renderHero();renderBrandRow();renderProducts();handleHash();
   if(window.syncNavbarSpacer)syncNavbarSpacer();
   if(window.initRevealObserver)window.initRevealObserver();
   // Load everything from Firebase
@@ -8694,7 +8503,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     // Load settings
     if(window.loadSettingsFromFirebase){
       const s=await window.loadSettingsFromFirebase();
-      if(s){delete s.adminPassword;Object.assign(ST.settings,s);const fc=document.getElementById('fct');if(fc)fc.textContent=ST.settings.contactNumber;applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
+      if(s){delete s.adminPassword;Object.assign(ST.settings,s);applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderHero();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
         // If the admin panel is already open (e.g. page was refreshed while inside it and the
         // Firebase session auto-restored), the settings/logo forms may have already been
         // populated from default values BEFORE this data arrived. Re-populate them now so
@@ -8737,7 +8546,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       const fbBanners=await window.loadBannersFromFirebase();
       if(fbBanners&&fbBanners.length>0){
         ST.banners=fbBanners;
-        initSlider();
+        renderHero();
         if(window.laBanners && document.getElementById('ap') && document.getElementById('ap').style.display==='block'){laBanners();}
       }
     }
@@ -8809,7 +8618,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     // Fallback: show after 1.5s even if Firebase slow
     setTimeout(()=>{document.body.classList.remove('gt-loading');document.body.classList.add('gt-ready');},1500);
   }
-  const fc=document.getElementById('fct');if(fc)fc.textContent=ST.settings.contactNumber;
+  
   setBNav('home');window._navStack=[];window._histDepth=0;history.replaceState({gtLayer:'home'},'','');
 });
 </script>
@@ -8844,37 +8653,23 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="nb-marquee-track" id="nb-marquee-track-main"></div>
     </div>
     <div class="navbar-top">
-      <!-- Menu icon LEFT -->
-      <button class="nb-icon" onclick="toggleMenu()">
-        <svg class="is"><use href="#ic-menu"/></svg>
-      </button>
-      <!-- Logo CENTER -->
-      <a href="#" class="nb-logo" id="nb-logo-wrap" onclick="goHomeTop()">
-        <span class="nb-logo-dot js-nb-dot" id="nb-dot-l"></span>
-        <span class="brand-font js-nb-logo-text" id="nb-logo-text">GLASTIME</span>
-        <img class="js-nb-logo-img" id="nb-logo-img" src="" alt="GLASTIME" style="display:none;max-height:36px;object-fit:contain;transition:.2s;">
-        <span class="nb-logo-dot js-nb-dot" id="nb-dot-r"></span>
-      </a>
-      <!-- Cart icon RIGHT -->
-      <div class="nb-cart-wrap">
-        <button class="nb-icon" onclick="openCart()" style="position:relative">
-          <svg class="is"><use href="#ic-cart"/></svg>
-          <span class="js-cart-badge" id="cart-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:15px;height:15px;font-size:.5rem;font-weight:800;display:none;place-items:center;border:2px solid #fff;line-height:13px;text-align:center">0</span>
-        </button>
+      <div class="nbx-side nbx-l">
+        <button class="nb-icon nbx-menu" onclick="toggleMenu()" aria-label="Menu"><svg class="is"><use href="#ic-menu"/></svg></button>
+        <button class="nb-icon" onclick="toggleSearch()" aria-label="Search"><svg class="is"><use href="#ic-search"/></svg></button>
       </div>
-      <!-- Reviews + Account icons: desktop header only (mobile already has these in the bottom nav) -->
-      <button class="nb-icon nb-desktop-only nb-reviews-btn" onclick="openReviews()" aria-label="Reviews" title="Reviews">
-        <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="13" y2="13"/></svg>
-      </button>
-      <button class="nb-icon nb-desktop-only nb-account-btn" onclick="openAcc()" aria-label="Account" title="Account">
-        <svg class="is"><use href="#ic-user"/></svg>
-      </button>
-      <!-- SEARCH BAR: always visible, wraps to its own full-width row on mobile -->
-      <div class="search-bar" id="search-bar-main">
-        <div class="search-bar-inner">
-          <span class="sb-icon"><svg class="is"><use href="#ic-search"/></svg></span>
-          <input type="text" id="search-input-main" placeholder="Search" oninput="doSearch(this.value)" autocomplete="off">
-        </div>
+      <a href="#" class="nb-logo" id="nb-logo-wrap" onclick="goHomeTop()">
+        <span class="brand-font js-nb-logo-text" id="nb-logo-text">GLASTIME</span>
+        <img class="js-nb-logo-img" id="nb-logo-img" src="" alt="GLASTIME" style="display:none;object-fit:contain;transition:.2s;">
+      </a>
+      <div class="nbx-side nbx-r">
+        <button class="nb-icon" onclick="openAcc()" aria-label="Account"><svg class="is"><use href="#ic-user"/></svg></button>
+        <button class="nb-icon" onclick="openCart()" aria-label="Cart"><svg class="is"><use href="#ic-cart"/></svg><span class="js-cart-badge" id="cart-badge" style="display:none">0</span></button>
+      </div>
+    </div>
+    <div class="search-bar" id="search-bar-main">
+      <div class="search-bar-inner">
+        <div class="sb-field"><span class="sb-icon"><svg class="is"><use href="#ic-search"/></svg></span><input type="text" id="search-input-main" placeholder="Search" oninput="doSearch(this.value)" autocomplete="off"></div>
+        <button class="sb-cancel" onclick="toggleSearch(false)">Cancel</button>
       </div>
     </div>
   </div>
@@ -8889,22 +8684,29 @@ window.addEventListener('DOMContentLoaded',()=>{
       </div>
       <button class="mcb" onclick="closeMenu()"><svg class="is"><use href="#ic-close"/></svg></button>
     </div>
-    <div class="mg sm-desktop-link" style="display:none">
-      <div class="mr" onclick="closeMenu();openReviews();"><span>Reviews</span><svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
-      <div class="mr" onclick="closeMenu();openAcc();"><span>Account</span><svg class="is"><use href="#ic-user"/></svg></div>
-    </div>
     <div class="mg" id="dynamic-menu-cats">
       <!-- renderMenuCategories() এখানে ST.categories থেকে মেনু বসিয়ে দেয় -->
     </div>
-    <div class="footer-social js-footer-social menu-social"></div>
+    <div class="footer-social js-footer-social"></div>
   </div>
 
-  <!-- HERO SLIDER -->
-  <div class="slider" id="hslider"></div>
+  <!-- HERO -->
+  <div class="hero" id="hero" style="display:none"></div>
+
+  <!-- SHOP BY CATEGORY (tiles from admin categories) -->
+  <section id="catTiles" style="display:none"><div class="sec-h"><h2>Shop by category</h2></div><div class="cat-row" id="catRow"></div></section>
+
+  <!-- TRUST STRIP — text/popup content is the same editable service info as before -->
+  <div id="svcStrip">
+    <div class="svc" onclick="openFsInfo('shipping')"><svg class="is"><use href="#ic-delivery"/></svg><div><b>Fast Shipping</b><small>Delivery within 2-4 days</small></div></div>
+    <div class="svc" onclick="openFsInfo('payment')"><svg class="is"><use href="#ic-lock"/></svg><div><b>Secure Payment</b><small>100% secure payment</small></div></div>
+    <div class="svc" onclick="openFsInfo('support')"><svg class="is"><use href="#ic-headset"/></svg><div><b>24/7 Support</b><small>Always here to help</small></div></div>
+    <div class="svc" onclick="openFsInfo('genuine')"><svg class="is"><use href="#ic-shield"/></svg><div><b>100% Genuine</b><small>Original products</small></div></div>
+  </div>
 
   <!-- SHOP BY BRAND -->
   <div class="brand-sec reveal-sec" id="brandSec" style="display:none">
-    <h2 class="brand-sec-title">Shop By Brand</h2>
+    <h2 class="brand-sec-title">Shop by brand</h2>
     <div class="brand-row" id="brandRow"></div>
   </div>
 
@@ -8933,7 +8735,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   <!-- PRICE RANGE FILTER POPUP — bounds are computed fresh for whichever category/brand/search
        is currently open in #ps, so every category (present and future) gets its own working range. -->
-  <div id="pf-panel" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,22,40,.5);align-items:center;justify-content:center;padding:14px">
+  <div id="pf-panel" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:14px">
     <div style="position:absolute;inset:0" onclick="closePriceFilter()"></div>
     <div class="abox" style="max-width:340px">
       <p style="font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:14px">Filter by Price</p>
@@ -8952,59 +8754,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   </div>
 
   <!-- FOOTER -->
-  <footer class="reveal-sec">
-    <!-- Service Features -->
-    <div class="footer-services">
-      <div class="fs-item" onclick="openFsInfo('shipping')">
-        <div class="fs-icon"><svg class="is"><use href="#ic-delivery"/></svg></div>
-        <div><div class="fs-title">Fast Shipping</div><div class="fs-sub">Delivery within<br>2-4 days</div></div>
-      </div>
-      <div class="fs-item" onclick="openFsInfo('payment')">
-        <div class="fs-icon"><svg class="is"><use href="#ic-lock"/></svg></div>
-        <div><div class="fs-title">Secure Payment</div><div class="fs-sub">100% Secure Payment</div></div>
-      </div>
-      <div class="fs-item" onclick="openFsInfo('support')">
-        <div class="fs-icon"><svg class="is"><use href="#ic-headset"/></svg></div>
-        <div><div class="fs-title">24/7 Support</div><div class="fs-sub">We're always<br>here to help</div></div>
-      </div>
-      <div class="fs-item" onclick="openFsInfo('genuine')">
-        <div class="fs-icon"><svg class="is"><use href="#ic-shield"/></svg></div>
-        <div><div class="fs-title">100% Genuine</div><div class="fs-sub">Guaranteed<br>Original Products</div></div>
-      </div>
-    </div>
-    <!-- Footer Extra: Contact / Social / Map / Payment — populated by JS from ST.settings, hidden if empty -->
-    <div class="ft-main">
-      <div class="ft-brand">
-        <span class="footer-brand brand-font js-light-logo-text">GLASTIME</span>
-        <img class="js-light-logo-img" src="" alt="GLASTIME" style="display:none;max-height:30px;object-fit:contain;margin:0 0 6px">
-        <div class="fph">
-          <svg class="is" style="color:rgba(255,255,255,.6)"><use href="#ic-phone"/></svg>
-          <a href="tel:+8801317324720" id="fct">01317324720</a>
-        </div>
-        <div class="footer-social js-footer-social" id="footer-social-block"></div>
-      </div>
-      <div class="ft-col">
-        <h4>Shop</h4>
-        <div class="js-footer-cats"></div>
-      </div>
-      <div class="ft-col">
-        <h4>Help</h4>
-        <button type="button" onclick="ftNav('track')">Track Order</button>
-        <button type="button" onclick="ftNav('acc')">My Account</button>
-        <button type="button" onclick="ftNav('cart')">Cart</button>
-        <button type="button" onclick="ftNav('reviews')">Customer Reviews</button>
-      </div>
-      <div class="ft-col ft-contact-col">
-        <h4>Contact</h4>
-        <div class="footer-contact js-footer-contact" id="footer-contact-block"></div>
-      </div>
-    </div>
-    <div class="footer-extra ft-extra">
-      <div class="footer-map js-footer-map" id="footer-map-block"></div>
-      <div class="footer-payment js-footer-payment" id="footer-payment-block"></div>
-    </div>
-    <div class="ft-bottom"><small>© 2026 <span class="brand-font">GLASTIME</span>. All rights reserved.</small></div>
-  </footer>
+  <footer class="reveal-sec gt-ft" id="main-footer"></footer>
 
   <!-- BOTTOM NAV — 5 items -->
   <nav class="bottom-nav">
@@ -9015,10 +8765,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     <button class="bn-item" data-tab="shop" onclick="bnClick('shop')">
       <svg class="is"><use href="#ic-grid"/></svg>
       <span>Shop</span>
-    </button>
-    <button class="bn-item" data-tab="reviews" onclick="bnClick('reviews')">
-      <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="13" y2="13"/></svg>
-      <span>Reviews</span>
     </button>
     <button class="bn-item" data-tab="cart" onclick="bnClick('cart')" style="position:relative">
       <svg class="is"><use href="#ic-cart"/></svg>
@@ -9120,7 +8866,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <div id="scroll-top-new-order" onclick="scrollOrdersToTop()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg><span id="scroll-top-new-order-text">নতুন অর্ডার — উপরে দেখুন</span></div>
 
 <!-- OUT-OF-STOCK PRE-BOOK MODAL -->
-<div id="pbm" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,22,40,.5);align-items:center;justify-content:center;padding:14px">
+<div id="pbm" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:14px">
   <div style="position:absolute;inset:0" onclick="closePrebook()"></div>
   <div class="abox">
     <div id="pbm-form">
@@ -9215,9 +8961,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   <button class="bn-item" data-tab="home" onclick="goHome()">
     <svg class="is"><use href="#ic-home"/></svg><span>Home</span>
   </button>
-  <button class="bn-item" data-tab="reviews" onclick="openReviews()">
-    <svg class="is" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="13" y2="13"/></svg><span>Reviews</span>
-  </button>
   <button class="bn-item" data-tab="cart" onclick="openCart()">
     <svg class="is"><use href="#ic-cart"/></svg><span>Cart</span>
   </button>
@@ -9253,7 +8996,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="atb-btn on" data-tab="dash" onclick="swAdminTab('dash',this)"><svg class="ix"><use href="#ic-chart"/></svg> Dashboard</button>
       <button class="atb-btn" data-tab="ord" onclick="swAdminTab('ord',this)"><svg class="ix"><use href="#ic-package"/></svg> Orders<span id="ord-tab-badge" class="atb-badge" style="display:none">0</span></button>
       <button class="atb-btn" data-tab="prod" onclick="swAdminTab('prod',this)"><svg class="ix"><use href="#ic-glasses"/></svg> Products</button>
-      <button class="atb-btn" data-tab="ban" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Banners</button>
+      <button class="atb-btn" data-tab="ban" onclick="swAdminTab('ban',this)"><svg class="ix"><use href="#ic-banner"/></svg> Hero &amp; Logo</button>
       <button class="atb-btn" data-tab="brand" onclick="swAdminTab('brand',this)"><svg class="ix"><use href="#ic-star"/></svg> Brands</button>
       <button class="atb-btn" data-tab="cat" onclick="swAdminTab('cat',this)"><svg class="ix"><use href="#ic-grid"/></svg> Categories</button>
       <button class="atb-btn" data-tab="intro" onclick="swAdminTab('intro',this)"><svg class="ix"><use href="#ic-camera"/></svg> Intro Screen</button>
@@ -9342,7 +9085,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       </button>
     </nav>
     <div class="prod-main" id="ord-main">
-    <div id="ao-sticky-head" style="position:sticky;top:48px;z-index:400;background:var(--white);padding-top:16px;margin:0 -14px;padding-left:14px;padding-right:14px;box-shadow:0 4px 10px -6px rgba(15,23,42,.15)">
+    <div id="ao-sticky-head" style="position:sticky;top:48px;z-index:400;background:var(--white);padding-top:16px;margin:0 -14px;padding-left:14px;padding-right:14px;box-shadow:0 4px 10px -6px rgba(0,0,0,.15)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
         <h2 class="ast" id="ao-page-title" style="margin:0">All Orders</h2>
         <button id="ao-search-toggle" onclick="toggleOrderSearch()" title="Search by phone or Order ID" style="width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:grid;place-items:center;color:#fff">
@@ -9420,7 +9163,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
   <div class="asec2" id="asban">
-    <h2 class="ast">Hero Banners</h2>
+    <h2 class="ast">Hero (হোম পেজ)</h2>
 
     <div class="sc" style="margin-bottom:14px">
       <h3><svg class="is"><use href="#ic-image"/></svg> Navbar Logo</h3>
@@ -9496,11 +9239,17 @@ window.addEventListener('DOMContentLoaded',()=>{
       <p style="font-size:.68rem;color:var(--gray);margin-top:8px">Recommended: পোর্ট্রেট/লম্বা ছবি (উদাহরণ: 800×1600px)</p>
     </div>
 
-    <div class="sc"><h3><svg class="is"><use href="#ic-banner"/></svg> Slider Images</h3>
-      <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">প্রতিটা ব্যানার ছবির নিচে ইচ্ছা করলে একটা বাটন যোগ করতে পারবেন (যেমন: "Shop Now") — বাটনে ক্লিক করলে কাস্টমারকে নির্দিষ্ট ক্যাটাগরি, প্রোডাক্ট বা ব্র্যান্ড পেজে নিয়ে যাবে। বাটনের লেখা খালি রাখলে ওই ব্যানারে কোনো বাটন দেখাবে না — শুধু ছবিটাই দেখাবে।</p>
-      <label class="aiul" style="margin-bottom:12px"><svg class="is"><use href="#ic-camera"/></svg> Upload Banner<input type="file" accept="image/*" multiple onchange="addBanner(this.files)" style="display:none"></label>
-      <p style="font-size:.7rem;color:var(--gray);margin-bottom:10px">Recommended: 1600×550px landscape (ওয়াইড ছবি) — মূল বিষয়/মানুষের মুখ ছবির মাঝামাঝি বা একটু উপরে রাখুন, একদম উপরের কিনারায় নয়, তাহলে সব স্ক্রিন সাইজে ভালোভাবে ফিট হবে</p>
+    <div class="sc"><h3><svg class="is"><use href="#ic-banner"/></svg> Hero ছবি (হোম পেজের বড় ছবি)</h3>
+      <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">হোম পেজের একদম উপরে একটাই বড় ছবি দেখায়। নতুন ছবি আপলোড করলে আগেরটা বদলে যাবে। বাটনের লেখা ফাঁকা রাখলে বাটন থাকবে না।</p>
+      <label class="aiul" style="margin-bottom:12px"><svg class="is"><use href="#ic-camera"/></svg> Upload Hero Image<input type="file" accept="image/*" onchange="addBanner(this.files)" style="display:none"></label>
+      <p style="font-size:.7rem;color:var(--gray);margin-bottom:10px">Recommended: 1600×1400px (প্রায় চৌকো/লম্বা ছবি)। মানুষের মুখ ছবির মাঝামাঝি রাখুন, লেখা নিচের অংশে বসবে।</p>
       <div id="bths2"></div>
+    </div>
+    <div class="sc" style="margin-top:14px"><h3><svg class="is"><use href="#ic-edit"/></svg> Hero লেখা</h3>
+      <p style="font-size:.72rem;color:var(--gray);margin-bottom:10px">ছবির উপরের ছোট লেখা ও বড় শিরোনাম। দুটোই ফাঁকা রাখলে ছবিতে কোনো লেখা থাকবে না।</p>
+      <input class="si" id="hero-eyebrow" placeholder="ছোট লেখা (যেমন: Premium Eyewear)" style="width:100%;margin-bottom:8px">
+      <textarea class="si" id="hero-title" rows="2" placeholder="বড় শিরোনাম (যেমন: Find your perfect frame.)" style="width:100%;resize:vertical;margin-bottom:8px"></textarea>
+      <button class="ban-save-btn" onclick="saveHeroText()">Hero লেখা সেভ করুন</button>
     </div>
   </div>
   <div class="asec2" id="asbrand">
@@ -9903,7 +9652,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
     <!-- Loading overlay -->
     <div id="tryon-loading" style="position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5">
-      <div style="width:52px;height:52px;border:3px solid rgba(15,23,42,.2);border-top-color:#2563EB;border-radius:50%;animation:spin .9s linear infinite"></div>
+      <div style="width:52px;height:52px;border:3px solid rgba(0,0,0,.2);border-top-color:#2563EB;border-radius:50%;animation:spin .9s linear infinite"></div>
       <div style="color:#fff;font-size:.82rem;font-weight:600;text-align:center;padding:0 24px;line-height:1.6" id="tryon-loading-text">Loading...</div>
     </div>
 
