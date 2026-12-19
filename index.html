@@ -683,10 +683,6 @@
   <symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
   <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.61-.61a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></symbol>
-  <symbol id="ic-lx-power" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16s5.5-9 14-9 14 9 14 9-5.5 9-14 9S2 16 2 16z"/><circle cx="16" cy="16" r="4.6"/><circle cx="16" cy="16" r="1.2"/></symbol>
-  <symbol id="ic-lx-plain" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10.5"/><path d="M10.5 13.2a6.5 6.5 0 0 1 4-3.4"/><path d="M9 17.5a7.4 7.4 0 0 0 1 2.6"/></symbol>
-  <symbol id="ic-lx-sun" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11.5h27" /><path d="M4 11.5l1.4 6.2a4.2 4.2 0 0 0 4.1 3.3h1.6a4.2 4.2 0 0 0 4.1-3.3L16 14.5" fill="currentColor" fill-opacity=".18"/><path d="M28 11.5l-1.4 6.2a4.2 4.2 0 0 1-4.1 3.3h-1.6a4.2 4.2 0 0 1-4.1-3.3L16 14.5" fill="currentColor" fill-opacity=".18"/></symbol>
-  <symbol id="ic-lx-frame" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="10" width="11.5" height="10" rx="4"/><rect x="18" y="10" width="11.5" height="10" rx="4"/><path d="M14 14.5c1.3-1 2.7-1 4 0"/><path d="M2.5 13L1 11.5M29.5 13l1.5-1.5"/></symbol>
   <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a19.86 19.86 0 015.06-6.06M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a19.86 19.86 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
   <symbol id="ic-glasses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M2 15s0-4 4-4h12c4 0 4 4 4 4"/><line x1="10" y1="15" x2="14" y2="15"/></symbol>
@@ -1051,6 +1047,60 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .pos-x svg{width:16px;height:16px;}
 @media(max-width:1000px){.pos-x{display:grid;}}
 
+
+/* ─── LENS FLOW (progress dots, sticky bar, index cards, review) ─── */
+.dpg{display:flex;align-items:center;padding:4px 6px 18px;}
+.dpg i{width:12px;height:12px;border-radius:50%;background:#CBD0D8;flex:0 0 12px;transition:var(--ease);}
+.dpg i.on{background:var(--blue);}
+.dpg b{flex:1;height:2px;background:#CBD0D8;margin:0 6px;}
+.dpg b.on{background:var(--blue);}
+.dph{font-size:1.15rem;font-weight:800;color:var(--navy);margin:2px 0 4px;letter-spacing:-.01em;}
+.dpsub{font-size:.76rem;color:var(--gray);margin-bottom:12px;}
+.dpinc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:.76rem;color:var(--navy);}
+.dpinc span{display:inline-flex;align-items:center;gap:5px;}
+.dpinc svg{width:15px;height:15px;color:var(--blue);flex:0 0 15px;}
+#dp.hasbar{padding-bottom:0;}
+.dpbar{position:sticky;bottom:0;margin-top:auto;z-index:8;background:#fff;border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,.07);padding:10px 14px calc(10px + env(safe-area-inset-bottom));}
+.dpb-in{max-width:540px;margin:0 auto;}
+.dpb-sum{display:none;padding:2px 2px 10px;margin-bottom:8px;border-bottom:1px dashed var(--border);font-size:.78rem;}
+.dpb-sum.open{display:block;}
+.dpb-sum div{display:flex;justify-content:space-between;padding:3px 0;color:var(--gray);}
+.dpb-sum div b{color:var(--navy);font-weight:700;}
+.dpb-row{display:flex;align-items:center;gap:12px;}
+.dpb-th{width:64px;height:44px;border-radius:8px;background:var(--bg);object-fit:contain;flex:0 0 64px;border:1px solid var(--border);}
+.dpb-info{flex:1;min-width:0;cursor:pointer;}
+.dpb-info small{display:block;font-size:.72rem;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dpb-info strong{display:flex;align-items:center;gap:4px;font-size:1.05rem;color:var(--blue);font-weight:800;}
+.dpb-info svg{width:14px;height:14px;transition:var(--ease);transform:rotate(180deg);}
+.dpb-info.open svg{transform:none;}
+.dpb-btn{flex:0 0 auto;padding:13px 20px;border:none;border-radius:50px;background:var(--blue);color:#fff;font-family:var(--ff);font-weight:800;font-size:.84rem;cursor:pointer;transition:var(--ease);}
+.dpb-btn:disabled{background:#D5D9E0;color:#fff;cursor:not-allowed;}
+.gcd{font-size:.62rem;opacity:.7;margin:2px 0 3px;line-height:1.35;}
+.hix{position:relative;display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 14px 14px 10px;transition:var(--ease);margin-bottom:10px;cursor:pointer;overflow:hidden;}
+.hix.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;background:var(--blue3);}
+.hix-rec{position:absolute;top:0;right:0;background:var(--blue);color:#fff;font-size:.6rem;font-weight:700;padding:3px 10px;border-radius:0 0 0 10px;letter-spacing:.02em;}
+.hix-g{flex:0 0 72px;display:flex;justify-content:center;}
+.hix-g svg{width:62px;height:62px;}
+.hix-b{flex:1;min-width:0;}
+.hix-t{font-weight:800;font-size:.9rem;color:var(--navy);}
+.hix-l{margin:4px 0 0;padding:0;list-style:none;font-size:.72rem;color:var(--gray);line-height:1.55;}
+.hix-l li:before{content:"\2022";margin-right:6px;}
+.hix-p{flex:0 0 auto;font-weight:800;font-size:.92rem;color:var(--navy);align-self:center;}
+.rvc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;}
+.rvc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800;font-size:.86rem;color:var(--navy);}
+.rvc-e{border:none;background:var(--bg);color:var(--blue);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;}
+.rvc-e svg{width:15px;height:15px;}
+.rvc-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.8rem;color:var(--gray);}
+.rvc-r b{color:var(--navy);font-weight:700;text-align:right;}
+.rvc-f{display:flex;gap:12px;align-items:center;}
+.rvc-f img{width:84px;height:58px;object-fit:contain;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
+.rvt{width:100%;border-collapse:collapse;font-size:.76rem;text-align:center;}
+.rvt th{color:var(--gray);font-weight:600;padding:4px;border-bottom:1px solid var(--border);}
+.rvt td{padding:6px 4px;color:var(--navy);font-weight:600;border-bottom:1px solid var(--bg);}
+.rvt td:first-child{text-align:left;color:var(--gray);font-weight:600;}
+.rx-err{display:none;color:var(--red);font-size:.72rem;font-weight:600;margin-top:5px;}
+.rxi.bad{border-color:var(--red);background:#FEF2F2;}
+.rx-err.show{display:block;}
 /* ─── SIDE MENU ─── */
 #mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;}
 #mo.show{display:block;}
@@ -1241,7 +1291,6 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .lo input{display:none;}
 .lo-inner{display:flex;align-items:center;gap:7px;padding:10px;border-radius:var(--r2);border:1.5px solid var(--border);background:var(--bg);font-size:.8rem;font-weight:500;color:var(--gray);transition:var(--ease);}
 .lo input:checked+.lo-inner{border-color:var(--blue);background:var(--blue);color:#fff;}
-.lx{width:30px;height:30px;flex:0 0 30px;}
 .lo-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;}
 .lo-t b{font-weight:600;font-size:.8rem;}
 .lo-t small{font-size:.62rem;font-weight:400;opacity:.8;}
@@ -1406,7 +1455,8 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .cart-body{padding:14px;max-width:540px;margin:0 auto;width:100%;}
 .cart-item{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;}
 .cart-item-img{width:62px;height:62px;object-fit:cover;border-radius:var(--r2);flex-shrink:0;background:var(--bg2);}
-.cart-item-info{flex:1;}
+.cart-item-info{flex:1;min-width:0;}
+.cart-del-btn{align-self:flex-start;margin-left:auto;}
 .cart-item-name{font-weight:700;font-size:.84rem;margin-bottom:2px;color:var(--navy);}
 .cart-item-sub{font-size:.7rem;color:var(--gray);margin-bottom:4px;}
 .cart-item-price{font-weight:900;font-size:.9rem;color:var(--blue);}
@@ -2134,7 +2184,7 @@ function renderBrandRow(){
   if(!ST.brands||!ST.brands.length){sec.style.display='none';return;}
   sec.style.display='block';
   row.innerHTML=ST.brands.map(b=>`<div class="brand-tile" onclick="filterBrand('${b.name.replace(/'/g,"\\'")}',this)">
-    <div class="brand-tile-img"><img src="${cldUrl(b.image,200)}" alt="${b.name}" loading="lazy"></div>
+    <div class="brand-tile-img"><img loading="lazy" decoding="async" src="${cldUrl(b.image,200)}" alt="${b.name}" loading="lazy"></div>
     <div class="brand-tile-name">${b.name}</div>
   </div>`).join('');
 }
@@ -2611,14 +2661,14 @@ function renderPM(p){
   const opts=isC?
     `<label class="lo"><input type="radio" name="lt" value="power_lens"><span class="lo-inner"><svg class="is"><use href="#ic-eye"/></svg> Power</span></label>
      <label class="lo"><input type="radio" name="lt" value="without_power"><span class="lo-inner"><svg class="is"><use href="#ic-glasses"/></svg> Without Power</span></label>`:
-    `<label class="lo"><input type="radio" name="lt" value="power"><span class="lo-inner"><svg class="lx"><use href="#ic-lx-power"/></svg><span class="lo-t"><b>Power Lens</b><small>With your prescription</small></span></span></label>
-     <label class="lo"><input type="radio" name="lt" value="plain"><span class="lo-inner"><svg class="lx"><use href="#ic-lx-plain"/></svg><span class="lo-t"><b>Plain Lens</b><small>No power, just protection</small></span></span></label>`;
+    `<label class="lo"><input type="radio" name="lt" value="power"><span class="lo-inner"><svg class="is"><use href="#ic-eye"/></svg><span class="lo-t"><b>Power Lens</b><small>With your prescription</small></span></span></label>
+     <label class="lo"><input type="radio" name="lt" value="plain"><span class="lo-inner"><svg class="is"><use href="#ic-glasses"/></svg><span class="lo-t"><b>Plain Lens</b><small>No power, just protection</small></span></span></label>`;
   // Power/Plain Lens-এর নিচে একটা তৃতীয় অপশন — সানগ্লাস ক্যাটাগরিতে "Only Sunglass", আর Power
   // Frames ক্যাটাগরিতে "Only Frame" — এটা বেছে নিলে লেন্স/পাওয়ারের কোনো ধাপ ছাড়াই সরাসরি ঠিকানা
   // পেজে চলে যাবে, ঠিক যেভাবে sunglassOnly প্রোডাক্টে পুরো লেন্স ধাপটাই এড়িয়ে যাওয়া হয়।
   const onlyOptLabel=p.category==='sunglass'?'Only Sunglass':(p.category==='power'?'Only Frame':null);
   const onlyOptSub=p.category==='sunglass'?'Frame with original lens':'Frame only, no lens';
-  const onlyOpt=(!isC&&onlyOptLabel)?`<label class="lo lo-only"><input type="radio" name="lt" value="none"><span class="lo-inner"><svg class="lx"><use href="#ic-lx-${p.category==='power'?'frame':'sun'}"/></svg><span class="lo-t"><b>${onlyOptLabel}</b><small>${onlyOptSub}</small></span></span></label>`:'';
+  const onlyOpt=(!isC&&onlyOptLabel)?`<label class="lo lo-only"><input type="radio" name="lt" value="none"><span class="lo-inner"><svg class="is"><use href="#ic-close"/></svg><span class="lo-t"><b>${onlyOptLabel}</b><small>${onlyOptSub}</small></span></span></label>`:'';
   const ck=`${p.category}-${p.subCategory}`;
   const selColorIdx=(p.colorVariants&&p.colorVariants.length)?Math.max(0,p.colorVariants.findIndex(cv=>ST.cur.selColor&&cv.hex===ST.cur.selColor.hex&&cv.name===ST.cur.selColor.name)):-1;
   const selVarIdx=(p.variants&&p.variants.length)?Math.max(0,p.variants.findIndex(v=>ST.cur.selVar&&v.l===ST.cur.selVar.l)):-1;
@@ -2879,6 +2929,7 @@ function showDP(page,fromPage){
   else if(page==='hi')hiPage();
   else if(page==='gs')gsPage();
   else if(page==='cs')csPage();
+  else if(page==='rv')rvPage();
   else if(page==='addr')addrPage();
   updateInnerNav();
 }
@@ -2891,10 +2942,53 @@ window.dpBack=function(toPrev){
   else{showDP(toPrev);}
   updateInnerNav();
 };
-function setDP(h){const d=document.getElementById('dp');d.innerHTML=h;d.scrollTop=0;}
+function setDP(h){const d=document.getElementById('dp');d.innerHTML=h;d.scrollTop=0;d.classList.toggle('hasbar',h.indexOf('class="dpbar"')>-1);}
+/* ── Lens flow helpers: progress dots, running total bar, review ── */
+function dpProg(key){
+  const t=ST.cur.glassType;
+  const steps=t==='power'?['rx','gs','hi','rv']:['gs','rv'];
+  const i=steps.indexOf(key);if(i<0)return '';
+  return '<div class="dpg">'+steps.map((x,j)=>'<i class="'+(j<=i?'on':'')+'"></i>'+(j<steps.length-1?'<b class="'+(j<i?'on':'')+'"></b>':'')).join('')+'</div>';
+}
+function dpTotals(){
+  const o=ST.cur,p=o.product||{},gp=ST.settings.glassPrices||{},q=o.qty||1;
+  const g=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0,h=o.hiIndexPrice||0;
+  return {q,frame:(p.price||0)*q,lens:g,idx:h,tot:(p.price||0)*q+g+h};
+}
+const IDX_LBL={i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'};
+function dpSumHTML(){
+  const o=ST.cur,t=dpTotals(),n=o.product?o.product.name:'Frame';
+  let h='<div><span>'+escHtml(n)+(t.q>1?' × '+t.q:'')+'</span><b>৳'+t.frame.toLocaleString()+'</b></div>';
+  if(o.glass&&o.glass!=='none')h+='<div><span>Lens — '+escHtml(glassLabel(o.glass))+'</span><b>৳'+t.lens.toLocaleString()+'</b></div>';
+  if(o.hiIndex)h+='<div><span>Index '+IDX_LBL[o.hiIndex]+'</span><b>'+(t.idx?'+৳'+t.idx.toLocaleString():'Included')+'</b></div>';
+  return h;
+}
+function dpBar(label,fn,enabled){
+  const p=ST.cur.product||{},img=(p.images&&p.images[0])||'',t=dpTotals();
+  const src=img?(window.cldUrl?window.cldUrl(img,160):img):'';
+  return '<div class="dpbar" id="dpbar"><div class="dpb-in"><div class="dpb-sum" id="dpb-sum">'+dpSumHTML()+'</div><div class="dpb-row">'
+   +(src?'<img class="dpb-th" src="'+src+'" alt="'+escHtml(p.name||'')+'">':'')
+   +'<div class="dpb-info" id="dpb-info" onclick="dpSumToggle()"><small>'+escHtml(p.name||'')+'</small><strong><span id="dpb-tot">৳'+t.tot.toLocaleString()+'</span><svg class="is"><use href="#ic-chevron-down"/></svg></strong></div>'
+   +'<button class="dpb-btn" id="dpb-btn" onclick="'+fn+'"'+(enabled?'':' disabled')+'>'+label+'</button></div></div></div>';
+}
+window.dpSumToggle=function(){const a=document.getElementById('dpb-sum'),b=document.getElementById('dpb-info');if(a)a.classList.toggle('open');if(b)b.classList.toggle('open');};
+function dpBarUpdate(label,enabled){
+  const t=dpTotals(),a=document.getElementById('dpb-tot'),s=document.getElementById('dpb-sum'),b=document.getElementById('dpb-btn');
+  if(a)a.textContent='৳'+t.tot.toLocaleString();if(s)s.innerHTML=dpSumHTML();
+  if(b){if(label)b.textContent=label;if(enabled!==undefined)b.disabled=!enabled;}
+}
+function dpHead(title,backTo){
+  return '<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack(\''+backTo+'\')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">'+title+'</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>';
+}
+function lensIncHTML(){
+  const a=(ST.settings.lensIncludes||[]).filter(Boolean);if(!a.length)return '';
+  return '<div class="dpsub" style="margin-bottom:6px">All lenses include:</div><div class="dpinc">'+a.map(x=>'<span><svg class="is"><use href="#ic-check"/></svg>'+escHtml(x)+'</span>').join('')+'</div>';
+}
 
 function rxPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('pm')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Eye Prescription</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
 <div class="dbody">
+  ${dpProg('rx')}
+  <div class="dph">Your Prescription</div>
   <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:13px;">
     <p style="font-weight:700;font-size:.85rem;margin-bottom:10px;color:var(--navy)">Choose Lens Type</p>
     <div style="display:flex;flex-direction:column;gap:8px" id="lens-type-sel">
@@ -2918,11 +3012,29 @@ function rxPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db
       <tr><td class="rxe">Right<small>OD/RE</small></td><td><input class="rxi" id="rs" placeholder="-1.50"></td><td><input class="rxi" id="rc" placeholder="-0.75"></td><td><input class="rxi" id="ra" placeholder="180"></td><td><input class="rxi" id="rd" placeholder="+1.00"></td></tr>
       <tr><td class="rxe">Left<small>OS/LE</small></td><td><input class="rxi" id="ls" placeholder="-1.00"></td><td><input class="rxi" id="lc" placeholder="-0.50"></td><td><input class="rxi" id="la" placeholder="170"></td><td><input class="rxi" id="ld" placeholder="+1.00"></td></tr>
     </tbody>
-  </table></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
+  </table></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm" oninput="pdClr()"></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
   <button class="bcnf" onclick="svRx()">Next — Select Lens <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 </div>`);
   document.querySelector('input[name="lensvariant"][value="single"]').checked=true;
   ST.cur.lensVariant='single';
+  const R=ST.cur.rx;
+  if(R){
+    const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
+    if(R.r){set('rs',R.r.sph);set('rc',R.r.cyl);set('ra',R.r.axis);set('rd',R.r.add);}
+    if(R.l){set('ls',R.l.sph);set('lc',R.l.cyl);set('la',R.l.axis);set('ld',R.l.add);}
+    set('pd',R.pd);
+    if(R.lensVariant){const rb=document.querySelector('input[name="lensvariant"][value="'+R.lensVariant+'"]');if(rb){rb.checked=true;switchLV(R.lensVariant);}}
+  }
+  if(ST.cur._rxImageUrl){const im=document.getElementById('rxpi'),bx=document.getElementById('rxp');if(im&&bx){im.src=ST.cur._rxImageUrl;bx.style.display='block';}}
+}
+window.pdClr=function(){const e=document.getElementById('pd'),m=document.getElementById('pd-err');if(e)e.classList.remove('bad');if(m)m.classList.remove('show');};
+function pdCheck(v,needed){
+  v=(v||'').trim();
+  if(!v)return needed?'PD is required. Not sure? Tap the camera button below to measure it.':'';
+  const n=(v.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(n.length===1&&n[0]>=40&&n[0]<=80)return '';
+  if(n.length===2&&n.every(x=>x>=20&&x<=40))return '';
+  return 'Please enter PD in mm, like 62 or 31/31.';
 }
 window.switchLV=function(type){
   ST.cur.lensVariant=type;
@@ -2974,12 +3086,19 @@ window.svRx=function(){
     showToast('Please upload your prescription photo or enter power manually','warn');
     return;
   }
+  const pdMsg=pdCheck(gv('pd'),hasManual&&!hasPhoto);
+  if(pdMsg){
+    const pe=document.getElementById('pd'),pm=document.getElementById('pd-err');
+    if(pe){pe.classList.add('bad');pe.scrollIntoView({block:'center',behavior:'smooth'});pe.focus({preventScroll:true});}
+    if(pm){pm.textContent=pdMsg;pm.classList.add('show');}
+    return;
+  }
   ST.cur.rx={lensVariant:ST.cur.lensVariant||'single',r:{sph:gv('rs'),cyl:gv('rc'),axis:gv('ra'),add:gv('rd')},l:{sph:gv('ls'),cyl:gv('lc'),axis:gv('la'),add:gv('ld')},pd:gv('pd'),pdSplit:(window._pdMeasured&&String(window._pdMeasured.total)===gv('pd'))?{r:window._pdMeasured.r,l:window._pdMeasured.l}:null};
   const maxPow=Math.max(Math.abs(rs),Math.abs(ls));
   ST.cur.maxPower=maxPow;
   ST.cur.hasManualRx=hasManual;
   ST.cur.hasPhotoRx=!!hasPhoto;
-  showDP('gs','rx');
+  if(ST.cur._fromRv)showDP('rv','rx');else showDP('gs','rx');
 };
 
 function rxcPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('pm')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Power Lens</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
@@ -3001,6 +3120,10 @@ window.submitContactLensRx=function(){
   ST.cur.rx={r:{sph:r},l:{sph:l}};
   showDP('addr','rxc');
 };
+function hiGraphic(pos,n){
+  let b='';for(let i=0;i<n;i++){const x=9+i*13;b+='<path d="M'+x+' 12 Q'+(x-8)+' 44 '+x+' 76" fill="none" stroke="'+(i===pos?'#2563EB':'#D9DEE5')+'" stroke-width="5" stroke-linecap="round"/>';}
+  return '<svg viewBox="0 0 74 88" aria-hidden="true">'+b+'</svg>';
+}
 function hiPage(){
   const gp=ST.settings.highIndexPrices||{};
   const mp=ST.cur.maxPower||0;
@@ -3011,100 +3134,130 @@ function hiPage(){
     else if(mp>6)rec='i167';
     else if(mp>4)rec='i161';
     else if(mp>2)rec='i156';
+    else rec='none';
   }
   const idxData=[
-    {id:'i156',label:'Index 1.56',sub:'Up to ±4.00 | Medium thin',price:gp.i156||500,color:'#1a6bff'},
-    {id:'i161',label:'Index 1.61',sub:'Up to ±6.00 | Thin lens',price:gp.i161||1000,color:'#0ea5e9'},
-    {id:'i167',label:'Index 1.67',sub:'Up to ±8.00 | Extra thin',price:gp.i167||1500,color:'#7c3aed'},
-    {id:'i174',label:'Index 1.74',sub:'±10.00+ | Thinnest',price:gp.i174||2500,color:'#be185d'},
+    {id:'none',label:'Standard',lines:['Regular thickness','Best for low power, up to ±2.00'],price:0},
+    {id:'i156',label:'Index 1.56',lines:['Medium thin','Up to ±4.00'],price:gp.i156||500},
+    {id:'i161',label:'Index 1.61',lines:['Thin lens','Up to ±6.00'],price:gp.i161||1000},
+    {id:'i167',label:'Index 1.67',lines:['Extra thin','Up to ±8.00'],price:gp.i167||1500},
+    {id:'i174',label:'Index 1.74',lines:['Thinnest and lightest','±10.00 and above'],price:gp.i174||2500},
   ];
-  const recLabel={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
-  ST.cur.hiIndex=null;ST.cur.hiIndexPrice=0;
-  // rec is only a suggestion badge, never auto-selected
-  setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('rx')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Lens Index</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
+  const recLabel={'none':'Standard','i156':'Index 1.56','i161':'Index 1.61','i167':'Index 1.67','i174':'Index 1.74'};
+  const sel=ST.cur._hiSel||ST.cur.hiIndex||null;
+  setDP(dpHead('Lens Thickness','gs')+`
 <div class="dbody">
-  ${hasRx?`<div style="background:linear-gradient(135deg,var(--navy),#1F1F1F);border-radius:var(--r);padding:14px;margin-bottom:14px;color:#fff">
-    <div style="font-size:.78rem;font-weight:600;margin-bottom:4px;opacity:.8">Your Power</div>
-    <div style="font-size:1.4rem;font-weight:800">±${mp.toFixed(2)}</div>
-    ${rec?`<div style="font-size:.72rem;margin-top:4px;opacity:.75">Recommended: <strong>Index ${recLabel[rec]}</strong></div>`:''}
+  ${dpProg('hi')}
+  <div class="dph">Choose Your Lens Thickness</div>
+  ${lensIncHTML()}
+  ${hasRx?`<div style="background:linear-gradient(135deg,var(--navy),#1F1F1F);border-radius:var(--r);padding:14px;margin-bottom:14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div><div style="font-size:.74rem;font-weight:600;opacity:.8">Your Power</div><div style="font-size:1.4rem;font-weight:800">±${mp.toFixed(2)}</div></div>
+    ${rec?`<div style="font-size:.72rem;opacity:.85;text-align:right">Recommended<br><strong style="font-size:.86rem">${recLabel[rec]}</strong></div>`:''}
   </div>`:ST.cur.hasPhotoRx?'<div style="background:var(--greens);border:1.5px solid var(--green);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:.78rem;color:#14532d;display:flex;gap:7px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Prescription photo uploaded — choose an Index below or Skip.</div>':'<div style="background:var(--blue3);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:.78rem;color:var(--gray)"><svg class="is" style="color:var(--blue);vertical-align:middle;margin-right:5px"><use href="#ic-info"/></svg>No power entered — choose an Index below or Skip.</div>'}
-  <div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:10px">Choose Lens Index <span style="font-weight:400;color:var(--gray);font-size:.72rem">(optional)</span></div>
   ${advanceNoticeHTML()}
-  ${idxData.map(idx=>`
-  <label style="cursor:pointer;display:block;margin-bottom:8px">
-    <input type="radio" name="hiidx" value="${idx.id}" style="display:none" onchange="selHiIndex('${idx.id}',${idx.price})">
-    <div id="hib-${idx.id}" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;gap:12px;transition:.2s">
-      <div style="width:38px;height:38px;border-radius:50%;background:${idx.color};display:grid;place-items:center;flex-shrink:0">
-        <span style="color:#fff;font-size:.62rem;font-weight:800">${idx.label.split(' ')[1]}</span>
-      </div>
-      <div style="flex:1">
-        <div style="font-weight:700;font-size:.84rem;color:var(--navy);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          ${idx.label}
-          ${rec===idx.id?'<span style="background:var(--blue);color:#fff;font-size:.55rem;padding:1px 6px;border-radius:50px;font-weight:700">Recommended</span>':''}
-        </div>
-        <div style="font-size:.71rem;color:var(--gray);margin-top:2px">${idx.sub}</div>
-      </div>
-      <div style="font-weight:800;font-size:.9rem;color:var(--blue);flex-shrink:0">+৳${idx.price.toLocaleString()}</div>
-    </div>
-  </label>`).join('')}
+  ${idxData.map((idx,i)=>`
+  <div class="hix${sel===idx.id?' on':''}" data-id="${idx.id}" onclick="selHiIndex('${idx.id}',${idx.price})">
+    ${rec===idx.id?'<span class="hix-rec">Recommended</span>':''}
+    <div class="hix-g">${hiGraphic(i,idxData.length)}</div>
+    <div class="hix-b"><div class="hix-t">${idx.label}</div><ul class="hix-l">${idx.lines.map(l=>'<li>'+l+'</li>').join('')}</ul></div>
+    <div class="hix-p">${idx.price?'+৳'+idx.price.toLocaleString():'Free'}</div>
+  </div>`).join('')}
   <div style="background:var(--blue3);border:1.5px solid var(--border);border-radius:var(--r2);padding:10px 12px;font-size:.72rem;color:var(--gray);line-height:1.65;margin-bottom:14px;display:flex;gap:8px">
     <svg class="is" style="color:var(--blue);flex-shrink:0;margin-top:1px"><use href="#ic-info"/></svg>
     <div>High Index লেন্স পাতলা ও হালকা হয়। পাওয়ার বেশি হলে উচ্চ index ব্যবহার করা উচিত।<br><strong style="color:var(--navy)">±4.00 এর বেশি</strong> হলে কমপক্ষে <strong>1.61</strong> নেওয়া recommended।</div>
   </div>
-  <button class="bcnf" id="hi-next-btn" onclick="confirmHiIndex()" style="background:var(--red)">Skip <svg class="is"><use href="#ic-chevron-right"/></svg></button>
-</div>`);
-  // No auto-selection — user must manually choose
+</div>
+${dpBar(sel?'Select and review':'Skip','confirmHiIndex()',true)}`);
 }
 window.selHiIndex=function(id,price){
-  ST.cur.hiIndex=id;
-  ST.cur.hiIndexPrice=price||0;
-  document.querySelectorAll('[id^="hib-"]').forEach(el=>{
-    const isOn=el.id==='hib-'+id;
-    el.style.border=isOn?'2px solid var(--blue)':'1.5px solid var(--border)';
-    el.style.background=isOn?'var(--blue3)':'var(--white)';
-  });
-  // update button
-  const btn=document.getElementById('hi-next-btn');
-  if(btn){
-    const labels={'i156':'Index 1.56 selected','i161':'Index 1.61 selected','i167':'Index 1.67 selected','i174':'Index 1.74 selected'};
-    btn.style.background='var(--green)';
-    btn.innerHTML=`${labels[id]||id} — Continue <svg class="is"><use href="#ic-chevron-right"/></svg>`;
-  }
+  ST.cur._hiSel=id;
+  ST.cur.hiIndex=id==='none'?null:id;
+  ST.cur.hiIndexPrice=id==='none'?0:(price||0);
+  document.querySelectorAll('.hix').forEach(el=>el.classList.toggle('on',el.dataset.id===id));
+  dpBarUpdate('Select and review',true);
 };
 window.confirmHiIndex=function(){
-  // hiIndex may be null (skipped) - that's ok
-  showDP('addr','hi');
+  if(!ST.cur._hiSel){ST.cur._hiSel='none';ST.cur.hiIndex=null;ST.cur.hiIndexPrice=0;}
+  showDP('rv','hi');
 };
 
-function gsPage(){const gp=ST.settings.glassPrices;const pp=ST._dpPrev||'rx';setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('${pp}')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Select Lens</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
+const LENS_DESC={white:'Clear everyday lens',bluecut:'Filters screen blue light',photosun:'Darkens in sunlight',bluecutPhotosun:'Blue light filter plus sun tint',custom:'Pick your own tint colour'};
+function gsPage(){
+  const gp=ST.settings.glassPrices||{};const pp=ST._dpPrev||'rx';const cur=ST.cur.glass||'';
+  const card=(k,name,cls,extra)=>`<div class="gc${cur===k?' on':''}" data-g="${k}" onclick="pglass('${k}',this)"${extra||''}><div class="gci ${cls}"></div><div class="gcn">${name}</div><div class="gcd">${LENS_DESC[k]}</div><div class="gcp">৳${gp[k]}</div></div>`;
+  setDP(dpHead('Select Lens',pp)+`
 <div class="dbody">
+  ${dpProg('gs')}
+  <div class="dph">Choose Your Lens</div>
+  ${lensIncHTML()}
   ${ST.cur.glassType==='power'?`<div class="ib"><svg class="is"><use href="#ic-info"/></svg> সাধারণ পাওয়ারের মূল্য প্রদর্শিত হচ্ছে। হাই-পাওয়ারের ক্ষেত্রে অর্ডার কনফার্মের পর আমাদের প্রতিনিধি সঠিক মূল্য জানিয়ে দেবেন।</div>`:''}
   ${advanceNoticeHTML()}
   <div class="gg">
-    <div class="gc" onclick="pglass('white',this)"><div class="gci wg"></div><div class="gcn">White Lens</div><div class="gcp">৳${gp.white}</div></div>
-    <div class="gc" onclick="pglass('bluecut',this)"><div class="gci bg2c"></div><div class="gcn">Blue Cut</div><div class="gcp">৳${gp.bluecut}</div></div>
-    <div class="gc" onclick="pglass('photosun',this)"><div class="gci pg2c"></div><div class="gcn">Photosun</div><div class="gcp">৳${gp.photosun}</div></div>
-    <div class="gc" onclick="pglass('bluecutPhotosun',this)"><div class="gci bpgc"></div><div class="gcn">Blue Cut+Photosun</div><div class="gcp">৳${gp.bluecutPhotosun}</div></div>
-    <div class="gc" onclick="pglass('custom',this)" style="grid-column:1/-1"><div class="gci cgc"></div><div class="gcn">Custom Colour Lens</div><div class="gcp">৳${gp.custom}</div></div>
+    ${card('white','White Lens','wg')}
+    ${card('bluecut','Blue Cut','bg2c')}
+    ${card('photosun','Photosun','pg2c')}
+    ${card('bluecutPhotosun','Blue Cut+Photosun','bpgc')}
+    ${card('custom','Custom Colour Lens','cgc',' style="grid-column:1/-1"')}
   </div>
-  ${ST.cur.glassType!=='power'?`<div class="ngr" onclick="pglass('none',this)"><svg class="is"><use href="#ic-close"/></svg> No Lens</div>`:''}
-</div>`);
+  ${ST.cur.glassType!=='power'?`<div class="ngr${cur==='none'?' on':''}" data-g="none" onclick="pglass('none',this)"><svg class="is"><use href="#ic-close"/></svg> No Lens</div>`:''}
+</div>
+${dpBar('Continue','gsNext()',!!cur)}`);
 }
 window.pglass=function(t,el){
   ST.cur.glass=t;
   if(t==='custom'){showDP('cs','gs');return;}
   document.querySelectorAll('.gc,.ngr').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  setTimeout(()=>{
-    // Only show hi index if power glass (glassType==='power'), not plain or none
-    if(ST.cur.glassType==='power'&&t!=='none'){
-      showDP('hi','gs');
-    } else {
-      ST.cur.hiIndex=null;ST.cur.hiIndexPrice=0;
-      showDP('addr','gs');
-    }
-  },240);
+  if(el)el.classList.add('on');
+  dpBarUpdate('Continue',true);
 };
+function lensNext(from){
+  const o=ST.cur,power=o.glassType==='power'&&o.glass&&o.glass!=='none';
+  if(power&&!(o._fromRv&&o._hiSel))showDP('hi',from);
+  else{
+    if(!power){o.hiIndex=null;o.hiIndexPrice=0;o._hiSel=null;}
+    showDP('rv',from);
+  }
+}
+window.gsNext=function(){if(!ST.cur.glass)return;lensNext('gs');};
+
+/* ── Review your selections ── */
+window.rvEdit=function(k){
+  if(k==='pm'){dpBack('pm');return;}
+  ST.cur._fromRv=true;showDP(k,'rv');
+};
+function rvPage(){
+  const o=ST.cur,p=o.product,t=dpTotals(),rx=o.rx;
+  o._fromRv=false;
+  const pen=k=>'<button class="rvc-e" onclick="rvEdit(\''+k+'\')" aria-label="Edit"><svg class="is"><use href="#ic-edit"/></svg></button>';
+  const img=(p.images&&p.images[0])?(window.cldUrl?window.cldUrl(p.images[0],200):p.images[0]):'';
+  const power=o.glassType==='power';
+  const back=(power&&o.glass&&o.glass!=='none')?'hi':'gs';
+  const LV={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
+  let rxHTML='';
+  if(power&&rx){
+    const row=(n,e)=>'<tr><td>'+n+'</td><td>'+escHtml(e.sph||'-')+'</td><td>'+escHtml(e.cyl||'-')+'</td><td>'+escHtml(e.axis||'-')+'</td><td>'+escHtml(e.add||'-')+'</td></tr>';
+    rxHTML='<div class="rvc"><div class="rvc-h"><span>Prescription</span>'+pen('rx')+'</div>'
+     +(o.hasManualRx?'<table class="rvt"><thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr></thead><tbody>'+row('Right',rx.r||{})+row('Left',rx.l||{})+'</tbody></table>':'')
+     +(o.hasPhotoRx?'<div class="rvc-r"><span>Photo</span><b>Prescription photo uploaded</b></div>':'')
+     +'<div class="rvc-r"><span>Lens type</span><b>'+(LV[rx.lensVariant]||'Single Vision')+'</b></div>'
+     +(rx.pd?'<div class="rvc-r"><span>PD</span><b>'+escHtml(rx.pd)+'</b></div>':'')+'</div>';
+  }
+  const lensHTML=(o.glass&&o.glass!=='none')?'<div class="rvc"><div class="rvc-h"><span>Lens</span>'+pen('gs')+'</div><div class="rvc-r"><span>'+escHtml(glassLabel(o.glass))+(o.color?' — '+escHtml(o.color.name):'')+'</span><b>৳'+t.lens.toLocaleString()+'</b></div></div>'
+    :'<div class="rvc"><div class="rvc-h"><span>Lens</span>'+pen('gs')+'</div><div class="rvc-r"><span>No lens</span><b>Frame only</b></div></div>';
+  const idxHTML=(power&&o.glass&&o.glass!=='none')?'<div class="rvc"><div class="rvc-h"><span>Lens Thickness</span>'+pen('hi')+'</div><div class="rvc-r"><span>'+(o.hiIndex?'Index '+IDX_LBL[o.hiIndex]:'Standard')+'</span><b>'+(t.idx?'+৳'+t.idx.toLocaleString():'Free')+'</b></div></div>':'';
+  const varLine=[o.selColor?o.selColor.name:'',o.selVar?o.selVar.l:''].filter(Boolean).join(' · ');
+  setDP(dpHead('Review',back)+`
+<div class="dbody">
+  ${dpProg('rv')}
+  <div class="dph">Review Your Selections</div>
+  <div class="dpsub">Check everything before you continue. Tap the pencil to change.</div>
+  <div class="rvc"><div class="rvc-h"><span>Frame</span>${pen('pm')}</div>
+    <div class="rvc-f">${img?'<img src="'+img+'" alt="'+escHtml(p.name)+'">':''}<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--navy);font-size:.84rem">${escHtml(p.name)}${t.q>1?' × '+t.q:''}</div>${varLine?'<div style="font-size:.74rem;color:var(--gray)">'+escHtml(varLine)+'</div>':''}</div><b style="color:var(--navy)">৳${t.frame.toLocaleString()}</b></div></div>
+  ${rxHTML}${lensHTML}${idxHTML}
+  <div class="rvc" style="background:var(--blue3)"><div class="rvc-r" style="font-size:.9rem"><span style="color:var(--navy);font-weight:700">Total</span><b style="color:var(--blue);font-size:1.05rem">৳${t.tot.toLocaleString()}</b></div><div style="font-size:.7rem;color:var(--gray);margin-top:2px">Delivery charge (if any) is added in the next step.</div></div>
+</div>
+${dpBar('Continue',"showDP('addr','rv')",true)}`);
+}
 const SOL=[{c:'M4',n:'Grey Dark',h:'#1c1c2e'},{c:'N4',n:'Green Dark',h:'#003d3d'},{c:'O4',n:'Brown Dark',h:'#5c1a28'},{c:'P4',n:'Blue Dark',h:'#0d3580'},{c:'Q4',n:'Violet Dark',h:'#3d1060'},{c:'R4',n:'Pink Dark',h:'#aa0060'},{c:'S4',n:'Yellow Dark',h:'#8a7800'},{c:'M5',n:'Grey',h:'#55556a'},{c:'N5',n:'Green',h:'#2b5240'},{c:'O5',n:'Brown',h:'#7a5030'},{c:'P5',n:'Blue',h:'#1a4ab0'},{c:'Q5',n:'Violet',h:'#6a2090'},{c:'R5',n:'Pink',h:'#cc3388'},{c:'S5',n:'Yellow',h:'#a8a010'},{c:'M6',n:'Grey Light',h:'#9999b0'},{c:'N6',n:'Green Light',h:'#7a9e7a'},{c:'O6',n:'Brown Light',h:'#b89070'},{c:'P6',n:'Blue Light',h:'#7098d0'},{c:'Q6',n:'Violet Light',h:'#b888cc'},{c:'R6',n:'Pink Light',h:'#ee88bb'},{c:'S6',n:'Yellow Light',h:'#d8cc55'}];
 const GRD=[{c:'A1',n:'Grey Dark',f:'#1c1c2e',t:'#e8e8f0'},{c:'B1',n:'Green Dark',f:'#003d3d',t:'#d0eeee'},{c:'C1',n:'Brown Dark',f:'#5c1a28',t:'#f0d8dc'},{c:'D1',n:'Blue Dark',f:'#0d3580',t:'#d0dcf8'},{c:'E1',n:'Violet Dark',f:'#3d1060',t:'#e8d0f8'},{c:'F1',n:'Pink Dark',f:'#aa0060',t:'#f8d0e8'},{c:'G1',n:'Yellow Dark',f:'#8a7800',t:'#f8f0c0'},{c:'A2',n:'Grey',f:'#666',t:'#e8e8e8'},{c:'B2',n:'Green',f:'#2b5240',t:'#c8e8d8'},{c:'C2',n:'Brown',f:'#7a5030',t:'#f0ddc8'},{c:'D2',n:'Blue',f:'#1a4ab0',t:'#c8d8f8'},{c:'E2',n:'Violet',f:'#6a2090',t:'#e8c8f8'},{c:'F2',n:'Pink',f:'#cc3388',t:'#f8c8e0'},{c:'G2',n:'Yellow',f:'#a8a010',t:'#f8f4b0'},{c:'A3',n:'Grey Light',f:'#aaa',t:'#f0f0f0'},{c:'B3',n:'Green Light',f:'#7a9e7a',t:'#d8f0d8'},{c:'C3',n:'Brown Light',f:'#b89070',t:'#f8ead8'},{c:'D3',n:'Blue Light',f:'#7098d0',t:'#d0e4f8'},{c:'E3',n:'Violet Light',f:'#b888cc',t:'#f0d8f8'},{c:'F3',n:'Pink Light',f:'#ee88bb',t:'#fce8f2'},{c:'G3',n:'Yellow Light',f:'#d8cc55',t:'#faf8cc'}];
 function csPage(){setDP(`<div class="dh" style="flex-shrink:0"><button class="db-btn" onclick="dpBack('gs')"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button><span style="flex:1;text-align:center">Custom Color Lens</span><button onclick="openCart()" style="background:var(--blue);border:none;color:#fff;padding:5px 10px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;position:relative" id="hdr-cart-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></button></div>
@@ -3118,8 +3271,7 @@ window.swCT=function(t){document.getElementById('cts').classList.toggle('on',t==
 window.pickCol=function(code,name){document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));document.querySelector(`.sw[data-code="${code}"]`)?.classList.add('on');ST.cur.color={code,name};document.getElementById('cch').style.display='flex';document.getElementById('cco').textContent=`${name} (${code})`;};
 window.cfColor=function(){
   if(!ST.cur.color){showToast('Please select a Colour','warn');return;}
-  if(ST.cur.glassType==='power'){showDP('hi','cs');}
-  else{ST.cur.hiIndex=null;ST.cur.hiIndexPrice=0;showDP('addr','cs');}
+  lensNext('cs');
 };
 
 function addrPage(){
@@ -3425,17 +3577,17 @@ function renderCartPage(){
   const del=ST.settings.deliveryEnabled?ST.settings.deliveryCharge:0;
   body.innerHTML=ST.cart.map(item=>`
     <div class="cart-item" style="flex-direction:column;gap:0;padding:0;overflow:hidden">
-      <div style="display:flex;gap:10px;align-items:flex-start;padding:12px">
-        <img class="cart-item-img" src="${item.image}" alt="${item.name}">
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;width:100%">
+        <img class="cart-item-img" loading="lazy" src="${item.image}" alt="${item.name}">
         <div class="cart-item-info">
           <div class="cart-item-name">${item.name}</div>
-          <div class="cart-item-sub">${(item.colorVariant||item.variant)?(item.colorVariant?.name||item.variant?.l)+' · ':''}${item.glass&&item.glass!=='none'?glassLabel(item.glass):(item.category==='watch'?'':'Choose lens in order')}${item.color?'· '+item.color.code:''}</div>
+          <div class="cart-item-sub">${[(item.colorVariant||item.variant)?(item.colorVariant?.name||item.variant?.l):'',item.glassType==='power'?'Power Lens'+(item.rx&&item.rx.lensVariant&&item.rx.lensVariant!=='single'?' ('+({moon:'Bifocal',progressive:'Progressive'}[item.rx.lensVariant]||'')+')':''):(item.glassType==='plain'?'Plain Lens':''),item.glass&&item.glass!=='none'?glassLabel(item.glass)+(item.color?' '+item.color.code:''):((item.category==='watch'||item.glassType==='none')?'':'Choose lens in order'),item.hiIndex?'Index '+({'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'})[item.hiIndex]:''].filter(Boolean).join(' · ')}</div>
           ${item.isAccessory?`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button onclick="changeCartQty('${item.id}',-1)" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--navy);font-size:.85rem;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0">−</button><span style="font-size:.75rem;font-weight:700;min-width:16px;text-align:center">${item.qty||1}</span><button onclick="changeCartQty('${item.id}',1)" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--navy);font-size:.85rem;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0">+</button></div>`:''}
           <div class="cart-item-price">৳${item.total.toLocaleString()}</div>
         </div>
         <button class="cart-del-btn" onclick="removeFromCart('${item.id}')"><svg class="is"><use href="#ic-trash"/></svg></button>
       </div>
-      <button onclick="checkoutItem('${item.id}')" style="width:100%;padding:10px;background:var(--blue);color:#fff;border:none;font-family:var(--ff);font-weight:700;font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--border2)">
+      <button onclick="checkoutItem('${item.id}')" style="width:100%;padding:10px;background:var(--white);color:var(--blue);border:none;font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--border2)">
         <svg class="is"><use href="#ic-chevron-right"/></svg> Checkout This Item
       </button>
     </div>`).join('')+
@@ -7479,7 +7631,7 @@ function renderTyPolicyGroupsAdmin(){
   }).join('');
 }
 function laSettings(){
-  initQRFields();renderTyPolicyGroupsAdmin();const s=ST.settings,gp=s.glassPrices||{},hp=s.highIndexPrices||{};document.getElementById('sdc').value=s.deliveryCharge;document.getElementById('sde').checked=s.deliveryEnabled;document.getElementById('sct').value=s.contactNumber;const bkEl=document.getElementById('sbkn');if(bkEl)bkEl.value=s.bkashNumber||'';const ngEl=document.getElementById('sngn');if(ngEl)ngEl.value=s.nagadNumber||'';['white','bluecut','photosun','custom'].forEach(k=>{const e=document.getElementById('sg'+k);if(e)e.value=gp[k]||0;});const e=document.getElementById('sgbcp');if(e)e.value=gp.bluecutPhotosun||0;['i156','i161','i167','i174'].forEach(k=>{const el=document.getElementById('sh'+k);if(el)el.value=hp[k]||0;});
+  initQRFields();renderTyPolicyGroupsAdmin();const s=ST.settings,gp=s.glassPrices||{},hp=s.highIndexPrices||{};document.getElementById('sdc').value=s.deliveryCharge;{const li=document.getElementById('lens-includes');if(li)li.value=(s.lensIncludes||[]).join(', ');}document.getElementById('sde').checked=s.deliveryEnabled;document.getElementById('sct').value=s.contactNumber;const bkEl=document.getElementById('sbkn');if(bkEl)bkEl.value=s.bkashNumber||'';const ngEl=document.getElementById('sngn');if(ngEl)ngEl.value=s.nagadNumber||'';['white','bluecut','photosun','custom'].forEach(k=>{const e=document.getElementById('sg'+k);if(e)e.value=gp[k]||0;});const e=document.getElementById('sgbcp');if(e)e.value=gp.bluecutPhotosun||0;['i156','i161','i167','i174'].forEach(k=>{const el=document.getElementById('sh'+k);if(el)el.value=hp[k]||0;});
   const sane=document.getElementById('sane');if(sane)sane.checked=!!s.announcementEnabled;
   const sant=document.getElementById('sant');if(sant)sant.value=s.announcementText||'';
   const sl=s.socialLinks||{};
@@ -7493,7 +7645,7 @@ function laSettings(){
 window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getElementById('sdc').value;ST.settings.deliveryEnabled=document.getElementById('sde').checked;ST.settings.contactNumber=document.getElementById('sct').value;ST.settings.bkashNumber=(document.getElementById('sbkn')?.value||'').trim();ST.settings.nagadNumber=(document.getElementById('sngn')?.value||'').trim();
   // নোট: Return/Care/Warranty টেক্সট এখন Categories ট্যাব থেকে ম্যানেজ হয় (per-category .policy field),
   // তাই এখানে আর policyGroups টেক্সটবক্স রিড করা হয় না — আগের ডেটা (legacy fallback হিসেবে) অক্ষতই থাকে।
-  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};
+  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};{const li=document.getElementById('lens-includes');if(li)ST.settings.lensIncludes=li.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);}
   const sane=document.getElementById('sane');if(sane)ST.settings.announcementEnabled=sane.checked;
   const sant=document.getElementById('sant');if(sant)ST.settings.announcementText=sant.value.trim();
   const dc=document.getElementById('set-disc-code');
@@ -7793,7 +7945,7 @@ function laBrands(){
   if(!ST.brands||!ST.brands.length){c.innerHTML='<p style="font-size:.76rem;color:var(--gray)">এখনো কোনো ব্র্যান্ড যোগ করা হয়নি।</p>';return;}
   c.innerHTML=ST.brands.map((b,i)=>`<div style="position:relative;width:84px;text-align:center">
     <div class="bth" style="width:84px;height:60px">
-      <img src="${cldUrl(b.image,200)}" alt="${b.name}">
+      <img loading="lazy" decoding="async" src="${cldUrl(b.image,200)}" alt="${b.name}">
       <button class="bthdl" onclick="delBrand(${i})"><svg class="ix"><use href="#ic-close"/></svg></button>
     </div>
     <p style="font-size:.68rem;font-weight:600;color:var(--navy);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.name}</p>
@@ -9581,6 +9733,8 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="sr2"><label>Photosun (৳)</label><input class="si" type="number" id="sgphotosun" value="600"></div>
       <div class="sr2"><label>Blue Cut+Photosun (৳)</label><input class="si" type="number" id="sgbcp" value="800"></div>
       <div class="sr2"><label>Custom Color (৳)</label><input class="si" type="number" id="sgcustom" value="400"></div>
+      <div style="font-size:.72rem;color:var(--gray);margin:10px 0 6px">"সব লেন্সে থাকে" লাইন (কমা দিয়ে লিখুন, ফাঁকা রাখলে দেখাবে না)</div>
+      <input class="si" type="text" id="lens-includes" placeholder="Scratch-Resistant, UV Protection" style="width:100%">
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-eye"/></svg> High Index Lens Prices</h3>
       <div style="font-size:.72rem;color:var(--gray);margin-bottom:8px">পাওয়ার বেশি হলে এই extra charge যোগ হবে</div>
