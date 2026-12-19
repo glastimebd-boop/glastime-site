@@ -1076,16 +1076,16 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .dpb-btn{flex:0 0 auto;padding:13px 20px;border:none;border-radius:50px;background:var(--blue);color:#fff;font-family:var(--ff);font-weight:800;font-size:.84rem;cursor:pointer;transition:var(--ease);}
 .dpb-btn:disabled{background:#D5D9E0;color:#fff;cursor:not-allowed;}
 .gcd{font-size:.62rem;opacity:.7;margin:2px 0 3px;line-height:1.35;}
-.hix{position:relative;display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 14px 14px 10px;transition:var(--ease);margin-bottom:10px;cursor:pointer;overflow:hidden;}
-.hix.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;background:var(--blue3);}
-.hix-rec{position:absolute;top:0;right:0;background:var(--blue);color:#fff;font-size:.6rem;font-weight:700;padding:3px 10px;border-radius:0 0 0 10px;letter-spacing:.02em;}
-.hix-g{flex:0 0 72px;display:flex;justify-content:center;}
-.hix-g svg{width:62px;height:62px;}
+.hix{position:relative;display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid transparent;border-radius:12px;padding:20px 14px 20px 12px;transition:var(--ease);margin-bottom:12px;cursor:pointer;overflow:hidden;}
+.hix.on{border-color:var(--blue);background:var(--blue3);}
+.hix-rec{position:absolute;top:0;right:0;background:#DBE6FF;color:#1E3A8A;font-size:.66rem;font-weight:600;padding:4px 12px;border-radius:0 12px 0 10px;}
+.hix-g{flex:none;width:70px;padding-left:8px;}
+.hix-g svg{width:58px;height:53px;display:block;}
 .hix-b{flex:1;min-width:0;}
-.hix-t{font-weight:800;font-size:.9rem;color:var(--navy);}
-.hix-l{margin:4px 0 0;padding:0;list-style:none;font-size:.72rem;color:var(--gray);line-height:1.55;}
+.hix-t{font-weight:800;font-size:.95rem;color:var(--navy);margin-bottom:5px;}
+.hix-l{margin:0;padding:0;list-style:none;font-size:.74rem;color:var(--gray);line-height:1.6;}
 .hix-l li:before{content:"\2022";margin-right:6px;}
-.hix-p{flex:0 0 auto;font-weight:800;font-size:.92rem;color:var(--navy);align-self:center;}
+.hix-p{flex:0 0 auto;font-weight:600;font-size:.95rem;color:var(--navy);align-self:center;}
 .rvc{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;}
 .rvc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:800;font-size:.86rem;color:var(--navy);}
 .rvc-e{border:none;background:var(--bg);color:var(--blue);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;}
@@ -3120,9 +3120,14 @@ window.submitContactLensRx=function(){
   ST.cur.rx={r:{sph:r},l:{sph:l}};
   showDP('addr','rxc');
 };
-function hiGraphic(pos,n){
-  let b='';for(let i=0;i<n;i++){const x=9+i*13;b+='<path d="M'+x+' 12 Q'+(x-8)+' 44 '+x+' 76" fill="none" stroke="'+(i===pos?'#2563EB':'#D9DEE5')+'" stroke-width="5" stroke-linecap="round"/>';}
-  return '<svg viewBox="0 0 74 88" aria-hidden="true">'+b+'</svg>';
+const HI_BANDS=[[29,48],[60,74],[86,96],[109,116]];
+function hiGraphic(pos){
+  const H=86;
+  const bands=HI_BANDS.map((b,i)=>{
+    const x1=b[0],x2=b[1],w=x2-x1,ml=i?1.5:3,mr=Math.max(w-ml-4,1);
+    return '<path d="M'+x1+' 0L'+x2+' 0Q'+(x2-2*mr)+' '+(H/2)+' '+x2+' '+H+'L'+x1+' '+H+'Q'+(x1+2*ml)+' '+(H/2)+' '+x1+' 0Z" fill="url(#'+(i===pos?'hxb':'hxg')+')"/>';
+  }).join('');
+  return '<svg viewBox="26 0 94 86" aria-hidden="true"><defs><linearGradient id="hxb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FB0FF"/><stop offset="1" stop-color="#1F63E0"/></linearGradient><linearGradient id="hxg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8EBED"/><stop offset="1" stop-color="#E1E5E8"/></linearGradient></defs>'+bands+'</svg>';
 }
 function hiPage(){
   const gp=ST.settings.highIndexPrices||{};
@@ -3134,16 +3139,14 @@ function hiPage(){
     else if(mp>6)rec='i167';
     else if(mp>4)rec='i161';
     else if(mp>2)rec='i156';
-    else rec='none';
   }
   const idxData=[
-    {id:'none',label:'Standard',lines:['Regular thickness','Best for low power, up to ±2.00'],price:0},
-    {id:'i156',label:'Index 1.56',lines:['Medium thin','Up to ±4.00'],price:gp.i156||500},
-    {id:'i161',label:'Index 1.61',lines:['Thin lens','Up to ±6.00'],price:gp.i161||1000},
-    {id:'i167',label:'Index 1.67',lines:['Extra thin','Up to ±8.00'],price:gp.i167||1500},
-    {id:'i174',label:'Index 1.74',lines:['Thinnest and lightest','±10.00 and above'],price:gp.i174||2500},
+    {id:'i156',label:'Index 1.56',lines:['1.56 Mid-Index','20% thinner than standard lenses','Power up to ±4.00'],price:gp.i156||500},
+    {id:'i161',label:'Index 1.61',lines:['1.61 High-Index','30% thinner than standard lenses','Power up to ±6.00'],price:gp.i161||1000},
+    {id:'i167',label:'Index 1.67',lines:['1.67 High-Index','40% thinner than standard lenses','Power up to ±8.00'],price:gp.i167||1500},
+    {id:'i174',label:'Index 1.74',lines:['1.74 Ultra High-Index','50% thinner than standard lenses','Power ±10.00 and above'],price:gp.i174||2500},
   ];
-  const recLabel={'none':'Standard','i156':'Index 1.56','i161':'Index 1.61','i167':'Index 1.67','i174':'Index 1.74'};
+  const recLabel={'i156':'Index 1.56','i161':'Index 1.61','i167':'Index 1.67','i174':'Index 1.74'};
   const sel=ST.cur._hiSel||ST.cur.hiIndex||null;
   setDP(dpHead('Lens Thickness','gs')+`
 <div class="dbody">
@@ -3158,9 +3161,9 @@ function hiPage(){
   ${idxData.map((idx,i)=>`
   <div class="hix${sel===idx.id?' on':''}" data-id="${idx.id}" onclick="selHiIndex('${idx.id}',${idx.price})">
     ${rec===idx.id?'<span class="hix-rec">Recommended</span>':''}
-    <div class="hix-g">${hiGraphic(i,idxData.length)}</div>
+    <div class="hix-g">${hiGraphic(i)}</div>
     <div class="hix-b"><div class="hix-t">${idx.label}</div><ul class="hix-l">${idx.lines.map(l=>'<li>'+l+'</li>').join('')}</ul></div>
-    <div class="hix-p">${idx.price?'+৳'+idx.price.toLocaleString():'Free'}</div>
+    <div class="hix-p">+৳${idx.price.toLocaleString()}</div>
   </div>`).join('')}
   <div style="background:var(--blue3);border:1.5px solid var(--border);border-radius:var(--r2);padding:10px 12px;font-size:.72rem;color:var(--gray);line-height:1.65;margin-bottom:14px;display:flex;gap:8px">
     <svg class="is" style="color:var(--blue);flex-shrink:0;margin-top:1px"><use href="#ic-info"/></svg>
