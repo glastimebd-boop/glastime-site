@@ -981,7 +981,7 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .pos-card .oos{position:absolute;top:10px;left:10px;background:#fff;border:1px solid var(--border);border-radius:20px;font-size:.58rem;font-weight:800;padding:2px 8px;color:#ef4444;}
 .pos-card.custom{border-style:dashed;justify-content:center;align-items:center;text-align:center;color:var(--blue);min-height:150px;}
 .pos-card.custom svg{width:30px;height:30px;}
-.pos-cart{position:sticky;top:10px;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:14px;max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.06);}
+.pos-cart{position:sticky;top:62px;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:14px;max-height:max(460px,calc(100vh - 190px));overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.06);}
 .pos-cart h3{font-size:.9rem;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .pos-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:13px;padding:4px;margin-bottom:12px;}
 .pos-seg button{border:none;background:none;border-radius:10px;padding:9px 4px;font-family:var(--ff);font-weight:700;font-size:.78rem;color:var(--gray);cursor:pointer;}
@@ -1037,13 +1037,39 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .pos-h .a{display:flex;gap:6px;}
 .pos-h .a button{border:1px solid var(--border);background:var(--white);border-radius:9px;padding:6px 10px;font-family:var(--ff);font-size:.7rem;font-weight:700;cursor:pointer;}
 .pos-bar{display:none;}
+.pos-scrim{display:none;position:fixed;inset:0;background:rgba(10,10,10,.42);z-index:2450;opacity:0;transition:opacity .25s;}
+.pos-scrim.on{display:block;opacity:1;}
+.pos{min-width:0;}.pos>*{min-width:0;}
+.pos-cart{display:flex;flex-direction:column;padding:0!important;overflow:hidden;}
+.pos-ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px;}
+.pos-ch h3{margin:0!important;font-size:1rem;}
+.pos-hd{display:none;width:38px;height:4px;border-radius:4px;background:var(--border2);margin:8px auto 0;}
+.pos-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 10px;-webkit-overflow-scrolling:touch;}
+.pos-foot{border-top:1px solid var(--border);padding:10px 16px 14px;background:var(--white);}
+.pos-foot .pos-sum{margin:0 0 10px;padding:9px 12px;}
+.pos-ds{font-size:.68rem;color:var(--gray);line-height:1.45;margin-top:3px;}
+.pos-ds i{font-style:normal;display:inline-block;background:var(--bg2);border-radius:20px;padding:1px 8px;margin:2px 3px 0 0;color:var(--navy);font-weight:600;}
+.pos-bk{font-size:.66rem;color:var(--gray2);margin-top:5px;}
+.pos-pill{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:12px;background:#fff;color:var(--black);font-size:.72rem;font-weight:800;padding:0 6px;margin-right:8px;}
 @media(max-width:1000px){
-  .pos{grid-template-columns:1fr;}
-  .pos-cart{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:88vh;border-radius:22px 22px 0 0;transform:translateY(calc(100% - 0px));visibility:hidden;transition:transform .25s ease;z-index:2500;}
-  .pos-cart.open{transform:none;visibility:visible;}
-  .pos-bar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:2400;background:var(--black);color:#fff;border:none;border-radius:16px;padding:14px 18px;justify-content:space-between;align-items:center;font-family:var(--ff);font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+  .pos{grid-template-columns:minmax(0,1fr);}
+  .pos-cart{position:fixed;left:50%;right:auto;bottom:0;top:auto;width:min(540px,100%);max-height:84vh;border-radius:24px 24px 0 0;border:none;transform:translate(-50%,105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;z-index:2500;box-shadow:0 -14px 44px rgba(0,0,0,.28);}
+  .pos-cart.open{transform:translate(-50%,0);visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1);}
+  .pos-hd{display:block;}
+  .pos-bar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(380px,calc(100% - 28px));z-index:2400;background:var(--black);color:#fff;border:none;border-radius:50px;padding:11px 12px 11px 14px;justify-content:space-between;align-items:center;font-family:var(--ff);font-weight:800;font-size:.86rem;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.32);}
+  .pos-bar>span:last-child{background:var(--blue);border-radius:30px;padding:8px 14px;font-size:.82rem;}
   .pos-grid{max-height:none;}
 }
+@media(max-width:640px){
+  .pos-top{gap:8px;}
+  .pos-stat{flex:1 1 calc(50% - 4px);min-width:0;padding:9px 12px;border-radius:14px;}
+  .pos-stat b{font-size:1.02rem;}
+  .pos-top .pos-btn{flex:1 1 auto;justify-content:center;padding:9px 10px;font-size:.74rem;}
+  .pos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .pos-find{padding:10px;border-radius:16px;}
+}
+.pos-flow .pos-bar,.pos-flow .pos-scrim{display:none!important;}
+.pos-flow #pm .nb-icon[onclick*="openCart"],.pos-flow #pm .nb-icon[onclick*="openAcc"],.pos-flow #pm .js-cart-badge,.pos-flow #pm button[onclick*="openTryOn"]{display:none!important;}
 .pos-x{display:none;border:none;background:var(--bg2);border-radius:50%;width:30px;height:30px;place-items:center;cursor:pointer;}
 .pos-x svg{width:16px;height:16px;}
 @media(max-width:1000px){.pos-x{display:grid;}}
@@ -1306,6 +1332,10 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .pm-ia{position:relative;aspect-ratio:1/1;background:linear-gradient(150deg,var(--navy),var(--blue2));overflow:hidden;touch-action:pan-y;margin:10px 12px 0;width:calc(100% - 24px);border-radius:18px;box-shadow:0 20px 38px -14px rgba(0,0,0,.5),0 8px 18px -6px rgba(0,0,0,.3);}
 .pm-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease;cursor:pointer;}
 .pm-i.on{opacity:1;}
+.pm-try{position:absolute;right:12px;bottom:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:8px 13px 8px 11px;border:1px solid rgba(255,255,255,.7);border-radius:50px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--black);font-family:var(--ff);font-weight:700;font-size:.72rem;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s,box-shadow .2s;}
+.pm-try svg{width:17px;height:17px;color:var(--blue);flex:none;}
+.pm-try:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.24);}
+.pm-try:active{transform:scale(.96);}
 .pm-thumbs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--border);}
 .pm-thumbs::-webkit-scrollbar{display:none;}
 .pm-th{width:50px;height:50px;object-fit:cover;border-radius:var(--r3);cursor:pointer;border:2px solid transparent;flex-shrink:0;}
@@ -2727,16 +2757,10 @@ function renderPM(p){
       <div class="pm-gallery">
         <div class="pm-ia" id="pm-ia-${p.id}">
           ${pmGalleryImgHTML(p,imgs)}
+          ${(p.tryOnPng&&p.tryOnPng!=='null'&&p.category!=='watch')?`<button class="pm-try" onclick="event.stopPropagation();openTryOn('${p.id}')" aria-label="Try it on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M2 15s0-4 4-4h12c4 0 4 4 4 4"/><line x1="10" y1="15" x2="14" y2="15"/></svg><span>Try it on</span></button>`:''}
         </div>
         <div class="pm-thumbs" id="pm-thumbs-${p.id}" style="${imgs.length>1?'':'display:none'}">${pmThumbsHTML(p,imgs)}</div>
 
-        ${(p.tryOnPng&&p.tryOnPng!=='null'&&p.category!=='watch')?`<div style="padding:10px 14px 10px">
-          <button onclick="openTryOn('${p.id}')" style="width:100%;padding:11px 16px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--ff);font-weight:700;font-size:.84rem;letter-spacing:.3px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:.2s">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M2 15s0-4 4-4h12c4 0 4 4 4 4"/><line x1="10" y1="15" x2="14" y2="15"/></svg>
-            Try It On
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </button>
-        </div>`:''}
       </div>
       <div class="pm-body">
         <!-- Name & Price -->
@@ -9557,6 +9581,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       </div>
       <div class="pos-cart" id="pos-cart"></div>
     </div>
+    <div class="pos-scrim" id="pos-scrim" onclick="posToggleCart(false)"></div>
     <button class="pos-bar" id="pos-bar" onclick="posToggleCart(true)"><span id="pos-bar-l">0 items</span><span id="pos-bar-r">৳0 — View sale</span></button>
   </div>
 
@@ -10477,7 +10502,8 @@ const uid=()=>'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const unit=p=>+(p.discountPrice||p.price)||0;
 const lensOpts=()=>{const gp=(ST.settings&&ST.settings.glassPrices)||{};return Object.keys(gp).map(k=>({k,label:glassLabel(k),price:+gp[k]||0}));};
 const lensOf=l=>{if(!l.lens||l.lens==='none')return 0;const gp=(ST.settings&&ST.settings.glassPrices)||{};return +gp[l.lens]||0;};
-const lineTot=l=>((+l.price||0)+lensOf(l))*(l.qty||1);
+const accTot=l=>l.it?((l.it.accessories||[]).reduce((s,a)=>s+(+a.total||0),0)):0;
+const lineTot=l=>l.it?((+l.price||0)*(l.qty||1)+(+l.it.glassPrice||0)+(+l.it.hiIndexPrice||0)+accTot(l)):((+l.price||0)+lensOf(l))*(l.qty||1);
 function totals(){
   const sub=P.lines.reduce((s,l)=>s+lineTot(l),0);
   let d=+P.disc||0;d=P.discType==='pct'?Math.round(sub*Math.min(d,100)/100):d;d=Math.max(0,Math.min(d,sub));
@@ -10500,33 +10526,47 @@ function renderGrid(){
   const el=$('pos-grid');if(!el)return;
   const list=filtered().slice(0,120);
   el.innerHTML=`<button class="pos-card custom" onclick="posCustom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b style="color:var(--blue)">Custom item</b><small>Repair, lens, anything</small></button>`+
-  list.map(p=>{const t=thumb(p);const pr=unit(p);return `<button class="pos-card" onclick="posAdd('${p.id}')">${p.inStock===false?'<span class="oos">Out of stock</span>':''}<div class="pos-im">${t?`<img loading="lazy" src="${E(t)}" alt="">`:ICO('glasses')}</div><b>${E(p.name)}</b><small>${E(p.brand||'')}</small><span class="pr">${fmt(pr)}${p.discountPrice&&p.price>p.discountPrice?`<s>${fmt(p.price)}</s>`:''}</span></button>`;}).join('');
+  list.map(p=>{const t=thumb(p);const pr=unit(p);return `<button class="pos-card" onclick="posPick('${p.id}')">${p.inStock===false?'<span class="oos">Out of stock</span>':''}<div class="pos-im">${t?`<img loading="lazy" src="${E(t)}" alt="">`:ICO('glasses')}</div><b>${E(p.name)}</b><small>${E(p.brand||'')}</small><span class="pr">${fmt(pr)}${p.discountPrice&&p.price>p.discountPrice?`<s>${fmt(p.price)}</s>`:''}</span></button>`;}).join('');
   if(!list.length)el.innerHTML+=`<div class="pos-empty" style="grid-column:1/-1">No product found</div>`;
 }
 // ── cart ──
 function lineHTML(l){
-  const lens=(l.cat==='sunglass'||l.cat==='power')?lensOpts():[];
-  const p=(ST.products||[]).find(x=>x.id===l.pid);
-  const cols=(p&&p.colorVariants&&p.colorVariants.length>1)?p.colorVariants.map(c=>c.name).filter(Boolean):[];
-  return `<div class="pos-line" id="pl-${l.k}"><div class="t"><b>${E(l.name)}</b><button class="x" onclick="posDel('${l.k}')" aria-label="Remove">${ICO('close')}</button></div>
-  ${(lens.length||cols.length)?`<div class="opt">${lens.length?`<select onchange="posLens('${l.k}',this.value)"><option value="none">No lens</option>${lens.map(o=>`<option value="${o.k}" ${l.lens===o.k?'selected':''}>${E(o.label)} +${num(o.price)}</option>`).join('')}</select>`:''}${cols.length?`<select onchange="posColor('${l.k}',this.value)"><option value="">Color</option>${cols.map(c=>`<option ${l.color===c?'selected':''}>${E(c)}</option>`).join('')}</select>`:''}</div>`:''}
+  const it=l.it;let ds='',bk='';
+  if(it){
+    const LV={single:'Single Vision',moon:'Bifocal Moon',progressive:'Progressive'};
+    const chips=[];
+    if(it.glassType==='power'||it.glassType==='power_lens')chips.push('Power');else if(it.glassType==='plain')chips.push('Plain lens');
+    if(it.glass&&it.glass!=='none')chips.push(glassLabel(it.glass));
+    if(it.color&&it.color.name)chips.push(it.color.name);
+    if(it.hiIndex)chips.push('Index '+({i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'}[it.hiIndex]||''));
+    if(it.colorVariant&&it.colorVariant.name)chips.push(it.colorVariant.name);
+    if(it.variant&&it.variant.l)chips.push(it.variant.l);
+    if(it.rx&&it.rx.lensVariant)chips.push(LV[it.rx.lensVariant]||'');
+    (it.accessories||[]).forEach(a=>chips.push(a.name+' ×'+a.qty));
+    ds=chips.filter(Boolean).map(c=>'<i>'+E(c)+'</i>').join('');
+    if(it.rx&&(it.rx.r||it.rx.l)){const f=e=>e?[e.sph||'-',e.cyl||'-',e.axis||'-'].join('/'):'-';ds+='<div class="pos-ds">Rx — R '+E(f(it.rx.r))+' · L '+E(f(it.rx.l))+(it.rx.pd?' · PD '+E(it.rx.pd):'')+'</div>';}
+    if(it.rxImageUrl)ds+='<div class="pos-ds">Prescription photo attached</div>';
+    const parts=[];if(it.glassPrice)parts.push('Lens ৳'+num(it.glassPrice));if(it.hiIndexPrice)parts.push('Index ৳'+num(it.hiIndexPrice));if(accTot(l))parts.push('Extras ৳'+num(accTot(l)));
+    if(parts.length)bk='<div class="pos-bk">Frame ৳'+num((+l.price||0)*(l.qty||1))+' + '+parts.join(' + ')+'</div>';
+  }
+  return `<div class="pos-line" id="pl-${l.k}"><div class="t"><div><b>${E(l.name)}</b>${ds?`<div class="pos-ds">${ds}</div>`:''}</div><button class="x" onclick="posDel('${l.k}')" aria-label="Remove">${ICO('close')}</button></div>
   <div class="r"><div class="pos-qty"><button onclick="posQty('${l.k}',-1)">−</button><span>${l.qty}</span><button onclick="posQty('${l.k}',1)">+</button></div>
-  <div class="pos-price">৳<input type="number" inputmode="decimal" min="0" value="${l.price}" oninput="posPrice('${l.k}',this.value)"></div><div class="lt" id="plt-${l.k}">${fmt(lineTot(l))}</div></div></div>`;
+  <div class="pos-price">৳<input type="number" inputmode="decimal" min="0" value="${l.price}" oninput="posPrice('${l.k}',this.value)"></div><div class="lt" id="plt-${l.k}">${fmt(lineTot(l))}</div></div>${bk}</div>`;
 }
 const METHODS=['Cash','bKash','Nagad','Card'];
 function renderCart(){
   const el=$('pos-cart');if(!el)return;
   const cash=P.pay==='Cash';
-  el.innerHTML=`<h3><span>Current sale</span><span style="display:flex;gap:8px;align-items:center"><button class="pos-btn" style="padding:6px 10px" onclick="posClear()">Clear</button><button class="pos-x" onclick="posToggleCart(false)" aria-label="Close">${ICO('close')}</button></span></h3>
+  el.innerHTML=`<div class="pos-hd"></div><div class="pos-ch"><h3><span>Current sale</span></h3><span style="display:flex;gap:8px;align-items:center"><button class="pos-btn" style="padding:6px 12px" onclick="posClear()">Clear</button><button class="pos-x" onclick="posToggleCart(false)" aria-label="Close">${ICO('close')}</button></span></div><div class="pos-body">
   <div class="pos-seg"><button class="${P.mode==='cash'?'on':''}" onclick="posMode('cash')">Cash sale</button><button class="${P.mode==='order'?'on':''}" onclick="posMode('order')">Customer order</button></div>
-  <div class="pos-lines">${P.lines.length?P.lines.map(lineHTML).join(''):'<div class="pos-empty">Tap a product to add it</div>'}</div>
+  <div class="pos-lines">${P.lines.length?P.lines.map(lineHTML).join(''):'<div class="pos-empty">Tap a product to add it to the sale</div>'}</div>
   ${P.mode==='order'?`<div class="pos-lbl">Customer</div><div class="pos-f"><input id="pos-name" placeholder="Name" value="${E(P.name)}" oninput="posF('name',this.value)"><input id="pos-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" value="${E(P.phone)}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11);posF('phone',this.value)"></div><div class="pos-f"><textarea id="pos-note" placeholder="Prescription / note (printed on receipt)" oninput="posF('note',this.value)">${E(P.note)}</textarea></div>`:`<div class="pos-f"><input id="pos-name" placeholder="Customer name (optional)" value="${E(P.name)}" oninput="posF('name',this.value)"></div>`}
   <div class="pos-lbl">Discount</div><div class="pos-f"><input type="number" inputmode="decimal" min="0" placeholder="0" value="${E(P.disc)}" oninput="posF('disc',this.value)"><select onchange="posF('discType',this.value)" style="max-width:96px"><option value="amt" ${P.discType==='amt'?'selected':''}>৳ Taka</option><option value="pct" ${P.discType==='pct'?'selected':''}>% Percent</option></select></div>
   <div class="pos-lbl">${P.mode==='order'?'Advance paid via':'Payment'}</div><div class="pos-pay">${METHODS.map(m=>`<button class="${P.pay===m?'on':''}" onclick="posPay('${m}')">${m}</button>`).join('')}</div>
   ${P.mode==='order'?`<div class="pos-f"><input id="pos-adv" type="number" inputmode="decimal" min="0" placeholder="Advance amount" value="${E(P.advance)}" oninput="posF('advance',this.value)"></div>`:(cash?`<div class="pos-f"><input id="pos-rec" type="number" inputmode="decimal" min="0" placeholder="Cash received" value="${E(P.received)}" oninput="posF('received',this.value)"></div><div class="pos-quick" id="pos-quick"></div>`:'')}
-  <div class="pos-sum" id="pos-sum"></div>
+  </div><div class="pos-foot"><div class="pos-sum" id="pos-sum"></div>
   <button class="pos-go" id="pos-go" onclick="posComplete()">${ICO('check')}<span id="pos-go-t">Complete sale</span></button>
-  <label class="pos-tog"><input type="checkbox" ${P.auto==='1'?'checked':''} onchange="posAuto(this.checked)"> Print receipt automatically</label>`;
+  <label class="pos-tog"><input type="checkbox" ${P.auto==='1'?'checked':''} onchange="posAuto(this.checked)"> Print receipt automatically</label></div>`;
   renderSum();
 }
 function renderSum(){
@@ -10538,7 +10578,7 @@ function renderSum(){
   const q=$('pos-quick');if(q){const set=[t.total];[100,500,1000].forEach(m=>{const v=Math.ceil(t.total/m)*m;if(v>t.total&&!set.includes(v))set.push(v);});q.innerHTML=t.total?set.slice(0,4).map((v,i)=>`<button onclick="posRec(${v})">${i===0?'Exact':num(v)}</button>`).join(''):'';}
   const go=$('pos-go');if(go){const ok=P.lines.length&&!P.busy&&!(P.mode==='cash'&&P.pay==='Cash'&&(+P.received||0)&&t.short>0);go.disabled=!ok;}
   const gt=$('pos-go-t');if(gt)gt.textContent=P.busy?'Saving…':(P.mode==='order'?'Place order':'Complete sale');
-  const bl=$('pos-bar-l'),br=$('pos-bar-r');if(bl)bl.textContent=t.count+(t.count===1?' item':' items');if(br)br.textContent=fmt(t.total)+' — View sale';
+  const bl=$('pos-bar-l'),br=$('pos-bar-r');if(bl)bl.innerHTML='<span class="pos-pill">'+t.count+'</span>View sale';if(br)br.textContent=fmt(t.total);
   const bar=$('pos-bar');if(bar)bar.style.display=(window.innerWidth<=1000&&P.lines.length)?'flex':'';
   save();
 }
@@ -10563,7 +10603,7 @@ const RC_CSS=w=>`.rc{width:${w==='58'?'48mm':'72mm'};margin:0 auto;font-family:A
 const dt=o=>{const d=toJSDate(o.createdAt)||new Date();return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});};
 function head(){const s=ST.settings||{};return `<div class="rc-c rc-lg">GLASTIME</div><div class="rc-c rc-sm rc-b" style="letter-spacing:.2em">PREMIUM EYEWEAR</div>${s.address?`<div class="rc-c rc-sm">${E(s.address)}</div>`:''}<div class="rc-c rc-sm">${s.contactNumber?'Tel: '+E(s.contactNumber)+' · ':''}www.glastimebd.com</div>`;}
 function receiptBody(o){
-  const items=(o.items||[]).map(i=>{const q=i.qty||1,gp=+i.glassPrice||0;return `<div class="rc-it"><div class="rc-n">${E(i.name)}</div><div class="rc-row"><span>${q} × ${num(i.price)}</span><span>${num((+i.price||0)*q)}</span></div>${gp&&i.glass&&i.glass!=='none'?`<div class="rc-row rc-ind"><span>+ ${E(glassLabel(i.glass))}${q>1?' × '+q:''}</span><span>${num(gp*q)}</span></div>`:''}${i.color?`<div class="rc-ind">Color: ${E(i.color)}</div>`:''}</div>`;}).join('');
+  const items=(o.items||[]).map(i=>{const q=i.qty||1,gp=+i.glassPrice||0;return `<div class="rc-it"><div class="rc-n">${E(i.name)}</div><div class="rc-row"><span>${q} × ${num(i.price)}</span><span>${num((+i.price||0)*q)}</span></div>${gp&&i.glass&&i.glass!=='none'?`<div class="rc-row rc-ind"><span>+ ${E(glassLabel(i.glass))}</span><span>${num(gp)}</span></div>`:''}${+i.hiIndexPrice?`<div class="rc-row rc-ind"><span>+ Index ${E(({i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'})[i.hiIndex]||'')}</span><span>${num(i.hiIndexPrice)}</span></div>`:''}${i.rx&&(i.rx.r||i.rx.l)?`<div class="rc-ind">Rx R ${E([(i.rx.r||{}).sph||'-',(i.rx.r||{}).cyl||'-',(i.rx.r||{}).axis||'-'].join('/'))} L ${E([(i.rx.l||{}).sph||'-',(i.rx.l||{}).cyl||'-',(i.rx.l||{}).axis||'-'].join('/'))}${i.rx.pd?' PD '+E(i.rx.pd):''}</div>`:''}${(i.accessories||[]).map(a=>`<div class="rc-row rc-ind"><span>+ ${E(a.name)} × ${a.qty}</span><span>${num(a.total)}</span></div>`).join('')}${i.color?`<div class="rc-ind">Color: ${E(i.color)}</div>`:''}</div>`;}).join('');
   const sub=+o.subtotal||(o.items||[]).reduce((s,i)=>s+(+i.total||0),0),disc=+o.promoDiscount||0,isOrder=o.posMode==='order';
   let pay='';
   if(isOrder){const a=paid(o);pay=`<div class="rc-row"><span>Advance (${E(meth(o))})</span><span>${num(a)}</span></div><div class="rc-row rc-b"><span>DUE ON PICKUP</span><span>${num(Math.max(0,o.total-a))}</span></div>`;}
@@ -10586,10 +10626,47 @@ const W=window;
 W.posSetQ=v=>{P.q=v;renderGrid();};
 W.posCat=k=>{P.cat=k;renderChips();renderGrid();};
 W.posAddFirst=()=>{const l=filtered();if(l.length){posAdd(l[0].id);const q=$('pos-q');if(q){q.value='';P.q='';renderGrid();q.focus();}}};
-W.posAdd=id=>{const p=(ST.products||[]).find(x=>x.id===id);if(!p)return;
-  const ex=P.lines.find(l=>l.pid===id&&(!l.lens||l.lens==='none')&&!l.color&&l.price===unit(p));
-  if(ex)ex.qty++;else P.lines.push({k:uid(),pid:id,name:p.name,price:unit(p),qty:1,lens:'none',color:'',cat:p.category,sub:p.subCategory||null});
-  renderCart();};
+W.posAdd=id=>posPick(id);
+// Tapping a product opens the same product page + lens / power / prescription steps the website uses.
+W.posPick=id=>{
+  const p=(ST.products||[]).find(x=>x.id===id);if(!p)return;
+  ST._pos=true;document.body.classList.add('pos-flow');
+  window.openProd(id);
+};
+function posEnd(){
+  ST._pos=false;document.body.classList.remove('pos-flow');
+  try{history.replaceState(history.state,'',location.pathname+'#admin-dashboard');}catch(e){}
+}
+// The flow's last step for the website is the delivery page; in POS it adds the item to the sale instead.
+(function(){
+  const orig=window.showDP;
+  window.showDP=function(page,from){
+    if(ST._pos&&page==='addr'){posFinish();return;}
+    return orig.apply(this,arguments);
+  };
+  const oc=window.closePM;
+  window.closePM=function(){const r=oc.apply(this,arguments);if(ST._pos)posEnd();return r;};
+  const ox=window.dpExit;
+  window.dpExit=function(){const r=ox.apply(this,arguments);return r;};
+})();
+function posFinish(){
+  const o=ST.cur,p=o.product;if(!p)return;
+  const gp=(ST.settings&&ST.settings.glassPrices)||{};
+  const acc=(typeof getSelectedAccessories==='function')?getSelectedAccessories():[];
+  const g=(o.glass&&o.glass!=='none')?(+gp[o.glass]||0):0;
+  const it={glassType:o.glassType||'',glass:o.glass||'none',glassPrice:g,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,hiIndex:o.hiIndex||null,hiIndexPrice:+o.hiIndexPrice||0,accessories:acc};
+  P.lines.push({k:uid(),pid:p.id,name:p.name,price:unit(p),qty:o.qty||1,lens:'none',color:'',cat:p.category,sub:p.subCategory||null,it});
+  // close the flow screens
+  const dp=document.getElementById('dp'),pm=document.getElementById('pm');
+  if(dp)dp.style.display='none';if(pm)pm.style.display='none';
+  ST._dpPage=null;ST._dpPrev=null;ST._dpHist=[];ST._dpOrigin=null;ST._dpAdv=false;ST._dpEdit=false;
+  ST.cur={};
+  navPop();navPop();
+  posEnd();
+  renderCart();
+  showToast('Added to sale','ok');
+  if(window.innerWidth<=1000)posToggleCart(false);
+}
 W.posCustom=()=>modal(`<h3>Custom item<button class="pos-x" style="display:grid" onclick="posCloseM()">${ICO('close')}</button></h3><div class="pos-f"><input id="pc-n" placeholder="Name (e.g. Lens change, Repair)"></div><div class="pos-f"><input id="pc-p" type="number" inputmode="decimal" min="0" placeholder="Price"></div><button class="pos-go" onclick="posCustomAdd()">Add to sale</button>`);
 W.posCustomAdd=()=>{const n=($('pc-n').value||'').trim(),p=+$('pc-p').value;if(!n||!(p>=0)||$('pc-p').value===''){showToast('Enter a name and price','warn');return;}P.lines.push({k:uid(),pid:null,name:n,price:p,qty:1,lens:'none',color:'',cat:'custom',sub:null});closeM();renderCart();};
 W.posCloseM=closeM;
@@ -10604,7 +10681,7 @@ W.posMode=m=>{P.mode=m;P.received='';renderCart();};
 W.posPay=m=>{P.pay=m;renderCart();};
 W.posAuto=c=>{P.auto=c?'1':'0';try{localStorage.setItem('posAuto',P.auto);}catch(e){}};
 W.posClear=()=>{if(P.lines.length&&!confirm('Clear this sale?'))return;Object.assign(P,{lines:[],disc:'',received:'',advance:'',name:'',phone:'',note:'',mode:'cash',pay:'Cash',discType:'amt'});renderCart();};
-W.posToggleCart=o=>{const c=$('pos-cart');if(c)c.classList.toggle('open',!!o);};
+W.posToggleCart=o=>{const c=$('pos-cart');if(c)c.classList.toggle('open',!!o);const sc=$('pos-scrim');if(sc)sc.classList.toggle('on',!!o&&window.innerWidth<=1000);};
 W.posComplete=async function(){
   if(P.busy||!P.lines.length)return;
   const t=totals();
@@ -10615,7 +10692,7 @@ W.posComplete=async function(){
   }else if(P.pay==='Cash'&&(+P.received||0)&&t.short>0){showToast('Cash received is less than the total','warn');return;}
   P.busy=true;renderSum();
   try{
-    const items=P.lines.map(l=>{const gp=lensOf(l);return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glass:l.lens||'none',glassPrice:gp,hiIndex:null,hiIndexPrice:0,variant:null,color:l.color||null,colorVariant:null,lensVariant:null,rx:null,rxImageUrl:null,qty:l.qty||1,accessories:[],total:lineTot(l),productId:l.pid||null};});
+    const items=P.lines.map(l=>{const it=l.it;if(it)return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glassType:it.glassType||null,glass:it.glass||'none',glassPrice:+it.glassPrice||0,hiIndex:it.hiIndex||null,hiIndexPrice:+it.hiIndexPrice||0,variant:it.variant||null,color:it.color||null,colorVariant:it.colorVariant||null,lensVariant:(it.rx&&it.rx.lensVariant)||null,rx:it.rx||null,rxImageUrl:it.rxImageUrl||null,qty:l.qty||1,accessories:it.accessories||[],total:lineTot(l),productId:l.pid||null};const gp=lensOf(l);return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glass:l.lens||'none',glassPrice:gp,hiIndex:null,hiIndexPrice:0,variant:null,color:l.color||null,colorVariant:null,lensVariant:null,rx:null,rxImageUrl:null,qty:l.qty||1,accessories:[],total:lineTot(l),productId:l.pid||null};});
     const id=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
     const isO=P.mode==='order',adv=isO?(+P.advance||0):0;
     const ord={id,customerName:P.name.trim()||'Walk-in Customer',customerPhone:isO?P.phone:(P.phone||''),address:'In-store',district:'Counter',items,product:{name:items.map(i=>i.name).join(', '),price:t.total},multi:true,deliveryCharge:0,promoCode:t.disc?'COUNTER':null,promoDiscount:t.disc,subtotal:t.sub,
