@@ -1107,6 +1107,32 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .dpt-b svg,.dpt-x svg{width:22px;height:22px;stroke-width:1.8;}
 .dpt-m{flex:1;max-width:520px;margin:0 auto;}
 .dpt-m .dpg{padding:0 8px;}
+/* ─── CUSTOM LENS COLOUR PAGE ─── */
+.lc-wrap{display:flex;flex-direction:column;flex:1;min-height:0;}
+.lc-prev{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 16px;min-height:250px;}
+.lc-stage{position:relative;width:100%;max-width:560px;display:flex;justify-content:center;align-items:center;}
+.lc-photo{width:100%;max-height:42vh;object-fit:contain;display:block;mix-blend-mode:multiply;}
+.lc-badge{position:absolute;right:4px;bottom:-6px;display:flex;flex-direction:column;align-items:center;font-size:.66rem;font-weight:700;color:var(--navy);}
+.lc-badge svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));}
+.lc-desc{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;color:var(--gray);margin:18px 6px 8px;line-height:1.45;max-width:560px;width:100%;}
+.lc-desc svg{width:17px;height:17px;color:var(--blue);flex:0 0 17px;margin-top:1px;}
+.lc-note{background:var(--bg2);font-size:.72rem;color:var(--gray);padding:8px 16px;}
+.lc-sheet{background:var(--white);padding:16px 16px 6px;}
+.lc-sheet>*{max-width:640px;margin-left:auto;margin-right:auto;}
+.lc-h{display:flex;justify-content:space-between;align-items:center;}
+.lc-h b{font-size:1.05rem;font-weight:800;color:var(--navy);}
+.lc-h span{font-weight:700;color:var(--navy);}
+.lc-tabs{display:flex;gap:10px;margin:14px auto 8px;}
+.lc-tab{padding:9px 18px;border-radius:50px;border:none;background:var(--bg);color:var(--navy);font-family:var(--ff);font-size:.82rem;cursor:pointer;transition:var(--ease);}
+.lc-tab.on{background:var(--blue);color:#fff;font-weight:700;}
+.lc-row{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity;}
+.lc-row::-webkit-scrollbar{display:none;}
+.lc-sw{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;border:none;background:none;cursor:pointer;padding:0 0 6px;border-bottom:2px solid transparent;scroll-snap-align:start;font-family:var(--ff);}
+.lc-sw svg{display:block;transition:transform .2s;}
+.lc-sw:active svg{transform:scale(.95);}
+.lc-sw span{font-size:.7rem;color:var(--gray);margin-top:-2px;white-space:nowrap;}
+.lc-sw.on{border-bottom-color:var(--blue);}
+.lc-sw.on span{color:var(--navy);font-weight:700;}
 /* ─── SIDE MENU ─── */
 #mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;}
 #mo.show{display:block;}
@@ -1399,16 +1425,6 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .gcp{font-size:.84rem;font-weight:900;transition:color var(--ease);}
 .ngr{background:var(--reds);border:1.5px solid var(--red);border-radius:var(--r);padding:10px;text-align:center;cursor:pointer;font-weight:700;color:var(--red);font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:5px;transition:var(--ease);}
 .ngr:hover{background:var(--red);color:#fff;}
-.ctb{display:flex;border-radius:var(--r2);overflow:hidden;border:1.5px solid var(--blue);margin-bottom:12px;}
-.ct{flex:1;padding:9px;border:none;background:var(--white);color:var(--blue);font-weight:700;cursor:pointer;font-size:.8rem;font-family:var(--ff);}
-.ct.on{background:var(--blue);color:#fff;}
-.swg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 10px;margin-bottom:16px;}
-.sw{display:flex;flex-direction:column;align-items:center;gap:4px;background:none !important;border:none !important;box-shadow:none !important;cursor:pointer;padding:0;position:relative;transition:transform .16s;}
-.sw:hover .sw-circle{transform:scale(1.08);}.sw:hover{transform:none;}
-.sw.on .sw-circle{box-shadow:0 0 0 3px var(--blue),0 0 0 5px #fff;transform:scale(1.08);}.sw.on .sw-label{color:var(--blue);font-weight:800;}
-.sw-circle{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .16s,box-shadow .16s;flex-shrink:0;}
-.sw-label{font-size:.6rem;font-weight:700;color:var(--black);text-align:center;line-height:1.2;letter-spacing:.2px;}
-.cchosen{background:var(--blue3);border:1.5px solid var(--border);border-radius:var(--r2);padding:8px 11px;font-size:.8rem;display:flex;align-items:center;gap:5px;}
 .osum{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:15px;}
 .ostl{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;margin-bottom:8px;color:var(--navy);}
 .osl{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.79rem;color:var(--gray);}
@@ -1665,7 +1681,7 @@ body.gt-fsm-lock{width:100%;}
 .accrd{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:6px;}
 .acrh{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:4px;color:var(--navy);}
 .acrm{font-size:.7rem;color:var(--gray);}
-@media(max-width:380px){.swg{grid-template-columns:repeat(5,1fr);}.gg{grid-template-columns:1fr;}}
+@media(max-width:380px){.gg{grid-template-columns:1fr;}}
 
 /* ─── INNER PAGES BOTTOM NAV ─── */
 #dp{padding-bottom:var(--nb);}
@@ -3294,18 +3310,77 @@ function rvPage(){
 </div>
 ${dpBar('Continue',"showDP('addr','rv')",true)}`);
 }
-const SOL=[{c:'M4',n:'Grey Dark',h:'#1c1c2e'},{c:'N4',n:'Green Dark',h:'#003d3d'},{c:'O4',n:'Brown Dark',h:'#5c1a28'},{c:'P4',n:'Blue Dark',h:'#0d3580'},{c:'Q4',n:'Violet Dark',h:'#3d1060'},{c:'R4',n:'Pink Dark',h:'#aa0060'},{c:'S4',n:'Yellow Dark',h:'#8a7800'},{c:'M5',n:'Grey',h:'#55556a'},{c:'N5',n:'Green',h:'#2b5240'},{c:'O5',n:'Brown',h:'#7a5030'},{c:'P5',n:'Blue',h:'#1a4ab0'},{c:'Q5',n:'Violet',h:'#6a2090'},{c:'R5',n:'Pink',h:'#cc3388'},{c:'S5',n:'Yellow',h:'#a8a010'},{c:'M6',n:'Grey Light',h:'#9999b0'},{c:'N6',n:'Green Light',h:'#7a9e7a'},{c:'O6',n:'Brown Light',h:'#b89070'},{c:'P6',n:'Blue Light',h:'#7098d0'},{c:'Q6',n:'Violet Light',h:'#b888cc'},{c:'R6',n:'Pink Light',h:'#ee88bb'},{c:'S6',n:'Yellow Light',h:'#d8cc55'}];
-const GRD=[{c:'A1',n:'Grey Dark',f:'#1c1c2e',t:'#e8e8f0'},{c:'B1',n:'Green Dark',f:'#003d3d',t:'#d0eeee'},{c:'C1',n:'Brown Dark',f:'#5c1a28',t:'#f0d8dc'},{c:'D1',n:'Blue Dark',f:'#0d3580',t:'#d0dcf8'},{c:'E1',n:'Violet Dark',f:'#3d1060',t:'#e8d0f8'},{c:'F1',n:'Pink Dark',f:'#aa0060',t:'#f8d0e8'},{c:'G1',n:'Yellow Dark',f:'#8a7800',t:'#f8f0c0'},{c:'A2',n:'Grey',f:'#666',t:'#e8e8e8'},{c:'B2',n:'Green',f:'#2b5240',t:'#c8e8d8'},{c:'C2',n:'Brown',f:'#7a5030',t:'#f0ddc8'},{c:'D2',n:'Blue',f:'#1a4ab0',t:'#c8d8f8'},{c:'E2',n:'Violet',f:'#6a2090',t:'#e8c8f8'},{c:'F2',n:'Pink',f:'#cc3388',t:'#f8c8e0'},{c:'G2',n:'Yellow',f:'#a8a010',t:'#f8f4b0'},{c:'A3',n:'Grey Light',f:'#aaa',t:'#f0f0f0'},{c:'B3',n:'Green Light',f:'#7a9e7a',t:'#d8f0d8'},{c:'C3',n:'Brown Light',f:'#b89070',t:'#f8ead8'},{c:'D3',n:'Blue Light',f:'#7098d0',t:'#d0e4f8'},{c:'E3',n:'Violet Light',f:'#b888cc',t:'#f0d8f8'},{c:'F3',n:'Pink Light',f:'#ee88bb',t:'#fce8f2'},{c:'G3',n:'Yellow Light',f:'#d8cc55',t:'#faf8cc'}];
-function csPage(){setDP(`${dpTop('gs')}
-<div class="dbody">
-  <div class="dph">Custom Colour Lens</div>
-  <div class="ctb"><button class="ct on" id="cts" onclick="swCT('sol')">Solid Colors</button><button class="ct" id="ctg" onclick="swCT('grd')">Gradient Colors</button></div>
-  <div id="cc"></div>
-  <div id="cch" class="cchosen" style="display:none"><svg class="ix"><use href="#ic-check"/></svg> Selected: <strong id="cco">—</strong></div>
-  <button class="bcnf" style="margin-top:14px" onclick="cfColor()">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
-</div>`);swCT('sol');}
-window.swCT=function(t){document.getElementById('cts').classList.toggle('on',t==='sol');document.getElementById('ctg').classList.toggle('on',t==='grd');const data=t==='sol'?SOL:GRD;document.getElementById('cc').innerHTML=`<div class="swg">${data.map(c=>{const bg=c.h?`background:${c.h}`:`background:linear-gradient(to bottom,${c.f},${c.t})`;return`<button class="sw" data-code="${c.c}" data-name="${c.n}" onclick="pickCol('${c.c}','${c.n}')"><div class="sw-circle" style="${bg}"></div><span class="sw-label">${c.c}</span></button>`;}).join('')}</div>`;};
-window.pickCol=function(code,name){document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));document.querySelector(`.sw[data-code="${code}"]`)?.classList.add('on');ST.cur.color={code,name};document.getElementById('cch').style.display='flex';document.getElementById('cco').textContent=`${name} (${code})`;};
+/* ── Custom lens colours: 3 modes × 5 colours ── */
+const LC={
+ classic:{label:'Classic',desc:'Timeless, versatile shades for an effortlessly classic look.',items:[
+  {id:'CL1',name:'Dark Gray',top:'#575B62'},{id:'CL2',name:'Brown',top:'#7B4A33'},{id:'CL3',name:'Green',top:'#4C7F55'},{id:'CL4',name:'Blue',top:'#3A5F9A'},{id:'CL5',name:'Amber',top:'#CB8A28'}]},
+ fashion:{label:'Fashion',desc:'Trendy, vibrant colours that add a stylish touch to your everyday look.',items:[
+  {id:'FA1',name:'Pink',top:'#F0A3BC'},{id:'FA2',name:'Yellow',top:'#EBDC73'},{id:'FA3',name:'Lilac',top:'#B7A3DE'},{id:'FA4',name:'Wine',top:'#A03A5C'},{id:'FA5',name:'Orange',top:'#EE9852'}]},
+ gradient:{label:'Gradient',desc:'Beautifully blended shades that transition from darker to lighter for a soft, modern look.',items:[
+  {id:'GR1',name:'Gradient Gray',top:'#3C4150',bot:'#CBD0D8'},{id:'GR2',name:'Gradient Brown',top:'#6C4637',bot:'#E6D5CB'},{id:'GR3',name:'Gradient Blue',top:'#2F6CB5',bot:'#D9ECFA'},{id:'GR4',name:'Gradient Purple',top:'#5B3F93',bot:'#E7DFF3'},{id:'GR5',name:'Gradient Green',top:'#3F7A4A',bot:'#DDEEDD'}]}
+};
+window.LC_ALL=[].concat(...Object.keys(LC).map(m=>LC[m].items.map(x=>Object.assign({mode:m},x))));
+function lcFind(id){return LC_ALL.find(x=>x.id===id)||null;}
+function _lcMix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+let _lcUid=0;
+// Glass-like lens picture drawn in SVG: tinted body, thick edge, rim light, soft coloured shadow
+function lensSVG(top,bot,size){
+  const u='lz'+(++_lcUid),P='M14 30C18 12 50 5 86 9C110 12 121 28 116 50C111 78 78 96 48 93C24 90 9 66 14 30Z';
+  const b=bot||top,dark=_lcMix(top,'#000000',.55),edge=_lcMix(top,'#000000',.35),lite=_lcMix(top,'#ffffff',.55);
+  const op=bot?1:.93;
+  return '<svg viewBox="0 0 132 116" width="'+size+'" height="'+Math.round(size*116/132)+'" aria-hidden="true"><defs>'
+   +'<linearGradient id="'+u+'b" x1=".15" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="'+top+'" stop-opacity="'+op+'"/><stop offset="1" stop-color="'+b+'" stop-opacity="'+(bot?.9:op)+'"/></linearGradient>'
+   +'<linearGradient id="'+u+'e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+edge+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'
+   +'<radialGradient id="'+u+'d" cx=".45" cy=".42" r=".62"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>'
+   +'<radialGradient id="'+u+'h" cx=".3" cy=".22" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+   +'<linearGradient id="'+u+'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="'+lite+'" stop-opacity=".6"/></linearGradient>'
+   +'<filter id="'+u+'s" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="4.2"/></filter>'
+   +'<filter id="'+u+'f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter>'
+   +'<clipPath id="'+u+'c"><path d="'+P+'"/></clipPath></defs>'
+   +'<path d="'+P+'" fill="'+_lcMix(b,'#000',.25)+'" opacity=".38" transform="translate(3 13)" filter="url(#'+u+'s)"/>'
+   +'<path d="'+P+'" fill="url(#'+u+'e)" transform="translate(3.2 4.6)"/>'
+   +'<path d="'+P+'" fill="url(#'+u+'b)"/>'
+   +'<path d="'+P+'" fill="url(#'+u+'d)"/>'
+   +'<g clip-path="url(#'+u+'c)">'
+   +'<ellipse cx="42" cy="26" rx="38" ry="19" fill="url(#'+u+'h)" transform="rotate(-14 42 26)"/>'
+   +'<path d="M22 70C34 86 60 92 82 84" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3.2" stroke-linecap="round" filter="url(#'+u+'f)"/>'
+   +'<path d="M96 22C108 26 113 38 111 50" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/></g>'
+   +'<path d="'+P+'" fill="none" stroke="url(#'+u+'r)" stroke-width="1.8"/></svg>';
+}
+window.lensSVG=lensSVG;
+function lcPrevHTML(it){
+  const p=ST.cur.product||{},pv=(p.lensPreviews||{})[it.id];
+  const CU=(u,w)=>(window.cldUrl?window.cldUrl(u,w):u);
+  if(pv)return '<img class="lc-photo" src="'+CU(pv,1000)+'" alt="'+escHtml(p.name||'')+' — '+escHtml(it.name)+'">';
+  const sc=ST.cur.selColor,img=(sc&&sc.images&&sc.images[0])||(p.images&&p.images[0])||'';
+  return (img?'<img class="lc-photo" src="'+CU(img,1000)+'" alt="'+escHtml(p.name||'')+'">':'')
+   +'<div class="lc-badge">'+lensSVG(it.top,it.bot,96)+'<span>'+escHtml(it.name)+'</span></div>';
+}
+function lcRender(){
+  const o=ST.cur,cur=lcFind(o.color&&o.color.code)||LC_ALL[0],m=o._lcMode||cur.mode;
+  const tabs=document.getElementById('lc-tabs'),row=document.getElementById('lc-row');if(!tabs||!row)return;
+  tabs.innerHTML=Object.keys(LC).map(k=>'<button class="lc-tab'+(k===m?' on':'')+'" onclick="lcMode(\''+k+'\')">'+LC[k].label+'</button>').join('');
+  row.innerHTML=LC[m].items.map(it=>'<button class="lc-sw'+(it.id===cur.id?' on':'')+'" onclick="lcPick(\''+it.id+'\')">'+lensSVG(it.top,it.bot,104)+'<span>'+it.name+'</span></button>').join('');
+  document.getElementById('lc-stage').innerHTML=lcPrevHTML(cur);
+  document.getElementById('lc-desc').innerHTML='<svg class="is"><use href="#ic-check"/></svg><span>'+LC[cur.mode].desc+'</span>';
+}
+function csPage(){
+  const o=ST.cur,gp=ST.settings.glassPrices||{};
+  let cur=lcFind(o.color&&o.color.code);
+  if(!cur){cur=LC_ALL[0];o.color={code:cur.id,name:cur.name};}
+  o._lcMode=cur.mode;
+  setDP(dpTop('gs')+`<div class="lc-wrap">
+  <div class="lc-prev"><div class="lc-stage" id="lc-stage"></div><div class="lc-desc" id="lc-desc"></div></div>
+  <div class="lc-note">Lens colours shown are for reference only.</div>
+  <div class="lc-sheet"><div class="lc-h"><b>Choose Your Lens Colour</b><span>৳${(gp.custom||0).toLocaleString()}</span></div><div class="lc-tabs" id="lc-tabs"></div><div class="lc-row" id="lc-row"></div></div>
+</div>`+dpBar('Next','cfColor()',true));
+  lcRender();
+}
+window.lcMode=function(m){
+  ST.cur._lcMode=m;const f=LC[m].items[0];ST.cur.color={code:f.id,name:f.name};lcRender();
+  const r=document.getElementById('lc-row');if(r)r.scrollLeft=0;
+};
+window.lcPick=function(id){const it=lcFind(id);if(!it)return;ST.cur.color={code:it.id,name:it.name};lcRender();};
 window.cfColor=function(){
   if(!ST.cur.color){showToast('Please select a Colour','warn');return;}
   lensNext('cs');
@@ -5670,6 +5745,7 @@ function prodCard(p,isPreview){
         <div style="margin-top:8px">
           <label style="font-size:.65rem;color:var(--gray);font-weight:700">কালার ভেরিয়েন্ট (+ প্রতি কালারের জন্য আলাদা মেইন ছবি)</label>
           <div style="margin:4px 0 6px">${colorVarBlocks||'<span style="font-size:.65rem;color:var(--gray2)">কোনো কালার নেই</span>'}</div>
+          ${lensPrevBlock(p)}
           <div style="display:flex;gap:4px;align-items:center">
             <input type="color" id="cv-hex-${p.id}" value="#000000" style="width:28px;height:28px;border:none;border-radius:4px;cursor:pointer;padding:0">
             <input class="aoi" id="cv-name-${p.id}" placeholder="কালারের নাম" style="flex:1;font-size:.7rem">
@@ -6175,6 +6251,48 @@ window.delColorVar=function(id,i){
   window.stageProdEdit(id,'colorVariants',base);
   renderSingleProdCard(id);
 };
+
+// ── Admin: per-product photos for the Custom Colour Lens page (15 slots: Classic / Fashion / Gradient) ──
+function lensPrevBlock(p){
+  const cur=(window._prodEdits[p.id]&&window._prodEdits[p.id].lensPreviews)||p.lensPreviews||{};
+  const n=Object.keys(cur).filter(k=>cur[k]).length;
+  const slot=it=>{
+    const u=cur[it.id];
+    return `<div style="width:84px;text-align:center">
+      <div style="position:relative;width:84px;height:58px;border:1px dashed var(--border);border-radius:6px;background:var(--bg);overflow:hidden;display:grid;place-items:center">
+        ${u?`<img src="${cldUrl(u,160)}" style="width:100%;height:100%;object-fit:contain"><button onclick="delLensPrev('${p.id}','${it.id}')" style="position:absolute;top:2px;right:2px;background:rgba(220,38,38,.9);border:none;border-radius:50%;width:16px;height:16px;color:#fff;cursor:pointer;font-size:10px;line-height:1">×</button>`
+        :`<label style="cursor:pointer;font-size:.58rem;color:var(--blue);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%;justify-content:center">${lensSVG(it.top,it.bot,26)}আপলোড<input type="file" accept="image/*" onchange="addLensPrev('${p.id}','${it.id}',this.files)" style="display:none"></label>`}
+      </div>
+      <div style="font-size:.58rem;color:var(--gray);margin-top:2px;line-height:1.2">${it.name}</div></div>`;
+  };
+  return `<details style="margin:8px 0;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--white)">
+    <summary style="cursor:pointer;font-size:.7rem;font-weight:700;color:var(--navy)">কাস্টম লেন্স কালার প্রিভিউ ছবি (${n}/15)</summary>
+    <div style="font-size:.6rem;color:var(--gray2);margin:4px 0 6px">প্রতিটা রঙের জন্য এই ফ্রেমের সেই রঙের লেন্সসহ ছবি দিন। ছবি না দিলে ফ্রেমের মূল ছবির পাশে লেন্সের নমুনা দেখাবে।</div>
+    ${Object.keys(LC).map(m=>`<div style="font-size:.64rem;font-weight:800;color:var(--navy);margin:6px 0 4px">${LC[m].label}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${LC[m].items.map(slot).join('')}</div>`).join('')}
+  </details>`;
+}
+window.addLensPrev=async function(id,key,files){
+  const p=ST.products.find(x=>x.id===id);if(!p||!files||!files[0])return;
+  const base=Object.assign({},(window._prodEdits[id]&&window._prodEdits[id].lensPreviews)||p.lensPreviews||{});
+  const f=files[0];showToast('লেন্স প্রিভিউ আপলোড হচ্ছে...','ok');
+  let url=null;
+  if(window.uploadToCloudinary)url=await window.uploadToCloudinary(f,'glastime/lenspreview');
+  if(!url){await new Promise(res=>{const r=new FileReader();r.onload=e=>{url=e.target.result;res();};r.readAsDataURL(f);});}
+  base[key]=url;
+  window.stageProdEdit(id,'lensPreviews',base);
+  renderSingleProdCard(id);
+  const d=document.querySelector('#apc-'+id+' details');if(d)d.open=true;
+  showToast('ছবি যোগ হয়েছে — Save চাপলে সেভ হবে','ok');
+};
+window.delLensPrev=function(id,key){
+  const p=ST.products.find(x=>x.id===id);if(!p)return;
+  const base=Object.assign({},(window._prodEdits[id]&&window._prodEdits[id].lensPreviews)||p.lensPreviews||{});
+  if(window.logDeletedMedia&&base[key])window.logDeletedMedia(base[key]);
+  delete base[key];
+  window.stageProdEdit(id,'lensPreviews',base);
+  renderSingleProdCard(id);
+  const d=document.querySelector('#apc-'+id+' details');if(d)d.open=true;
+};
 window.addColorVarImg=async function(id,ci,files){
   const p=ST.products.find(x=>x.id===id);if(!p)return;
   const base=(window._prodEdits[id]&&window._prodEdits[id].colorVariants)?window._prodEdits[id].colorVariants:(p.colorVariants||[]).map(cv=>({...cv,images:[...(cv.images||[])]}));
@@ -6259,7 +6377,7 @@ window.delProd=async function(id){
     const ok=await window.deleteProductFromFirebase(p.fbId);
     if(ok){
       if(window.logDeletedMediaBatch){
-        const allUrls=[...(p.images||[]),p.tryOnPng,p.tryOnPngSide,p.tryOnPngSide2,...((p.colorVariants||[]).flatMap(cv=>cv.images||[]))].filter(Boolean);
+        const allUrls=[...(p.images||[]),p.tryOnPng,p.tryOnPngSide,p.tryOnPngSide2,...((p.colorVariants||[]).flatMap(cv=>cv.images||[])),...Object.values(p.lensPreviews||{})].filter(Boolean);
         window.logDeletedMediaBatch(allUrls);
       }
       showToast('Product deleted','ok');
