@@ -1160,6 +1160,9 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .lc-sw span{font-size:.7rem;color:var(--gray);margin-top:-2px;white-space:nowrap;}
 .lc-sw.on{border-bottom-color:var(--blue);}
 .lc-sw.on span{color:var(--navy);font-weight:700;}
+/* ── scroll lock while a full-screen popup / page is open ── */
+html.gt-lock,html.gt-lock body{overflow:hidden!important;overscroll-behavior:none;}
+#pm,#dp,#accpg,#cartpg,#reviewpg,#trackpg,#pdm,.pos-body,.pos-ov>*,#am>*,#pbm>*,#pf-panel>*{overscroll-behavior:contain;}
 /* ─── SIDE MENU ─── */
 #mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;}
 #mo.show{display:block;}
@@ -1321,7 +1324,11 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 
 /* ─── LIGHTBOX ─── */
 #lb{display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.94);align-items:center;justify-content:center;}
-#lb img{max-width:92vw;max-height:88vh;border-radius:var(--r);object-fit:contain;}
+#lb #lbimg{max-width:92vw;max-height:76vh;border-radius:var(--r);object-fit:contain;margin-bottom:84px;}
+.lb-t{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;overflow-x:auto;padding:4px 14px;scrollbar-width:none;justify-content:safe center;}
+.lb-t::-webkit-scrollbar{display:none;}
+#lb .lb-t img{flex:none;width:60px;height:60px;border-radius:10px;object-fit:cover;background:#fff;opacity:.55;border:2px solid transparent;cursor:pointer;transition:.15s;max-width:none;max-height:none;margin:0;}
+#lb .lb-t img.on{opacity:1;border-color:#fff;}
 .lb-c{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.5);border:none;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer;display:grid;place-items:center;}
 .lb-a{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);border:none;color:#fff;border-radius:50%;width:42px;height:42px;cursor:pointer;display:grid;place-items:center;}
 .lb-l{left:12px;}.lb-r{right:12px;}
@@ -1564,8 +1571,8 @@ body.gt-fsm-lock{width:100%;}
 .lbk{display:block;text-align:center;margin-top:10px;color:var(--gray);font-size:.72rem;text-decoration:none;}
 
 /* ─── ADMIN PANEL ─── */
-#ap{display:none;min-height:100vh;background:var(--bg);}
-.atb{background:var(--navy);height:48px;display:flex;align-items:center;padding:0 12px 0 44px;gap:1px;position:sticky;top:0;z-index:500;overflow-x:auto;scrollbar-width:none;}
+#ap{display:none;min-height:100vh;background:var(--bg);padding-top:48px;}
+.atb{background:var(--navy);height:48px;display:flex;align-items:center;padding:0 12px 0 44px;gap:1px;position:fixed;top:0;left:0;right:0;z-index:500;overflow-x:auto;scrollbar-width:none;}
 .atb::-webkit-scrollbar{display:none;}
 #pf-btn.on{background:var(--blue);color:#fff;border-color:var(--blue);}
 #pf-min,#pf-max{-webkit-appearance:none;appearance:none;pointer-events:none;}
@@ -2532,20 +2539,49 @@ window.quickAddCart=function(pid){
 };
 
 // LIGHTBOX
+
+// ── Lock the page behind any full-screen popup so only the popup scrolls ──
+(function(){
+  let raf=0;
+  function check(){
+    raf=0;let lock=false;const W=innerWidth,H=innerHeight;
+    const kids=document.body.children;
+    for(let i=0;i<kids.length;i++){
+      const el=kids[i];if(el.tagName==='SCRIPT'||el.tagName==='STYLE')continue;
+      const cs=getComputedStyle(el);
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||cs.pointerEvents==='none')continue;
+      const r=el.getBoundingClientRect();
+      if(r.width>=W*.9&&r.height>=H*.9){lock=true;break;}
+    }
+    document.documentElement.classList.toggle('gt-lock',lock);
+  }
+  function sched(){if(!raf)raf=requestAnimationFrame(check);}
+  window.gtLockCheck=sched;
+  new MutationObserver(sched).observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['style','class']});
+  addEventListener('resize',sched);document.addEventListener('transitionend',sched,true);
+  sched();
+})();
 window.openLB=function(pid,idx){
   const p=ST.products.find(x=>x.id===pid);if(!p)return;
   const imgs=(ST.cur&&ST.cur.product&&ST.cur.product.id===pid&&ST.cur.galleryImgs&&ST.cur.galleryImgs.length)?ST.cur.galleryImgs:(p.images||[]);
-  ST._lb={pid,idx,imgs};
-  document.getElementById('lbimg').src=cldUrl(imgs[idx]||imgs[0],1200);
+  ST._lb={pid,idx:idx||0,imgs};
+  lbShow(ST._lb.idx);
   document.getElementById('lb').style.display='flex';navPush('lb');
 };
+function lbShow(i){
+  const L=ST._lb;if(!L||!L.imgs.length)return;
+  L.idx=(i+L.imgs.length)%L.imgs.length;
+  document.getElementById('lbimg').src=cldUrl(L.imgs[L.idx],1200);
+  const t=document.getElementById('lb-t');
+  t.style.display=L.imgs.length>1?'flex':'none';
+  t.innerHTML=L.imgs.map((u,j)=>'<img src="'+cldUrl(u,150)+'" class="'+(j===L.idx?'on':'')+'" onclick="lbShow('+j+')" alt="">').join('');
+  const on=t.querySelector('img.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+}
+window.lbShow=lbShow;
 window.closeLB=function(){document.getElementById('lb').style.display='none';navPop();};
-window.lbNav=function(d){
-  const imgs=(ST._lb&&ST._lb.imgs&&ST._lb.imgs.length)?ST._lb.imgs:[];
-  if(!imgs.length)return;
-  ST._lb.idx=(ST._lb.idx+d+imgs.length)%imgs.length;
-  document.getElementById('lbimg').src=cldUrl(imgs[ST._lb.idx],1200);
-};
+window.lbNav=function(d){if(ST._lb)lbShow(ST._lb.idx+d);};
+(function(){let x0=null;document.addEventListener('touchstart',e=>{const t=e.target;if(t&&t.id==='lbimg')x0=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)lbNav(dx<0?1:-1);},{passive:true});})();
 
 // ── OUT-OF-STOCK PRE-BOOK MODAL ──
 window.openPrebookModal=function(id){
@@ -3031,9 +3067,15 @@ function dpProg(key){
 function dpTop(key,backFn){
   return '<div class="dpt"><button class="dpt-b" onclick="'+(backFn||'dpBack')+'()" aria-label="Back"><svg class="is"><use href="#ic-arrow-left"/></svg></button><div class="dpt-m">'+dpProg(key)+'</div><button class="dpt-x" onclick="dpExit()" aria-label="Close"><svg class="is"><use href="#ic-close"/></svg></button></div>';
 }
+window.lensPriceFor=function(o,k){
+  if(!k||k==='none')return 0;
+  const st=ST.settings||{},gp=st.glassPrices||{};let v=+gp[k]||0;
+  if(o&&o.glassType==='power'){const lv=o.rx&&o.rx.lensVariant||o.lensVariant;const t=(st.lensTypePrices||{})[lv];if(t&&+t[k]>0)v=+t[k];}
+  return v;
+};
 function dpTotals(){
   const o=ST.cur,p=o.product||{},gp=ST.settings.glassPrices||{},q=o.qty||1;
-  const g=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0,h=o.hiIndexPrice||0;
+  const g=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0,h=o.hiIndexPrice||0;
   return {q,frame:(p.price||0)*q,lens:g,idx:h,tot:(p.price||0)*q+g+h};
 }
 const IDX_LBL={i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'};
@@ -3044,8 +3086,11 @@ function dpSumHTML(){
   if(o.hiIndex)h+='<div><span>Index '+IDX_LBL[o.hiIndex]+'</span><b>'+(t.idx?'+৳'+t.idx.toLocaleString():'Included')+'</b></div>';
   return h;
 }
+function dpName(o){o=o||ST.cur||{};const p=o.product||{};const c=(o.selColor&&o.selColor.name)||(o.selVar&&o.selVar.l)||'';return (p.name||'')+(c?' — '+c:'');}
+window.dpName=dpName;
+function dpImg(){const o=ST.cur||{},p=o.product||{},c=o.selColor;return (c&&c.images&&c.images[0])||(p.images&&p.images[0])||'';}
 function dpBar(label,fn,enabled){
-  const p=ST.cur.product||{},img=(p.images&&p.images[0])||'',t=dpTotals();
+  const p=ST.cur.product||{},img=dpImg(),t=dpTotals();
   const src=img?(window.cldUrl?window.cldUrl(img,160):img):'';
   return '<div class="dpbar" id="dpbar"><div class="dpb-in"><div class="dpb-sum" id="dpb-sum">'+dpSumHTML()+'</div><div class="dpb-row">'
    +(src?'<img class="dpb-th" src="'+src+'" alt="'+escHtml(p.name||'')+'">':'')
@@ -3069,9 +3114,9 @@ function rxPage(){setDP(`${dpTop('rx')}
   <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:13px;">
     <p style="font-weight:700;font-size:.85rem;margin-bottom:10px;color:var(--navy)">Choose Lens Type</p>
     <div style="display:flex;flex-direction:column;gap:8px" id="lens-type-sel">
-      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="single" onchange="switchLV('single')" style="display:none"><div id="lvb-single" style="border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><div><div style="font-weight:700;font-size:.84rem">Single Vision</div><div class="lv-sub" style="font-size:.71rem;opacity:.85;margin-top:2px;font-weight:400">দূরে অথবা কাছে — এক ধরনের পাওয়ার</div></div></div></label>
-      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="moon" onchange="switchLV('moon')" style="display:none"><div id="lvb-moon" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><div><div style="font-weight:700;font-size:.84rem">Bifocal Moon</div><div class="lv-sub" style="font-size:.71rem;color:var(--gray);margin-top:2px;font-weight:400">দূরে ও কাছে দুটো পাওয়ার</div></div></div></label>
-      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="progressive" onchange="switchLV('progressive')" style="display:none"><div id="lvb-progressive" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><div><div style="font-weight:700;font-size:.84rem">Progressive</div><div class="lv-sub" style="font-size:.71rem;color:var(--gray);margin-top:2px;font-weight:400">তিন দূরত্বেই দেখা যায়, কোনো লাইন নেই</div></div></div></label>
+      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="single" onchange="switchLV('single')" style="display:none"><div id="lvb-single" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><div><div style="font-weight:700;font-size:.84rem">Single Vision</div><div class="lv-sub" style="font-size:.71rem;color:var(--gray);margin-top:2px;font-weight:400">One power for seeing far or near</div></div></div></label>
+      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="moon" onchange="switchLV('moon')" style="display:none"><div id="lvb-moon" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><div><div style="font-weight:700;font-size:.84rem">Bifocal Moon</div><div class="lv-sub" style="font-size:.71rem;color:var(--gray);margin-top:2px;font-weight:400">Two powers in one lens — far and near</div></div></div></label>
+      <label style="cursor:pointer"><input type="radio" name="lensvariant" value="progressive" onchange="switchLV('progressive')" style="display:none"><div id="lvb-progressive" style="border:1.5px solid var(--border);background:var(--white);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:flex-start;gap:10px;transition:.2s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><div><div style="font-weight:700;font-size:.84rem">Progressive</div><div class="lv-sub" style="font-size:.71rem;color:var(--gray);margin-top:2px;font-weight:400">Far, middle and near — no visible line</div></div></div></label>
     </div>
   </div>
   <div class="ucard"><p class="uct">Upload Prescription</p><div class="ubr">
@@ -3083,7 +3128,7 @@ function rxPage(){setDP(`${dpTop('rx')}
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     <span>সঠিক Lens Index সুপারিশ পেতে নিচে ম্যানুয়ালি পাওয়ার লিখুন।</span>
   </div>
-  <div class="rxcard"><h3 id="rx-form-title" style="font-weight:700">Eye Prescription — Single Vision</h3><div class="rxtw"><table class="rxt">
+  <div class="rxcard"><h3 id="rx-form-title" style="font-weight:700">Eye Prescription</h3><div class="rxtw"><table class="rxt">
     <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr></thead>
     <tbody>
       <tr><td class="rxe">Right<small>OD/RE</small></td><td><input class="rxi" id="rs" placeholder="-1.50"></td><td><input class="rxi" id="rc" placeholder="-0.75"></td><td><input class="rxi" id="ra" placeholder="180"></td><td><input class="rxi" id="rd" placeholder="+1.00"></td></tr>
@@ -3092,8 +3137,7 @@ function rxPage(){setDP(`${dpTop('rx')}
   </table></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm" oninput="pdClr()"></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
   <button class="bcnf" onclick="svRx()">Next — Select Lens <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 </div>`);
-  document.querySelector('input[name="lensvariant"][value="single"]').checked=true;
-  ST.cur.lensVariant='single';
+  ST.cur.lensVariant='';
   const R=ST.cur.rx;
   if(R){
     const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
@@ -3134,7 +3178,7 @@ window.switchLV=function(type){
   // update prescription table title
   const titles={single:'Eye Prescription — Single Vision',moon:'Eye Prescription — Bifocal Moon',progressive:'Eye Prescription — Progressive'};
   const el=document.getElementById('rx-form-title');
-  if(el){el.textContent=titles[type]||titles.single;}
+  if(el){el.textContent=titles[type]||'Eye Prescription';}
 };
 window.prvRx=async function(inp){
   const f=inp.files[0];if(!f)return;
@@ -3156,6 +3200,7 @@ window.prvRx=async function(inp){
   }
 };
 window.svRx=function(){
+  if(!ST.cur.lensVariant){showToast('Please choose a lens type first','warn');const ls=document.getElementById('lens-type-sel');if(ls&&ls.scrollIntoView)ls.scrollIntoView({block:'center',behavior:'smooth'});return;}
   const rs=parseFloat(gv('rs')||'0'),ls=parseFloat(gv('ls')||'0');
   const hasManual=(rs!==0||ls!==0||gv('rc')!==''||gv('lc')!=='');
   const hasPhoto=document.getElementById('rxp')&&document.getElementById('rxp').style.display!=='none';
@@ -3264,7 +3309,7 @@ window.confirmHiIndex=function(){
 const LENS_DESC={white:'Clear everyday lens',bluecut:'Filters screen blue light',photosun:'Darkens in sunlight',bluecutPhotosun:'Blue light filter plus sun tint',custom:'Pick your own tint colour'};
 function gsPage(){
   const gp=ST.settings.glassPrices||{};const cur=ST.cur.glass||'';
-  const card=(k,name,cls,extra)=>`<div class="gc${cur===k?' on':''}" data-g="${k}" onclick="pglass('${k}',this)"${extra||''}><div class="gci ${cls}"></div><div class="gcn">${name}</div><div class="gcd">${LENS_DESC[k]}</div><div class="gcp">৳${gp[k]}</div></div>`;
+  const card=(k,name,cls,extra)=>`<div class="gc${cur===k?' on':''}" data-g="${k}" onclick="pglass('${k}',this)"${extra||''}><div class="gci ${cls}"></div><div class="gcn">${name}</div><div class="gcd">${LENS_DESC[k]}</div><div class="gcp">৳${lensPriceFor(ST.cur,k)}</div></div>`;
   setDP(dpTop('gs')+`
 <div class="dbody">
   <div class="dph">Choose Your Lens</div>
@@ -3278,7 +3323,6 @@ function gsPage(){
     ${card('bluecutPhotosun','Blue Cut+Photosun','bpgc')}
     ${card('custom','Custom Colour Lens','cgc',' style="grid-column:1/-1"')}
   </div>
-  ${ST.cur.glassType!=='power'?`<div class="ngr${cur==='none'?' on':''}" data-g="none" onclick="pglass('none',this)"><svg class="is"><use href="#ic-close"/></svg> No Lens</div>`:''}
 </div>
 ${dpBar('Continue','gsNext()',!!cur)}`);
 }
@@ -3308,7 +3352,7 @@ function rvPage(){
   const o=ST.cur,p=o.product,t=dpTotals(),rx=o.rx;
   o._fromRv=false;
   const pen=k=>'<button class="rvc-e" onclick="rvEdit(\''+k+'\')" aria-label="Edit"><svg class="is"><use href="#ic-edit"/></svg></button>';
-  const img=(p.images&&p.images[0])?(window.cldUrl?window.cldUrl(p.images[0],200):p.images[0]):'';
+  const _di=dpImg(),img=_di?(window.cldUrl?window.cldUrl(_di,200):_di):'';
   const power=o.glassType==='power';
   const LV={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
   let rxHTML='';
@@ -3397,7 +3441,7 @@ function csPage(){
   setDP(dpTop('gs')+`<div class="lc-wrap">
   <div class="lc-prev"><div class="lc-stage" id="lc-stage"></div><div class="lc-desc" id="lc-desc"></div></div>
   <div class="lc-note">Lens colours shown are for reference only.</div>
-  <div class="lc-sheet"><div class="lc-h"><b>Choose Your Lens Colour</b><span>৳${(gp.custom||0).toLocaleString()}</span></div><div class="lc-tabs" id="lc-tabs"></div><div class="lc-row" id="lc-row"></div></div>
+  <div class="lc-sheet"><div class="lc-h"><b>Choose Your Lens Colour</b><span>৳${lensPriceFor(o,'custom').toLocaleString()}</span></div><div class="lc-tabs" id="lc-tabs"></div><div class="lc-row" id="lc-row"></div></div>
 </div>`+dpBar('Next','cfColor()',true));
   lcRender();
 }
@@ -3415,7 +3459,7 @@ function addrPage(){
   window._appliedPromo=null;
   const o=ST.cur,p=o.product,gp=ST.settings.glassPrices;
   const qty=o.qty||1;
-  const gpr=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0;
+  const gpr=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
   const hipr=o.hiIndexPrice||0;
   const del=ST.settings.deliveryEnabled?ST.settings.deliveryCharge:0;
   const accItems=getSelectedAccessories();
@@ -3490,7 +3534,7 @@ function calcAdvanceAmount(){
   if(!o||o._multiCart)return 0;
   if(o.glassType==='power'||o.glassType==='plain'){
     const gp=ST.settings.glassPrices;
-    const gpr=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0;
+    const gpr=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
     const hipr=o.hiIndexPrice||0;
     return gpr+hipr;
   }
@@ -3598,7 +3642,7 @@ window.placeMultiOrd=async function(grand,advancePayment){
   if(!name||!phone||!addr||!dist){showToast('Please fill all fields','warn');return;}
   window._checkoutCache=null;
   const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
-  const items=ST.cart.map(item=>({name:item.name,price:item.price,category:item.category||null,subCategory:item.subCategory||null,glass:item.glass,glassPrice:item.glassPrice,hiIndex:item.hiIndex,hiIndexPrice:item.hiIndexPrice,variant:item.variant,color:item.color||null,colorVariant:item.colorVariant||null,lensVariant:item.lensVariant,rx:item.rx||null,rxImageUrl:item.rxImageUrl||null,qty:item.qty||1,accessories:item.accessories||[],total:item.total}));
+  const items=ST.cart.map(item=>({name:item.name+(((item.colorVariant&&item.colorVariant.name)||(item.variant&&item.variant.l))?' — '+((item.colorVariant&&item.colorVariant.name)||item.variant.l):''),price:item.price,category:item.category||null,subCategory:item.subCategory||null,glass:item.glass,glassPrice:item.glassPrice,hiIndex:item.hiIndex,hiIndexPrice:item.hiIndexPrice,variant:item.variant,color:item.color||null,colorVariant:item.colorVariant||null,lensVariant:item.lensVariant,rx:item.rx||null,rxImageUrl:item.rxImageUrl||null,qty:item.qty||1,accessories:item.accessories||[],total:item.total}));
   const newOrdId=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
   const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,items:items,product:{name:items.map(i=>i.name).join(', '),price:grand},multi:true,deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:grand,status:'pending',createdAt:new Date().toISOString()};
   window._appliedPromo=null;
@@ -3617,7 +3661,7 @@ window.placeMultiOrd=async function(grand,advancePayment){
 window.addOrderToCart=function(tot){
   const o=ST.cur,p=o.product;
   const gp=ST.settings.glassPrices;
-  const gpr=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0;
+  const gpr=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
   const hipr=o.hiIndexPrice||0;
   const item={
     id:o._fromCart||('C'+(Date.now()+'').slice(-6)),
@@ -3625,7 +3669,7 @@ window.addOrderToCart=function(tot){
     name:p.name,
     category:p.category||null,
     subCategory:p.subCategory||null,
-    image:p.images?.[0]||'',
+    image:dpImg(),
     price:p.discountPrice||p.price,
     glassType:o.glassType,
     glass:o.glass||'none',
@@ -3669,9 +3713,9 @@ window.placeOrd=async function(tot,advancePayment){
   window._checkoutCache=null;
   const o=ST.cur;
   const gp=ST.settings.glassPrices;
-  const gpr=(o.glass&&o.glass!=='none')?(gp[o.glass]||0):0;
+  const gpr=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
   const newOrdId=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
-  const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,product:{name:o.product.name,price:o.product.price},category:o.product.category||null,subCategory:o.product.subCategory||null,qty:o.qty||1,glassType:o.glassType,glass:o.glass||'none',glassPrice:gpr,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,lensVariant:o.rx?.lensVariant||'single',hiIndex:o.hiIndex||null,hiIndexPrice:o.hiIndexPrice||0,accessories:o.accessories||[],deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:tot,status:'pending',createdAt:new Date().toISOString()};
+  const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,product:{name:dpName(o),price:o.product.price},category:o.product.category||null,subCategory:o.product.subCategory||null,qty:o.qty||1,glassType:o.glassType,glass:o.glass||'none',glassPrice:gpr,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,lensVariant:o.rx?.lensVariant||'single',hiIndex:o.hiIndex||null,hiIndexPrice:o.hiIndexPrice||0,accessories:o.accessories||[],deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:tot,status:'pending',createdAt:new Date().toISOString()};
   window._appliedPromo=null;
   ST.orders.unshift(ord);
   if(ST.user){ST.user.orders=ST.user.orders||[];ST.user.orders.unshift(ord);const cu=ST.customers.find(c=>c.phone===ST.user.phone);if(cu){cu.orders=cu.orders||[];cu.orders.unshift(ord);}}
@@ -7813,7 +7857,7 @@ function renderTyPolicyGroupsAdmin(){
   }).join('');
 }
 function laSettings(){
-  initQRFields();renderTyPolicyGroupsAdmin();const s=ST.settings,gp=s.glassPrices||{},hp=s.highIndexPrices||{};document.getElementById('sdc').value=s.deliveryCharge;{const li=document.getElementById('lens-includes');if(li)li.value=(s.lensIncludes||[]).join(', ');}document.getElementById('sde').checked=s.deliveryEnabled;document.getElementById('sct').value=s.contactNumber;const bkEl=document.getElementById('sbkn');if(bkEl)bkEl.value=s.bkashNumber||'';const ngEl=document.getElementById('sngn');if(ngEl)ngEl.value=s.nagadNumber||'';['white','bluecut','photosun','custom'].forEach(k=>{const e=document.getElementById('sg'+k);if(e)e.value=gp[k]||0;});const e=document.getElementById('sgbcp');if(e)e.value=gp.bluecutPhotosun||0;['i156','i161','i167','i174'].forEach(k=>{const el=document.getElementById('sh'+k);if(el)el.value=hp[k]||0;});
+  initQRFields();renderTyPolicyGroupsAdmin();const s=ST.settings,gp=s.glassPrices||{},hp=s.highIndexPrices||{};document.getElementById('sdc').value=s.deliveryCharge;{const li=document.getElementById('lens-includes');if(li)li.value=(s.lensIncludes||[]).join(', ');}document.getElementById('sde').checked=s.deliveryEnabled;document.getElementById('sct').value=s.contactNumber;const bkEl=document.getElementById('sbkn');if(bkEl)bkEl.value=s.bkashNumber||'';const ngEl=document.getElementById('sngn');if(ngEl)ngEl.value=s.nagadNumber||'';['white','bluecut','photosun','custom'].forEach(k=>{const e=document.getElementById('sg'+k);if(e)e.value=gp[k]||0;});const e=document.getElementById('sgbcp');if(e)e.value=gp.bluecutPhotosun||0;{const lt=s.lensTypePrices||{};[['m','moon'],['p','progressive']].forEach(([k,t])=>{const o=lt[t]||{};[['white','white'],['bluecut','bluecut'],['photosun','photosun'],['bcp','bluecutPhotosun'],['custom','custom']].forEach(([id,f])=>{const el=document.getElementById('sg'+k+'_'+id);if(el)el.value=o[f]||0;});});}['i156','i161','i167','i174'].forEach(k=>{const el=document.getElementById('sh'+k);if(el)el.value=hp[k]||0;});
   const sane=document.getElementById('sane');if(sane)sane.checked=!!s.announcementEnabled;
   const sant=document.getElementById('sant');if(sant)sant.value=s.announcementText||'';
   const sl=s.socialLinks||{};
@@ -7827,7 +7871,7 @@ function laSettings(){
 window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getElementById('sdc').value;ST.settings.deliveryEnabled=document.getElementById('sde').checked;ST.settings.contactNumber=document.getElementById('sct').value;ST.settings.bkashNumber=(document.getElementById('sbkn')?.value||'').trim();ST.settings.nagadNumber=(document.getElementById('sngn')?.value||'').trim();
   // নোট: Return/Care/Warranty টেক্সট এখন Categories ট্যাব থেকে ম্যানেজ হয় (per-category .policy field),
   // তাই এখানে আর policyGroups টেক্সটবক্স রিড করা হয় না — আগের ডেটা (legacy fallback হিসেবে) অক্ষতই থাকে।
-  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};{const li=document.getElementById('lens-includes');if(li)ST.settings.lensIncludes=li.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);}
+  ST.settings.glassPrices={white:+gvEl('sgwhite'),bluecut:+gvEl('sgbluecut'),photosun:+gvEl('sgphotosun'),bluecutPhotosun:+gvEl('sgbcp'),custom:+gvEl('sgcustom')};ST.settings.lensTypePrices=(()=>{const r={};[['m','moon'],['p','progressive']].forEach(([k,t])=>{const o={};[['white','white'],['bluecut','bluecut'],['photosun','photosun'],['bcp','bluecutPhotosun'],['custom','custom']].forEach(([id,f])=>{o[f]=+gvEl('sg'+k+'_'+id)||0;});r[t]=o;});return r;})();ST.settings.highIndexPrices={i156:+gvEl('shi156'),i161:+gvEl('shi161'),i167:+gvEl('shi167'),i174:+gvEl('shi174')};{const li=document.getElementById('lens-includes');if(li)ST.settings.lensIncludes=li.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);}
   const sane=document.getElementById('sane');if(sane)ST.settings.announcementEnabled=sane.checked;
   const sant=document.getElementById('sant');if(sant)ST.settings.announcementText=sant.value.trim();
   const dc=document.getElementById('set-disc-code');
@@ -9185,9 +9229,8 @@ window.addEventListener('DOMContentLoaded',()=>{
 <!-- LIGHTBOX -->
 <div id="lb" onclick="closeLB()">
   <button class="lb-c"><svg class="is"><use href="#ic-close"/></svg></button>
-  <button class="lb-a lb-l" onclick="event.stopPropagation();lbNav(-1)"><svg class="is"><use href="#ic-chevron-left"/></svg></button>
   <img id="lbimg" src="" alt="Zoom">
-  <button class="lb-a lb-r" onclick="event.stopPropagation();lbNav(1)"><svg class="is"><use href="#ic-chevron-right"/></svg></button>
+  <div class="lb-t" id="lb-t" onclick="event.stopPropagation()"></div>
 </div>
 
 <!-- PRODUCT MODAL -->
@@ -9891,11 +9934,24 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="sr2"><label>Charge (৳)</label><input class="si" type="number" id="sdc" value="100"></div>
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-glasses"/></svg> Lens Prices</h3>
+      <div style="font-size:.72rem;color:var(--gray);margin-bottom:6px"><b>Single Vision</b> (এই দামই Plain Lens-এও লাগে)</div>
       <div class="sr2"><label>White Lens (৳)</label><input class="si" type="number" id="sgwhite" value="300"></div>
       <div class="sr2"><label>Blue Cut (৳)</label><input class="si" type="number" id="sgbluecut" value="500"></div>
       <div class="sr2"><label>Photosun (৳)</label><input class="si" type="number" id="sgphotosun" value="600"></div>
       <div class="sr2"><label>Blue Cut+Photosun (৳)</label><input class="si" type="number" id="sgbcp" value="800"></div>
       <div class="sr2"><label>Custom Color (৳)</label><input class="si" type="number" id="sgcustom" value="400"></div>
+      <div style="font-size:.72rem;color:var(--gray);margin:14px 0 6px"><b>Bifocal Moon</b> (0 বা ফাঁকা রাখলে Single Vision-এর দাম লাগবে)</div>
+      <div class="sr2"><label>White Lens (৳)</label><input class="si" type="number" id="sgm_white" value="0"></div>
+      <div class="sr2"><label>Blue Cut (৳)</label><input class="si" type="number" id="sgm_bluecut" value="0"></div>
+      <div class="sr2"><label>Photosun (৳)</label><input class="si" type="number" id="sgm_photosun" value="0"></div>
+      <div class="sr2"><label>Blue Cut+Photosun (৳)</label><input class="si" type="number" id="sgm_bcp" value="0"></div>
+      <div class="sr2"><label>Custom Color (৳)</label><input class="si" type="number" id="sgm_custom" value="0"></div>
+      <div style="font-size:.72rem;color:var(--gray);margin:14px 0 6px"><b>Progressive</b> (0 বা ফাঁকা রাখলে Single Vision-এর দাম লাগবে)</div>
+      <div class="sr2"><label>White Lens (৳)</label><input class="si" type="number" id="sgp_white" value="0"></div>
+      <div class="sr2"><label>Blue Cut (৳)</label><input class="si" type="number" id="sgp_bluecut" value="0"></div>
+      <div class="sr2"><label>Photosun (৳)</label><input class="si" type="number" id="sgp_photosun" value="0"></div>
+      <div class="sr2"><label>Blue Cut+Photosun (৳)</label><input class="si" type="number" id="sgp_bcp" value="0"></div>
+      <div class="sr2"><label>Custom Color (৳)</label><input class="si" type="number" id="sgp_custom" value="0"></div>
       <div style="font-size:.72rem;color:var(--gray);margin:10px 0 6px">"সব লেন্সে থাকে" লাইন (কমা দিয়ে লিখুন, ফাঁকা রাখলে দেখাবে না)</div>
       <input class="si" type="text" id="lens-includes" placeholder="Scratch-Resistant, UV Protection" style="width:100%">
     </div>
@@ -10653,9 +10709,9 @@ function posFinish(){
   const o=ST.cur,p=o.product;if(!p)return;
   const gp=(ST.settings&&ST.settings.glassPrices)||{};
   const acc=(typeof getSelectedAccessories==='function')?getSelectedAccessories():[];
-  const g=(o.glass&&o.glass!=='none')?(+gp[o.glass]||0):0;
+  const g=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
   const it={glassType:o.glassType||'',glass:o.glass||'none',glassPrice:g,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,hiIndex:o.hiIndex||null,hiIndexPrice:+o.hiIndexPrice||0,accessories:acc};
-  P.lines.push({k:uid(),pid:p.id,name:p.name,price:unit(p),qty:o.qty||1,lens:'none',color:'',cat:p.category,sub:p.subCategory||null,it});
+  P.lines.push({k:uid(),pid:p.id,name:window.dpName(o),price:unit(p),qty:o.qty||1,lens:'none',color:'',cat:p.category,sub:p.subCategory||null,it});
   // close the flow screens
   const dp=document.getElementById('dp'),pm=document.getElementById('pm');
   if(dp)dp.style.display='none';if(pm)pm.style.display='none';
