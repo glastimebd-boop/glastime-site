@@ -1103,6 +1103,20 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 .dpb-btn{flex:0 0 auto;padding:13px 20px;border:none;border-radius:50px;background:var(--blue);color:#fff;font-family:var(--ff);font-weight:800;font-size:.84rem;cursor:pointer;transition:var(--ease);}
 .dpb-btn:disabled{background:#D5D9E0;color:#fff;cursor:not-allowed;}
 .gcd{font-size:.62rem;opacity:.7;margin:2px 0 3px;line-height:1.35;}
+.gg.gg2,.gg2{grid-template-columns:1fr!important;gap:12px;}
+.gg2 .gc2{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:18px;position:relative;}
+.gg2 .gc2:hover{background:var(--white);color:inherit;border-color:var(--border);}
+.gg2 .gc2.on,.gg2 .gc2.on:hover{background:#f0f6ff;color:var(--navy);border-color:var(--blue);box-shadow:0 8px 22px -10px rgba(37,99,235,.5);}
+.gg2 .gc2 .gcp,.gg2 .gc2:hover .gcp,.gg2 .gc2.on .gcp{color:var(--navy);margin-left:auto;font-size:.95rem;white-space:nowrap;align-self:center;}
+.gg2 .gc2-l{flex:none;display:flex;}
+.gg2 .gc2-m{min-width:0;}
+.gg2 .gcn{font-size:.95rem;}.gg2 .gcd{font-size:.72rem;opacity:.65;}
+.gc2-ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.gc2-ch em{font-style:normal;font-size:.62rem;font-weight:700;color:var(--blue);background:#e0ebff;padding:2px 8px;border-radius:20px;}
+.gc2-tag{position:absolute;top:-9px;right:16px;background:#0a0a0a;color:#fff;font-size:.58rem;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.05em;}
+.gc2-ck{position:absolute;top:10px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--blue);display:none;place-items:center;}
+.gg2 .gc2.on .gc2-ck{display:grid;}
+.gg2 .gc2.on .gcp{margin-top:18px;}
 .hix{position:relative;display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid transparent;border-radius:12px;padding:20px 14px 20px 12px;transition:var(--ease);margin-bottom:12px;cursor:pointer;overflow:hidden;}
 .hix.on{border-color:var(--blue);background:var(--blue3);}
 .hix-rec{position:absolute;top:0;right:0;background:#DBE6FF;color:#1E3A8A;font-size:.66rem;font-weight:600;padding:4px 12px;border-radius:0 12px 0 10px;}
@@ -1137,32 +1151,34 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 /* ─── CUSTOM LENS COLOUR PAGE ─── */
 .lc-wrap{display:flex;flex-direction:column;flex:1 0 auto;}
 .lc-prev{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px 16px 8px;}
-.lc-stage{position:relative;width:100%;max-width:560px;display:flex;justify-content:center;align-items:center;}
+.lc-stage{position:relative;width:100%;max-width:560px;display:flex;justify-content:center;align-items:center;background:var(--white);border-radius:22px;padding:18px 14px 58px;box-shadow:0 14px 30px -18px rgba(0,0,0,.35);}
 .lc-photo{width:100%;max-height:min(34vh,300px);object-fit:contain;display:block;mix-blend-mode:multiply;}
-.lc-badge{position:absolute;right:4px;bottom:0;display:flex;flex-direction:column;align-items:center;font-size:.66rem;font-weight:700;color:var(--navy);}
-.lc-badge svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));}
-.lc-desc{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;color:var(--gray);margin:14px 6px 10px;line-height:1.45;max-width:560px;width:100%;}
+.lc-badge{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:row;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:var(--navy);background:var(--bg);border-radius:40px;padding:4px 16px 4px 8px;}
+.lc-badge svg{filter:drop-shadow(0 3px 5px rgba(0,0,0,.2));}
+.lc-desc{display:flex;gap:8px;align-items:flex-start;justify-content:center;font-size:.82rem;color:var(--gray);margin:14px 6px 12px;line-height:1.45;max-width:560px;width:100%;}
 .lc-desc svg{width:17px;height:17px;color:var(--blue);flex:0 0 17px;margin-top:1px;}
-.lc-note{background:var(--bg2);font-size:.72rem;color:var(--gray);padding:8px 16px;}
-.lc-sheet{background:var(--white);padding:16px 16px 6px;}
+.lc-note{font-size:.66rem;color:var(--gray2,#8a93a3);text-align:center;padding:8px 0 4px;}
+.lc-sheet{background:var(--white);padding:14px 16px 8px;border-radius:26px 26px 0 0;box-shadow:0 -12px 30px -16px rgba(0,0,0,.3);}
+.lc-sheet::before{content:'';display:block;width:40px;height:4px;border-radius:4px;background:var(--border);margin:0 auto 12px;}
 .lc-sheet>*{max-width:640px;margin-left:auto;margin-right:auto;}
 .lc-h{display:flex;justify-content:space-between;align-items:center;}
 .lc-h b{font-size:1.05rem;font-weight:800;color:var(--navy);}
 .lc-h span{font-weight:700;color:var(--navy);}
 .lc-tabs{display:flex;gap:10px;margin:14px auto 8px;}
 .lc-tab{padding:9px 18px;border-radius:50px;border:none;background:var(--bg);color:var(--navy);font-family:var(--ff);font-size:.82rem;cursor:pointer;transition:var(--ease);}
-.lc-tab.on{background:var(--blue);color:#fff;font-weight:700;}
-.lc-row{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity;}
+.lc-tab.on{background:var(--black,#0a0a0a);color:#fff;font-weight:700;}
+.lc-row{display:flex;gap:4px;align-items:flex-end;justify-content:space-between;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity;}
 .lc-row::-webkit-scrollbar{display:none;}
-.lc-sw{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;border:none;background:none;cursor:pointer;padding:0 0 6px;border-bottom:2px solid transparent;scroll-snap-align:start;font-family:var(--ff);}
+.lc-sw{flex:1 1 0;min-width:58px;display:flex;flex-direction:column;align-items:center;border:2px solid transparent;border-radius:14px;background:none;cursor:pointer;padding:4px 2px 4px;scroll-snap-align:start;font-family:var(--ff);transition:background .2s,border-color .2s;}
 .lc-sw svg{display:block;transition:transform .2s;}
 .lc-sw:active svg{transform:scale(.95);}
 .lc-sw span{font-size:.7rem;color:var(--gray);margin-top:-2px;white-space:nowrap;}
-.lc-sw.on{border-bottom-color:var(--blue);}
+.lc-sw.on{border-color:var(--blue);background:#f0f6ff;}
+.lc-sw.on svg{filter:drop-shadow(0 5px 6px rgba(0,0,0,.3));}
 .lc-sw.on span{color:var(--navy);font-weight:700;}
 /* ── scroll lock while a full-screen popup / page is open ── */
 html.gt-lock,html.gt-lock body{overflow:hidden!important;overscroll-behavior:none;}
-#pm,#dp,#accpg,#cartpg,#reviewpg,#trackpg,#pdm,.pos-body,.pos-ov>*,#am>*,#pbm>*,#pf-panel>*{overscroll-behavior:contain;}
+#pm,#dp,#accpg,#cartpg,#trackpg,#pdm,#review-popup>*,.pos-body,.pos-ov>*,#am>*,#pbm>*,#pf-panel>*{overscroll-behavior:contain;}
 /* ─── SIDE MENU ─── */
 #mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;}
 #mo.show{display:block;}
@@ -1371,6 +1387,8 @@ html.gt-lock,html.gt-lock body{overflow:hidden!important;overscroll-behavior:non
 .pm-specs{display:flex;flex-direction:column;gap:14px;}
 .pm-fl-mobile{display:contents;}
 .pm-fl-desktop{display:none;}
+.pm-fm-d{display:none;}
+.rvp-st{background:none;border:none;padding:0;cursor:pointer;display:flex;-webkit-tap-highlight-color:transparent}
 .pm-spec-card{
   background:linear-gradient(135deg,var(--navy),#1F1F1F);
   color:#fff;border-radius:var(--r);padding:18px 16px;position:relative;overflow:hidden;
@@ -1719,7 +1737,7 @@ body.gt-fsm-lock{width:100%;}
 .accrd{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:6px;}
 .acrh{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:4px;color:var(--navy);}
 .acrm{font-size:.7rem;color:var(--gray);}
-@media(max-width:380px){.gg{grid-template-columns:1fr;}}
+@media(max-width:380px){.gg{grid-template-columns:1fr;}.gg2 .gc2-l svg{width:64px;height:auto}}
 
 /* ─── INNER PAGES BOTTOM NAV ─── */
 #dp{padding-bottom:var(--nb);}
@@ -1745,7 +1763,7 @@ body.gt-fsm-lock{width:100%;}
   /* Full-screen flows (product detail, checkout, cart, account, reviews, tracking):
      background still covers the FULL viewport (no gaps, nothing peeks through behind it) —
      only the content is inset/centered via padding, avoiding the "floating narrow box" bug. */
-  #pm,#dp,#accpg,#cartpg,#reviewpg,#trackpg{
+  #pm,#dp,#accpg,#cartpg,#trackpg{
     padding-left:max(0px,calc(50% - 280px));
     padding-right:max(0px,calc(50% - 280px));
   }
@@ -1818,8 +1836,9 @@ body.gt-fsm-lock{width:100%;}
   }
   .pm-box{
     max-width:1140px;display:grid;
-    grid-template-columns:460px 1fr;
+    grid-template-columns:552px 1fr;
     grid-template-areas:"gallery body" "trust body" "related related" "footer footer";
+    grid-template-rows:auto 1fr auto auto;
     column-gap:48px;row-gap:22px;align-items:start;
     padding-top:22px;
   }
@@ -1829,9 +1848,15 @@ body.gt-fsm-lock{width:100%;}
   }
   .pm-ia img{cursor:zoom-in;transition:transform .5s cubic-bezier(.2,.8,.2,1);}
   .pm-ia:hover img.on{transform:scale(1.07);}
+  .pm-gallery{display:flex;flex-direction:row-reverse;gap:12px;align-items:flex-start;}
+  .pm-gallery .pm-ia{flex:1;min-width:0;margin:0;width:auto;max-height:none;}
   .pm-thumbs{
-    background:transparent;border-bottom:none;padding:10px 0 0;
+    background:transparent;border-bottom:none;padding:0;flex:none;width:72px;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;max-height:468px;
   }
+  .pm-th{width:68px;height:68px;border-radius:8px;}
+  .pm-fm-m{display:none;}
+  .pm-fm-d{display:block;margin-bottom:18px;}
   .pm-trust{grid-area:trust;align-self:start;padding:0;}
   .pm-body{grid-area:body;padding:0;min-width:0;}
   /* Frame Description/Lens Information move above About This Product in
@@ -1880,7 +1905,7 @@ body.gt-fsm-lock{width:100%;}
   /* ── REVIEW & TRACKING PAGES, and #dp (the dynamic page flow above):
      one shared padding rule keeps every one of these full-screen flows
      centered and aligned identically. ── */
-  #dp,#reviewpg,#trackpg{
+  #dp,#trackpg{
     padding-left:max(24px,calc(50% - 570px));
     padding-right:max(24px,calc(50% - 570px));
   }
@@ -1988,7 +2013,7 @@ body.gt-fsm-lock{width:100%;}
   .pg{grid-template-columns:repeat(5,1fr);}
   #pm{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
   .pm-box{max-width:1440px;grid-template-columns:540px 1fr;}
-  #cartpg,#accpg,#dp,#reviewpg,#trackpg{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
+  #cartpg,#accpg,#dp,#trackpg{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
   .inner-bottom-nav{padding-left:max(24px,calc(50% - 720px));padding-right:max(24px,calc(50% - 720px));}
   /* এডমিন প্যানেল: সাইডবারের পাশে কন্টেন্ট এরিয়া আরও চওড়া হবে, ছোট একফালি কলামের মতো আর লাগবে না */
   .asec2{max-width:1200px;}
@@ -2258,7 +2283,7 @@ function navPop(){window._navStack.pop();setTimeout(navReconcile,40);}
 // How many full-screen layers are open right now (read from the screen itself)
 function navOpenCount(){
   const g=id=>document.getElementById(id);let n=0;
-  ['dp','pm','cartpg','accpg','trackpg','reviewpg','am','lb','tryon-modal','review-popup'].forEach(id=>{const e=g(id);if(e&&e.style.display==='flex')n++;});
+  ['dp','pm','cartpg','accpg','trackpg','am','lb','tryon-modal','review-popup'].forEach(id=>{const e=g(id);if(e&&e.style.display==='flex')n++;});
   const sm=g('sm');if(sm&&sm.classList.contains('open'))n++;
   const pd=g('pdm');if(pd&&pd.classList.contains('on'))n++;
   const cd=g('admin-customer-detail');if(cd&&cd.classList.contains('on'))n++;
@@ -2553,9 +2578,44 @@ window.quickAddCart=function(pid){
       const r=el.getBoundingClientRect();
       if(r.width>=W*.9&&r.height>=H*.9){lock=true;break;}
     }
+    if(!lock){
+      const cand=document.querySelectorAll('[class*="-ov"],[class*="modal"],[class*="scrim"],[class*="overlay"],[id$="-ov"],[id*="modal"]');
+      for(let i=0;i<cand.length&&!lock;i++){
+        const el=cand[i];const cs=getComputedStyle(el);
+        if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05||cs.pointerEvents==='none')continue;
+        const r=el.getBoundingClientRect();
+        if(r.width>=W*.9&&r.height>=H*.9)lock=true;
+      }
+    }
     document.documentElement.classList.toggle('gt-lock',lock);
   }
   function sched(){if(!raf)raf=requestAnimationFrame(check);}
+  // iOS/Android ignore overflow:hidden on body for touch drags, so also block the gesture itself
+  // unless it happens inside something that can really scroll (and isn't at its edge).
+  function scroller(el,dy){
+    while(el&&el!==document.body&&el!==document.documentElement){
+      if(el.nodeType===1){
+        const cs=getComputedStyle(el);
+        if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1){
+          const top=el.scrollTop<=0,bot=el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+          if(!((dy>0&&top)||(dy<0&&bot)))return true;
+        }
+      }
+      el=el.parentNode;
+    }
+    return false;
+  }
+  let ty=0;
+  document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{
+    if(!document.documentElement.classList.contains('gt-lock'))return;
+    const dy=e.touches[0].clientY-ty;
+    if(!scroller(e.target,dy)&&e.cancelable)e.preventDefault();
+  },{passive:false,capture:true});
+  document.addEventListener('wheel',e=>{
+    if(!document.documentElement.classList.contains('gt-lock'))return;
+    if(!scroller(e.target,-e.deltaY)&&e.cancelable)e.preventDefault();
+  },{passive:false,capture:true});
   window.gtLockCheck=sched;
   new MutationObserver(sched).observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['style','class']});
   addEventListener('resize',sched);document.addEventListener('transitionend',sched,true);
@@ -2845,11 +2905,8 @@ function renderPM(p){
         <!-- Continue button -->
         <button class="bcnf" onclick="${!isFrameLens?'skipToAddrFromPM()':'proceedModal()'}">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 
-        <!-- Frame Description / Lens Information — desktop only, duplicated
-             here above About This Product so the right column isn't empty;
-             the mobile copy (further down, under the gallery) is hidden at
-             this breakpoint via CSS so it doesn't show twice. -->
-        ${productFrameLensDesktopHTML(p)}
+        <!-- Frame Measurements — desktop only (right column); mobile copy is in .pm-trust -->
+        ${(()=>{const m=frameMeasurementsHTML(p);return m?`<div class="pm-fm-d">${m}</div>`:'';})()}
 
         <!-- About This Product — placed here (right column, under Continue)
              specifically to fill the empty space below the button on desktop -->
@@ -2861,8 +2918,9 @@ function renderPM(p){
            image on desktop, right after Continue on mobile. Any section
            with no data simply doesn't render. -->
       <div class="pm-trust">
+        ${productFrameLensDesktopHTML(p)}
         ${productSpecsHTML(p)}
-        ${frameMeasurementsHTML(p)}
+        ${(()=>{const m=frameMeasurementsHTML(p);return m?`<div class="pm-fm-m">${m}</div>`:'';})()}
         ${productReviewsHTML(p)}
       </div>
 
@@ -3309,19 +3367,21 @@ window.confirmHiIndex=function(){
 const LENS_DESC={white:'Clear everyday lens',bluecut:'Filters screen blue light',photosun:'Darkens in sunlight',bluecutPhotosun:'Blue light filter plus sun tint',custom:'Pick your own tint colour'};
 function gsPage(){
   const gp=ST.settings.glassPrices||{};const cur=ST.cur.glass||'';
-  const card=(k,name,cls,extra)=>`<div class="gc${cur===k?' on':''}" data-g="${k}" onclick="pglass('${k}',this)"${extra||''}><div class="gci ${cls}"></div><div class="gcn">${name}</div><div class="gcd">${LENS_DESC[k]}</div><div class="gcp">৳${lensPriceFor(ST.cur,k)}</div></div>`;
+  const LCOL={white:['#fafafa','#d9dce0'],bluecut:['#8fb6f5','#3b78e7'],photosun:['#2f2f2f','#a0a0a0'],bluecutPhotosun:['#1f3a5c','#7aa3cf'],custom:['#f5c8e3','#6aaee0']};
+  const LTAG={white:['Clear vision'],bluecut:['Screens','Anti-glare'],photosun:['UV 400'],bluecutPhotosun:['Best of both'],custom:['15 colours']};
+  const card=(k,name,cls,extra)=>`<div class="gc gc2${cur===k?' on':''}" data-g="${k}" onclick="pglass('${k}',this)"${extra||''}>${k==='bluecut'?'<span class="gc2-tag">POPULAR</span>':''}<span class="gc2-l">${lensSVG(LCOL[k][0],LCOL[k][1],78)}</span><div class="gc2-m"><div class="gcn">${name}</div><div class="gcd">${LENS_DESC[k]}</div><div class="gc2-ch">${LTAG[k].map(t=>`<em>${t}</em>`).join('')}</div></div><div class="gcp">+৳${lensPriceFor(ST.cur,k)}</div><span class="gc2-ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span></div>`;
   setDP(dpTop('gs')+`
 <div class="dbody">
   <div class="dph">Choose Your Lens</div>
   ${lensIncHTML()}
   ${ST.cur.glassType==='power'?`<div class="ib"><svg class="is"><use href="#ic-info"/></svg> সাধারণ পাওয়ারের মূল্য প্রদর্শিত হচ্ছে। হাই-পাওয়ারের ক্ষেত্রে অর্ডার কনফার্মের পর আমাদের প্রতিনিধি সঠিক মূল্য জানিয়ে দেবেন।</div>`:''}
   ${advanceNoticeHTML()}
-  <div class="gg">
+  <div class="gg gg2">
     ${card('white','White Lens','wg')}
     ${card('bluecut','Blue Cut','bg2c')}
     ${card('photosun','Photosun','pg2c')}
     ${card('bluecutPhotosun','Blue Cut+Photosun','bpgc')}
-    ${card('custom','Custom Colour Lens','cgc',' style="grid-column:1/-1"')}
+    ${card('custom','Custom Colour Lens','cgc')}
   </div>
 </div>
 ${dpBar('Continue','gsNext()',!!cur)}`);
@@ -3423,13 +3483,13 @@ function lcPrevHTML(it){
   if(pv)return '<img class="lc-photo" src="'+CU(pv,1000)+'" alt="'+escHtml(p.name||'')+' — '+escHtml(it.name)+'">';
   const sc=ST.cur.selColor,img=(sc&&sc.images&&sc.images[0])||(p.images&&p.images[0])||'';
   return (img?'<img class="lc-photo" src="'+CU(img,1000)+'" alt="'+escHtml(p.name||'')+'">':'')
-   +'<div class="lc-badge">'+lensSVG(it.top,it.bot,96)+'<span>'+escHtml(it.name)+'</span></div>';
+   +'<div class="lc-badge">'+lensSVG(it.top,it.bot,44)+'<span>'+escHtml(it.name)+'</span></div>';
 }
 function lcRender(){
   const o=ST.cur,cur=lcFind(o.color&&o.color.code)||LC_ALL[0],m=o._lcMode||cur.mode;
   const tabs=document.getElementById('lc-tabs'),row=document.getElementById('lc-row');if(!tabs||!row)return;
   tabs.innerHTML=Object.keys(LC).map(k=>'<button class="lc-tab'+(k===m?' on':'')+'" onclick="lcMode(\''+k+'\')">'+LC[k].label+'</button>').join('');
-  row.innerHTML=LC[m].items.map(it=>{const on=it.id===cur.id,z=on?132:96;return '<button class="lc-sw'+(on?' on':'')+'" style="flex-basis:'+(z+8)+'px" onclick="lcPick(\''+it.id+'\')">'+lensSVG(it.top,it.bot,z)+'<span>'+it.name+'</span></button>';}).join('');
+  row.innerHTML=LC[m].items.map(it=>{const on=it.id===cur.id,z=innerWidth>=600?(on?120:96):(on?70:58);return '<button class="lc-sw'+(on?' on':'')+'" style="flex-grow:'+(on?1.25:1)+'" onclick="lcPick(\''+it.id+'\')">'+lensSVG(it.top,it.bot,z)+'<span>'+it.name+'</span></button>';}).join('');
   document.getElementById('lc-stage').innerHTML=lcPrevHTML(cur);
   document.getElementById('lc-desc').innerHTML='<svg class="is"><use href="#ic-check"/></svg><span>'+LC[cur.mode].desc+'</span>';
 }
@@ -3440,8 +3500,7 @@ function csPage(){
   o._lcMode=cur.mode;
   setDP(dpTop('gs')+`<div class="lc-wrap">
   <div class="lc-prev"><div class="lc-stage" id="lc-stage"></div><div class="lc-desc" id="lc-desc"></div></div>
-  <div class="lc-note">Lens colours shown are for reference only.</div>
-  <div class="lc-sheet"><div class="lc-h"><b>Choose Your Lens Colour</b><span>৳${lensPriceFor(o,'custom').toLocaleString()}</span></div><div class="lc-tabs" id="lc-tabs"></div><div class="lc-row" id="lc-row"></div></div>
+  <div class="lc-sheet"><div class="lc-h"><b>Choose Your Lens Colour</b><span>+৳${lensPriceFor(o,'custom').toLocaleString()}</span></div><div class="lc-tabs" id="lc-tabs"></div><div class="lc-row" id="lc-row"></div><div class="lc-note">Lens colours shown are for reference only.</div></div>
 </div>`+dpBar('Next','cfColor()',true));
   lcRender();
 }
@@ -8727,13 +8786,12 @@ function updateInnerNav(){
   const pm=document.getElementById('pm');
   const cart=document.getElementById('cartpg');
   const acc=document.getElementById('accpg');
-  const rev=document.getElementById('reviewpg');
   const track=document.getElementById('trackpg');
   const am=document.getElementById('am');
   const nav=document.getElementById('inner-bnav');
   // Tab bar only makes sense on standalone "section" pages, not on drill-down flows
   // (Product Details is now a section page, so nav should show) / Checkout flows where a single clear CTA should be the only action.
-  const navPages=(pm&&pm.style.display==='flex')||(cart&&cart.style.display==='flex')||(acc&&acc.style.display==='flex')||(rev&&rev.style.display==='flex')||(track&&track.style.display==='flex');
+  const navPages=(pm&&pm.style.display==='flex')||(cart&&cart.style.display==='flex')||(acc&&acc.style.display==='flex')||(track&&track.style.display==='flex');
   if(nav)nav.classList.toggle('visible',navPages);
   // Lock the background page's scroll whenever ANY inner page is open, so the homepage
   // behind it can't scroll along with it (this was happening on every inner page).
@@ -8749,40 +8807,34 @@ function updateInnerNav(){
   }
 }
 window.openReviews=function(productCtx){
-  window._reviewTargetProduct = productCtx || null;
-  const tag=document.getElementById('cr-target-tag');
-  if(tag){
-    if(window._reviewTargetProduct){
-      tag.style.display='flex';
-      tag.innerHTML=`<span>This review will be for: <b>${window._reviewTargetProduct.name}</b></span><span onclick="event.stopPropagation();clearReviewTarget()" style="cursor:pointer;padding-left:8px;display:inline-flex"><svg class="ix" style="width:11px;height:11px"><use href="#ic-close"/></svg></span>`;
-    } else {
-      tag.style.display='none';tag.innerHTML='';
-    }
-  }
-  const rev=document.getElementById('reviewpg');
-  if(!rev)return;
-  const list=document.getElementById('review-list');
-  if(list){
-    const approved=(ST.reviews||[]).filter(r=>r.status!=='pending');
-    if(!approved.length){
-      list.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--gray);font-size:.85rem"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 12px;display:block;opacity:.4"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><div style="font-weight:700;color:var(--navy);margin-bottom:4px">No reviews yet</div><div>Place an order and share your experience!</div></div>';
-    } else {
-      list.innerHTML=approved.map(r=>`
-        <div onclick="openReviewPopup('${r.id}')" style="background:var(--white);border-radius:var(--r);border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;text-align:center;padding:12px 8px">
-          ${r.image
-            ? `<img src="${r.image}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block">`
-            : `<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--blue3),#dbeafe);display:flex;align-items:center;justify-content:center;margin:0 auto 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`
-          }
-          <div style="font-weight:700;font-size:.78rem;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name||'Customer'}</div>
-          <div style="margin-top:3px">${ratingStarsSVG(r.stars||r.rating||5,14,'#f59e0b')}</div>
-        </div>`).join('');
-    }
-  }
-  rev.style.display='flex';
-  navPush('reviewpg');
-  setBNav('reviews');
-  updateInnerNav();
-  history.pushState({gtLayer:'reviews'},'','');
+  window._reviewTargetProduct=productCtx||null;
+  const ov=document.getElementById('review-popup');
+  const inner=document.getElementById('review-popup-inner');
+  if(!ov||!inner)return;
+  window._custRevStars=5;window._custRevImgUrl=null;window._custRevImgUploading=false;
+  const star=n=>`<button type="button" class="rvp-st" data-n="${n}" onclick="setCustRevStars(${n})" aria-label="${n} star"><svg width="30" height="30" viewBox="0 0 24 24" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 2 15.1 8.6 22 9.5 17 14.4 18.2 21.5 12 18.1 5.8 21.5 7 14.4 2 9.5 8.9 8.6 12 2"/></svg></button>`;
+  inner.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <h3 style="font-size:1rem;font-weight:800;color:var(--navy)">Write a Review</h3>
+      <button type="button" onclick="closeReviewPopup()" aria-label="Close" style="background:none;border:none;cursor:pointer;padding:4px;color:var(--gray);display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    ${productCtx?`<div style="font-size:.74rem;color:var(--gray);margin-bottom:10px">For: <b style="color:var(--navy)">${escHtml(productCtx.name||'')}</b></div>`:''}
+    <div id="rvp-stars" style="display:flex;gap:4px;margin:4px 0 10px">${[1,2,3,4,5].map(star).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input class="si" id="cr-name" placeholder="Your name" style="width:100%" value="${escHtml((ST.user&&ST.user.name)||'')}">
+      <textarea class="si" id="cr-msg" rows="4" placeholder="Write your experience..." style="width:100%;resize:vertical"></textarea>
+      <div style="display:flex;align-items:center;gap:8px">
+        <label class="aiul" style="display:inline-flex;gap:6px;font-size:.74rem;padding:6px 12px">
+          <svg class="ix"><use href="#ic-camera"/></svg> Add photo (optional)
+          <input type="file" accept="image/*" id="cr-img-inp" onchange="prevCustRevImg(this)" style="display:none">
+        </label>
+        <img id="cr-img-prev" src="" style="display:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--blue3)">
+      </div>
+      <button id="cr-send-btn" type="button" onclick="submitCustomerReview()" style="background:var(--blue);color:#fff;border:none;border-radius:var(--r2);padding:12px;font-family:var(--ff);font-weight:700;font-size:.84rem;cursor:pointer">Submit Review</button>
+    </div>`;
+  setCustRevStars(5);
+  ov.style.display='flex';
+  navPush('reviewPopup');
 };
 window.openReviewPopup=function(id){
   const r=(ST.reviews||[]).find(x=>x.id===id);if(!r)return;
@@ -8812,8 +8864,9 @@ window.closeReviewPopup=function(){
 window._custRevStars=5;
 window.setCustRevStars=function(n){
   window._custRevStars=n;
-  const sel=document.getElementById('cr-stars-select');
-  if(sel)sel.value=n;
+  document.querySelectorAll('#rvp-stars .rvp-st').forEach(b=>{
+    const on=(+b.dataset.n)<=n;const sv=b.querySelector('svg');if(sv)sv.setAttribute('fill',on?'#f59e0b':'none');
+  });
 };
 window._custRevImgUrl=null;
 window._custRevImgUploading=false;
@@ -8837,11 +8890,7 @@ window.prevCustRevImg=async function(inp){
   }
   window._custRevImgUploading=false;
 };
-window.clearReviewTarget=function(){
-  window._reviewTargetProduct=null;
-  const tag=document.getElementById('cr-target-tag');
-  if(tag){tag.style.display='none';tag.innerHTML='';}
-};
+window.clearReviewTarget=function(){window._reviewTargetProduct=null;};
 window.submitCustomerReview=async function(){
   const nameEl=document.getElementById('cr-name');
   const msgEl=document.getElementById('cr-msg');
@@ -8850,7 +8899,7 @@ window.submitCustomerReview=async function(){
   if(!msg){showToast('Please write your experience','warn');return;}
   if(window._custRevImgUploading){showToast('Photo is uploading, please wait...','warn');return;}
   const tgt=window._reviewTargetProduct;
-  const rev={id:'R'+(Date.now()+'').slice(-7),name,message:msg,stars:window._custRevStars||5,image:window._custRevImgUrl||null,date:new Date().toISOString(),status:'pending',productId:tgt?.id||null,product:tgt?.name||null};
+  const rev={id:'R'+(Date.now()+'').slice(-7),name,message:msg,stars:window._custRevStars||5,image:window._custRevImgUrl||null,date:new Date().toISOString(),status:'approved',productId:tgt?.id||null,product:tgt?.name||null};
   const btn=document.getElementById('cr-send-btn');
   if(btn){btn.disabled=true;btn.style.opacity='.6';}
   const ok=await syncReviewsAndSave(list=>list.unshift(rev));
@@ -8859,25 +8908,14 @@ window.submitCustomerReview=async function(){
     showToast('Failed to submit review — please check your internet connection and try again','warn');
     return;
   }
-  if(nameEl)nameEl.value='';
-  if(msgEl)msgEl.value='';
   window._custRevImgUrl=null;
-  const prev=document.getElementById('cr-img-prev');if(prev){prev.style.display='none';prev.src='';}
-  const imgInp=document.getElementById('cr-img-inp');if(imgInp)imgInp.value='';
-  setCustRevStars(5);
   window.clearReviewTarget();
-  showToast('Thank you! Your review has been submitted — it will be visible to everyone after approval.','ok');
-};
-window.closeReviews=function(){
-  const rev=document.getElementById('reviewpg');
-  if(rev)rev.style.display='none';
-  const pop=document.getElementById('review-popup');
-  if(pop)pop.style.display='none';
-  navPop();
-  setBNav('home');updateInnerNav();
+  closeReviewPopup();
+  try{const sec=document.querySelector('.pm-rev-sec');if(sec&&ST.cur&&ST.cur.product)sec.outerHTML=productReviewsHTML(ST.cur.product);}catch(e){}
+  showToast('Thank you! Your review has been published.','ok');
 };
 window.goHome=function(){
-  ['dp','pm','cartpg','accpg','reviewpg','trackpg'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  ['dp','pm','cartpg','accpg','trackpg'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
   ST.cur={};window._navStack=[];window._histDepth=0;history.replaceState({gtLayer:'home'},'','');
   setBNav('home');updateInnerNav();
 };
@@ -8900,7 +8938,6 @@ window._gtPop=function(){
   else if(document.getElementById('accpg').style.display==='flex'){closeAcc();}
   else if(document.getElementById('cartpg').style.display==='flex'){closeCart();}
   else if(document.getElementById('trackpg').style.display==='flex'){closeTrackOrder();}
-  else if(document.getElementById('reviewpg').style.display==='flex'){closeReviews();}
   else if(document.getElementById('dp').style.display==='flex'){
     if(ST._dpAdv)advBack();else dpBack();
   }
@@ -9339,49 +9376,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   <div id="accbody"></div>
 </div>
 
-<!-- REVIEWS PAGE -->
-<div id="reviewpg" style="display:none;position:fixed;inset:0;z-index:1500;background:var(--bg);flex-direction:column;overflow-y:auto;padding-bottom:var(--nb)">
-  <div class="ahdr">
-    <button style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:5px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.76rem" onclick="closeReviews()">
-      <svg class="is"><use href="#ic-arrow-left"/></svg> Back
-    </button>
-    <span style="font-size:.92rem;margin-left:7px;font-weight:700">Customer Reviews</span>
-  </div>
-  <div id="review-list" style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
-  <div style="padding:0 14px 20px">
-    <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px">
-      <h3 style="font-size:.88rem;font-weight:800;color:var(--navy);margin-bottom:10px">Share Your Experience</h3>
-      <div id="cr-target-tag" style="display:none;margin-bottom:10px;font-size:.72rem;background:var(--blue3);color:var(--blue);padding:5px 10px;border-radius:20px;font-weight:600;align-items:center;justify-content:space-between"></div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <input class="si" id="cr-name" placeholder="Your name" style="width:100%">
-        <div style="display:flex;align-items:center;gap:6px">
-          <label style="font-size:.74rem;color:var(--gray);font-weight:700">Rating:</label>
-          <select class="si" id="cr-stars-select" onchange="setCustRevStars(+this.value)" style="width:100px">
-            <option value="5">5 Star</option>
-            <option value="4">4 Star</option>
-            <option value="3">3 Star</option>
-            <option value="2">2 Star</option>
-            <option value="1">1 Star</option>
-          </select>
-        </div>
-        <textarea class="si" id="cr-msg" rows="3" placeholder="Write your experience..." style="width:100%;resize:vertical"></textarea>
-        <div style="display:flex;align-items:center;gap:8px">
-          <label class="aiul" style="display:inline-flex;gap:6px;font-size:.74rem;padding:6px 12px">
-            <svg class="ix"><use href="#ic-camera"/></svg> Add photo (optional)
-            <input type="file" accept="image/*" id="cr-img-inp" onchange="prevCustRevImg(this)" style="display:none">
-          </label>
-          <img id="cr-img-prev" src="" style="display:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--blue3)">
-        </div>
-        <button id="cr-send-btn" onclick="submitCustomerReview()" style="background:var(--blue);color:#fff;border:none;border-radius:var(--r2);padding:11px;font-family:var(--ff);font-weight:700;font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          Submit Review
-        </button>
-        <div style="font-size:.68rem;color:var(--gray);text-align:center">Once approved by Admin, everyone will be able to see it.</div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- REVIEW DETAIL POPUP -->
 <div id="review-popup" onclick="closeReviewPopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;align-items:center;justify-content:center;padding:24px">
   <div id="review-popup-inner" onclick="event.stopPropagation()" style="background:var(--white);border-radius:var(--r);padding:20px;max-width:340px;width:100%;max-height:80vh;overflow-y:auto"></div>
@@ -9448,7 +9442,6 @@ window.addEventListener('DOMContentLoaded',()=>{
       <button class="atb-btn" data-tab="cust" onclick="swAdminTab('cust',this)"><svg class="ix"><use href="#ic-user"/></svg> Customers</button>
       <button class="atb-btn" data-tab="pbk" onclick="swAdminTab('pbk',this)"><svg class="ix"><use href="#ic-info"/></svg> Pre-Books</button>
       <button class="atb-btn" data-tab="set" onclick="swAdminTab('set',this)"><svg class="ix"><use href="#ic-settings"/></svg> Settings</button>
-      <button class="atb-btn" data-tab="rev" onclick="swAdminTab('rev',this)"><svg class="ix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Reviews</button>
     </nav>
     <button class="alo-btn" onclick="adminLogout()"><svg class="ix"><use href="#ic-logout"/></svg> Logout</button>
   </div>
@@ -9857,42 +9850,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div id="acl"></div>
   </div>
   <div class="asec2" id="aspbk"><h2 class="ast">Out-of-Stock Pre-Books</h2><div id="pbkl"></div></div>
-  <div class="asec2" id="asrev">
-    <h2 class="ast">Customer Reviews</h2>
-    <div class="sc">
-      <h3>নতুন রিভিউ যোগ করুন</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-        <input class="si" id="rev-name" placeholder="Customer নাম" style="width:100%">
-        <div style="display:flex;gap:8px;align-items:center">
-          <label style="font-size:.72rem;color:var(--gray);font-weight:700">রেটিং:</label>
-          <select class="si" id="rev-stars" style="width:80px">
-            <option value="5">5 Star</option>
-            <option value="4">4 Star</option>
-            <option value="3">3 Star</option>
-            <option value="2">2 Star</option>
-            <option value="1">1 Star</option>
-          </select>
-        </div>
-        <textarea class="si" id="rev-msg" placeholder="রিভিউ বার্তা লিখুন..." rows="3" style="width:100%;resize:vertical"></textarea>
-        <div style="display:flex;align-items:center;gap:8px">
-          <label class="aiul" style="display:inline-flex;gap:6px;font-size:.74rem;padding:6px 12px">
-            <svg class="ix"><use href="#ic-camera"/></svg> Customer ছবি
-            <input type="file" accept="image/*" id="rev-img-inp" onchange="prevRevImg(this)" style="display:none">
-          </label>
-          <img id="rev-img-prev" src="" style="display:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--blue3)">
-        </div>
-        <button onclick="addReview()" style="background:var(--green);color:#fff;border:none;border-radius:var(--r2);padding:10px;font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          রিভিউ সেভ করুন
-        </button>
-      </div>
-    </div>
-    <h3 style="margin-top:16px;display:flex;align-items:center;gap:6px">Pending Reviews <span style="font-size:.65rem;background:#fef3c7;color:#b45309;padding:2px 7px;border-radius:50px;font-weight:700">কাস্টমার পাঠিয়েছে</span></h3>
-    <div style="font-size:.68rem;color:var(--gray);margin:2px 0 8px">প্রয়োজনে টেক্সট/রেটিং এডিট করুন, তারপর Approve করলে এটি পাবলিক Reviews পেজে দেখা যাবে।</div>
-    <div id="admin-rev-pending-list" style="display:flex;flex-direction:column;gap:8px"></div>
-    <h3 style="margin-top:16px">Approved Reviews <span style="font-size:.68rem;color:var(--gray);font-weight:400">(পাবলিক পেজে দেখা যাচ্ছে)</span></h3>
-    <div id="admin-rev-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
-  </div>
   <div class="asec2" id="asset">
     <h2 class="ast">Settings</h2>
     <!-- QR Discount Section -->
@@ -10657,9 +10614,9 @@ const RC_CSS=w=>`.rc{width:${w==='58'?'48mm':'72mm'};margin:0 auto;font-family:A
 .rc .rc-row{display:flex;justify-content:space-between;gap:8px}.rc .rc-it{margin:4px 0}.rc .rc-it .rc-n{font-weight:700}
 .rc .rc-ind{padding-left:8px;font-size:${w==='58'?'9px':'10.5px'}}.rc .rc-tot{font-size:${w==='58'?'14px':'17px'};font-weight:900;margin-top:3px}.rc .rc-tag{display:inline-block;border:1px solid #000;padding:1px 6px;font-weight:700;font-size:${w==='58'?'9px':'10.5px'};letter-spacing:.08em}`;
 const dt=o=>{const d=toJSDate(o.createdAt)||new Date();return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});};
-function head(){const s=ST.settings||{};return `<div class="rc-c rc-lg">GLASTIME</div><div class="rc-c rc-sm rc-b" style="letter-spacing:.2em">PREMIUM EYEWEAR</div>${s.address?`<div class="rc-c rc-sm">${E(s.address)}</div>`:''}<div class="rc-c rc-sm">${s.contactNumber?'Tel: '+E(s.contactNumber)+' · ':''}www.glastimebd.com</div>`;}
+function head(){const s=ST.settings||{};const lg=s.logoUrl?`<div class="rc-c"><img src="${E(s.logoUrl)}" alt="GLASTIME" crossorigin="anonymous" style="max-width:62%;max-height:15mm;object-fit:contain;filter:grayscale(1) contrast(1.5)"></div>`:`<div class="rc-c rc-lg">GLASTIME</div>`;return lg+`<div class="rc-c rc-sm rc-b" style="letter-spacing:.2em">PREMIUM EYEWEAR</div>${s.address?`<div class="rc-c rc-sm">${E(s.address)}</div>`:''}<div class="rc-c rc-sm">${s.contactNumber?'Tel: '+E(s.contactNumber)+' · ':''}www.glastimebd.com</div>`;}
 function receiptBody(o){
-  const items=(o.items||[]).map(i=>{const q=i.qty||1,gp=+i.glassPrice||0;return `<div class="rc-it"><div class="rc-n">${E(i.name)}</div><div class="rc-row"><span>${q} × ${num(i.price)}</span><span>${num((+i.price||0)*q)}</span></div>${gp&&i.glass&&i.glass!=='none'?`<div class="rc-row rc-ind"><span>+ ${E(glassLabel(i.glass))}</span><span>${num(gp)}</span></div>`:''}${+i.hiIndexPrice?`<div class="rc-row rc-ind"><span>+ Index ${E(({i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'})[i.hiIndex]||'')}</span><span>${num(i.hiIndexPrice)}</span></div>`:''}${i.rx&&(i.rx.r||i.rx.l)?`<div class="rc-ind">Rx R ${E([(i.rx.r||{}).sph||'-',(i.rx.r||{}).cyl||'-',(i.rx.r||{}).axis||'-'].join('/'))} L ${E([(i.rx.l||{}).sph||'-',(i.rx.l||{}).cyl||'-',(i.rx.l||{}).axis||'-'].join('/'))}${i.rx.pd?' PD '+E(i.rx.pd):''}</div>`:''}${(i.accessories||[]).map(a=>`<div class="rc-row rc-ind"><span>+ ${E(a.name)} × ${a.qty}</span><span>${num(a.total)}</span></div>`).join('')}${i.color?`<div class="rc-ind">Color: ${E(i.color)}</div>`:''}</div>`;}).join('');
+  const items=(o.items||[]).map(i=>{const q=i.qty||1,gp=+i.glassPrice||0;return `<div class="rc-it"><div class="rc-n">${E(i.name)}</div><div class="rc-row"><span>${q} × ${num(i.price)}</span><span>${num((+i.price||0)*q)}</span></div>${gp&&i.glass&&i.glass!=='none'?`<div class="rc-row rc-ind"><span>+ ${E(glassLabel(i.glass))}</span><span>${num(gp)}</span></div>`:''}${+i.hiIndexPrice?`<div class="rc-row rc-ind"><span>+ Index ${E(({i156:'1.56',i161:'1.61',i167:'1.67',i174:'1.74'})[i.hiIndex]||'')}</span><span>${num(i.hiIndexPrice)}</span></div>`:''}${i.rx&&(i.rx.r||i.rx.l)?`<div class="rc-ind">Rx R ${E([(i.rx.r||{}).sph||'-',(i.rx.r||{}).cyl||'-',(i.rx.r||{}).axis||'-'].join('/'))} L ${E([(i.rx.l||{}).sph||'-',(i.rx.l||{}).cyl||'-',(i.rx.l||{}).axis||'-'].join('/'))}${i.rx.pd?' PD '+E(i.rx.pd):''}</div>`:''}${(i.accessories||[]).map(a=>`<div class="rc-row rc-ind"><span>+ ${E(a.name)} × ${a.qty}</span><span>${num(a.total)}</span></div>`).join('')}${i.color?`<div class="rc-ind">Color: ${E(typeof i.color==='object'&&i.color?(i.color.name||i.color.code||''):i.color)}</div>`:''}</div>`;}).join('');
   const sub=+o.subtotal||(o.items||[]).reduce((s,i)=>s+(+i.total||0),0),disc=+o.promoDiscount||0,isOrder=o.posMode==='order';
   let pay='';
   if(isOrder){const a=paid(o);pay=`<div class="rc-row"><span>Advance (${E(meth(o))})</span><span>${num(a)}</span></div><div class="rc-row rc-b"><span>DUE ON PICKUP</span><span>${num(Math.max(0,o.total-a))}</span></div>`;}
