@@ -3534,8 +3534,50 @@ function lensSVG(top,bot,size){
   +'<path d="M410 748C470 785 560 818 650 836C700 846 780 858 850 852" fill="none" stroke="'+mx(rim,'#ffffff',.25)+'" stroke-opacity=".5" stroke-width="4" transform="translate(0 -9)"/></svg>';
 }
 window.lensSVG=lensSVG;
+/* ── Auto lens tint: recolour only the marked lens area of the main photo ── */
+function lcKey(u){let h=5381;for(let i=0;i<u.length;i++)h=((h*33)^u.charCodeAt(i))>>>0;return 'k'+h.toString(36);}
+function lcMasks(p){try{return JSON.parse((window._prodEdits&&window._prodEdits[p.id]&&window._prodEdits[p.id].lensMask)||p.lensMask||'{}');}catch(e){return {};}}
+function lcPath(ctx,pts,w,h){
+  const P=pts.map(q=>[q[0]*w,q[1]*h]),n=P.length,mid=i=>[(P[i][0]+P[(i+1)%n][0])/2,(P[i][1]+P[(i+1)%n][1])/2];
+  const s=mid(n-1);ctx.moveTo(s[0],s[1]);
+  for(let i=0;i<n;i++){const m=mid(i);ctx.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1]);}
+  ctx.closePath();
+}
+const _lcImgs={};
+function lcLoad(src){
+  return _lcImgs[src]||(_lcImgs[src]=new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>{delete _lcImgs[src];no();};
+    im.src=/^https?:/.test(src)?src+(src.includes('?')?'&':'?')+'lc=1':src;}));
+}
+function lcTint(cv,im,polys,it){
+  const w=cv.width=im.naturalWidth,h=cv.height=im.naturalHeight,x=cv.getContext('2d');
+  x.drawImage(im,0,0);
+  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=rgb(it.top),B=rgb(it.bot||it.top);
+  polys.forEach(pts=>{
+    const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');
+    mx.filter='blur('+Math.max(1,w/900)+'px)';mx.beginPath();lcPath(mx,pts,w,h);mx.fill();
+    const src=x.getImageData(0,0,w,h),d=src.data,a=mx.getImageData(0,0,w,h).data;
+    const ys=pts.map(q=>q[1]*h),y0=Math.min(...ys),dy=Math.max(...ys)-y0||1;
+    let sum=0,n=0;for(let i=0;i<d.length;i+=4)if(a[i+3]>200){sum+=.3*d[i]+.59*d[i+1]+.11*d[i+2];n++;}
+    const avg=sum/(n||1);
+    for(let i=0;i<d.length;i+=4){
+      const al=a[i+3]/255;if(!al)continue;
+      const L=.3*d[i]+.59*d[i+1]+.11*d[i+2],t=Math.min(1,Math.max(0,(Math.floor(i/4/w)-y0)/dy));
+      const shade=Math.min(1.2,Math.max(.75,1+(L-avg)/300)),shine=Math.max(0,L-avg-30)*.6;
+      for(let c=0;c<3;c++){const col=A[c]+(B[c]-A[c])*t,v=Math.min(255,col*shade+shine);d[i+c]+=(v-d[i+c])*al*.92;}
+    }
+    x.putImageData(src,0,0);
+  });
+}
+function lcPaint(it){
+  const cv=document.querySelector('#lc-stage canvas[data-src]');if(!cv)return;
+  const p=ST.cur.product||{},raw=cv.dataset.src,polys=lcMasks(p)[lcKey(raw)];
+  lcLoad(window.cldUrl?window.cldUrl(raw,1000):raw).then(im=>lcTint(cv,im,polys,it)).catch(()=>{
+    cv.outerHTML='<img class="lc-photo" src="'+raw+'" alt="">';});
+}
 function lcPrevHTML(it){
-  const p=ST.cur.product||{},pv=(p.lensPreviews||{})[it.id];
+  const p=ST.cur.product||{},sc0=ST.cur.selColor,main=(sc0&&sc0.images&&sc0.images[0])||(p.images&&p.images[0])||'';
+  if(main&&lcMasks(p)[lcKey(main)])return '<canvas class="lc-photo" data-src="'+escHtml(main)+'"></canvas>';
+  const pv=(p.lensPreviews||{})[it.id];
   const CU=(u,w)=>(window.cldUrl?window.cldUrl(u,w):u);
   if(pv)return '<img class="lc-photo" src="'+CU(pv,1000)+'" alt="'+escHtml(p.name||'')+' — '+escHtml(it.name)+'">';
   const sc=ST.cur.selColor,img=(sc&&sc.images&&sc.images[0])||(p.images&&p.images[0])||'';
@@ -3549,6 +3591,7 @@ function lcRender(){
   row.innerHTML=LC[m].items.map(it=>{const on=it.id===cur.id,z=innerWidth>=600?(on?120:104):(on?104:92);return '<button class="lc-sw'+(on?' on':'')+'" style="flex:0 0 '+(z+12)+'px" onclick="lcPick(\''+it.id+'\')">'+lensSVG(it.top,it.bot,z)+'<span>'+it.name.replace(/^(Gradient|Classic|Fashion) /,'')+'</span></button>';}).join('');
   const onb=row.querySelector('.lc-sw.on');if(onb){const rr=row.getBoundingClientRect(),br=onb.getBoundingClientRect();row.scrollTo({left:row.scrollLeft+(br.left-rr.left)-(rr.width-br.width)/2,behavior:'smooth'});}
   document.getElementById('lc-stage').innerHTML=lcPrevHTML(cur);
+  lcPaint(cur);
   document.getElementById('lc-desc').innerHTML='<svg class="is"><use href="#ic-check"/></svg><span>'+LC[cur.mode].desc+'</span>';
 }
 function csPage(){
@@ -6469,24 +6512,50 @@ window.delColorVar=function(id,i){
 };
 
 // ── Admin: per-product photos for the Custom Colour Lens page (15 slots: Classic / Fashion / Gradient) ──
+const _lcSeen={};window._lcProd=id=>_lcSeen[id];
 function lensPrevBlock(p){
-  const cur=(window._prodEdits[p.id]&&window._prodEdits[p.id].lensPreviews)||p.lensPreviews||{};
-  const n=Object.keys(cur).filter(k=>cur[k]).length;
-  const slot=it=>{
-    const u=cur[it.id];
-    return `<div style="width:84px;text-align:center">
-      <div style="position:relative;width:84px;height:58px;border:1px dashed var(--border);border-radius:6px;background:var(--bg);overflow:hidden;display:grid;place-items:center">
-        ${u?`<img src="${cldUrl(u,160)}" style="width:100%;height:100%;object-fit:contain"><button onclick="delLensPrev('${p.id}','${it.id}')" style="position:absolute;top:2px;right:2px;background:rgba(220,38,38,.9);border:none;border-radius:50%;width:16px;height:16px;color:#fff;cursor:pointer;font-size:10px;line-height:1">×</button>`
-        :`<label style="cursor:pointer;font-size:.58rem;color:var(--blue);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%;justify-content:center">${lensSVG(it.top,it.bot,26)}আপলোড<input type="file" accept="image/*" onchange="addLensPrev('${p.id}','${it.id}',this.files)" style="display:none"></label>`}
-      </div>
-      <div style="font-size:.58rem;color:var(--gray);margin-top:2px;line-height:1.2">${it.name}</div></div>`;
-  };
+  _lcSeen[p.id]=p;
+  const ed=(window._prodEdits[p.id])||{},cvs=ed.colorVariants||p.colorVariants||[];
+  const imgs=[...new Set([((ed.images||p.images)||[])[0],...cvs.map(c=>c.images&&c.images[0])].filter(Boolean))];
+  const masks=lcMasks(p);
   return `<details style="margin:8px 0;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--white)">
-    <summary style="cursor:pointer;font-size:.7rem;font-weight:700;color:var(--navy)">কাস্টম লেন্স কালার প্রিভিউ ছবি (${n}/15)</summary>
-    <div style="font-size:.6rem;color:var(--gray2);margin:4px 0 6px">প্রতিটা রঙের জন্য এই ফ্রেমের সেই রঙের লেন্সসহ ছবি দিন। ছবি না দিলে ফ্রেমের মূল ছবির পাশে লেন্সের নমুনা দেখাবে।</div>
-    ${Object.keys(LC).map(m=>`<div style="font-size:.64rem;font-weight:800;color:var(--navy);margin:6px 0 4px">${LC[m].label}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${LC[m].items.map(slot).join('')}</div>`).join('')}
+    <summary style="cursor:pointer;font-size:.7rem;font-weight:700;color:var(--navy)">লেন্স কালার প্রিভিউ (লেন্সের জায়গা মার্ক করুন)</summary>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${imgs.map(u=>`<button type="button" data-u="${escHtml(u)}" onclick="lcMarkOpen('${p.id}',this.dataset.u)" style="width:96px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:4px;cursor:pointer;font-size:.62rem;font-weight:700;color:var(--blue)"><img src="${cldUrl(u,200)}" style="width:100%;height:60px;object-fit:contain">${masks[lcKey(u)]?'✓ মার্ক করা':'মার্ক করুন'}</button>`).join('')||'আগে মেইন ছবি দিন'}</div>
   </details>`;
 }
+window.lcMarkOpen=function(id,url){
+  const p=(window._lcProd&&window._lcProd(id))||{id:id};
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:12px;text-align:center';
+  const btn=(k,t)=>`<button type="button" data-k="${k}" style="padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:700">${t}</button>`;
+  box.innerHTML=`<p style="font-size:.85rem;margin:4px 0 8px">একটা লেন্সের কিনারা ঘিরে ১০–১৫টা ট্যাপ দিন, তারপর "পরের লেন্স" চাপুন। দুই আঙুলে জুম করতে পারবেন।</p><canvas style="max-width:100%;border:1px solid #cbd5e1"></canvas><div>${btn('undo','আগের ধাপ')}${btn('next','পরের লেন্স')}${btn('save','সেভ')}${btn('clear','মার্ক মুছুন')}${btn('close','বন্ধ')}</div>`;
+  document.body.appendChild(box);
+  const cv=box.querySelector('canvas'),x=cv.getContext('2d');
+  let im=null,polys=[[]];
+  const draw=()=>{
+    if(!im)return;x.drawImage(im,0,0);
+    const w=cv.width,h=cv.height,r=Math.max(3,w/220);
+    polys.forEach(P=>{
+      if(P.length>2){x.beginPath();lcPath(x,P,w,h);x.fillStyle='rgba(236,72,153,.4)';x.fill();}
+      x.fillStyle='#2563eb';P.forEach(q=>{x.beginPath();x.arc(q[0]*w,q[1]*h,r,0,7);x.fill();});
+    });
+  };
+  lcLoad(window.cldUrl?window.cldUrl(url,1000):url).then(i=>{im=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;draw();}).catch(()=>showToast('ছবি লোড হয়নি','warn'));
+  cv.onclick=e=>{if(!im)return;const r=cv.getBoundingClientRect();polys[polys.length-1].push([+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]);draw();};
+  box.onclick=e=>{
+    const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+    const last=polys[polys.length-1];
+    if(k==='undo'){if(last.length)last.pop();else if(polys.length>1)polys.pop();draw();return;}
+    if(k==='next'){if(last.length>2){polys.push([]);draw();}return;}
+    if(k==='close'){box.remove();return;}
+    const good=polys.filter(P=>P.length>2);
+    if(k==='save'&&!good.length){showToast('আগে লেন্স মার্ক করুন','warn');return;}
+    const all=lcMasks(p);
+    if(k==='save')all[lcKey(url)]=good;else delete all[lcKey(url)];
+    window.stageProdEdit(id,'lensMask',JSON.stringify(all));
+    box.remove();showToast('হয়ে গেছে — এবার প্রোডাক্ট সেভ করুন');
+  };
+};
 window.addLensPrev=async function(id,key,files){
   const p=ST.products.find(x=>x.id===id);if(!p||!files||!files[0])return;
   const base=Object.assign({},(window._prodEdits[id]&&window._prodEdits[id].lensPreviews)||p.lensPreviews||{});
