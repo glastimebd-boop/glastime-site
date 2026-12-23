@@ -3575,7 +3575,7 @@ function lcPaint(it){
     cv.outerHTML='<img class="lc-photo" src="'+raw+'" alt="">';});
 }
 function lcPrevHTML(it){
-  const p=ST.cur.product||{},sc0=ST.cur.selColor,main=(sc0&&sc0.images&&sc0.images[0])||(p.images&&p.images[0])||'';
+  const p=ST.cur.product||{},sc0=ST.cur.selColor,v0=(p.colorVariants||[]).find(c=>c.images&&c.images[0]),main=(sc0&&sc0.images&&sc0.images[0])||(v0&&v0.images[0])||(p.images&&p.images[0])||'';
   if(main&&lcMasks(p)[lcKey(main)])return '<canvas class="lc-photo" data-src="'+escHtml(main)+'"></canvas>';
   const pv=(p.lensPreviews||{})[it.id];
   const CU=(u,w)=>(window.cldUrl?window.cldUrl(u,w):u);
@@ -6513,14 +6513,46 @@ window.delColorVar=function(id,i){
 
 // ── Admin: per-product photos for the Custom Colour Lens page (15 slots: Classic / Fashion / Gradient) ──
 const _lcSeen={};window._lcProd=id=>_lcSeen[id];
+/* one tap → select the lens by colour, then take its outline (lenses are convex) */
+function lcAuto(data,w,h,sx,sy,tol){
+  const seen=new Uint8Array(w*h),st=[sy*w+sx],o=(sy*w+sx)*4,R=data[o],G=data[o+1],B=data[o+2],pts=[];
+  seen[st[0]]=1;let n=0;
+  while(st.length){
+    const i=st.pop(),x=i%w,y=(i-x)/w;n++;
+    let edge=false;
+    for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1]){
+      if(j<0){edge=true;continue;}
+      const k=j*4;
+      if(Math.abs(data[k]-R)+Math.abs(data[k+1]-G)+Math.abs(data[k+2]-B)>tol*3){edge=true;continue;}
+      if(!seen[j]){seen[j]=1;st.push(j);}
+    }
+    if(edge)pts.push([x,y]);
+  }
+  if(n<50||n>w*h*.4)return null;
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const half=L=>{const H=[];for(const p of L){while(H.length>1&&cr(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p);}H.pop();return H;};
+  const hull=half(pts).concat(half(pts.slice().reverse())),out=[];
+  hull.forEach((a,i)=>{const b=hull[(i+1)%hull.length],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));
+    for(let t=0;t<m;t++)out.push([+((a[0]+(b[0]-a[0])*t/m)/w).toFixed(4),+((a[1]+(b[1]-a[1])*t/m)/h).toFixed(4)]);});
+  return out;
+}
+window.lcDelOld=function(id){
+  window.stageProdEdit(id,'lensPreviews',{});
+  showToast('পুরোনো ছবি সরানো হবে — এবার প্রোডাক্ট সেভ করুন');
+};
 function lensPrevBlock(p){
   _lcSeen[p.id]=p;
   const ed=(window._prodEdits[p.id])||{},cvs=ed.colorVariants||p.colorVariants||[];
-  const imgs=[...new Set([((ed.images||p.images)||[])[0],...cvs.map(c=>c.images&&c.images[0])].filter(Boolean))];
+  const vars=cvs.filter(c=>c.images&&c.images[0]),names={};
+  vars.forEach(c=>{const u=c.images[0];names[u]=names[u]?names[u]+', '+(c.name||''):(c.name||'');});
+  const imgs=vars.length?Object.keys(names):[((ed.images||p.images)||[])[0]].filter(Boolean);
   const masks=lcMasks(p);
+  const old=Object.values(ed.lensPreviews||p.lensPreviews||{}).filter(Boolean);
   return `<details style="margin:8px 0;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--white)">
     <summary style="cursor:pointer;font-size:.7rem;font-weight:700;color:var(--navy)">লেন্স কালার প্রিভিউ (লেন্সের জায়গা মার্ক করুন)</summary>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${imgs.map(u=>`<button type="button" data-u="${escHtml(u)}" onclick="lcMarkOpen('${p.id}',this.dataset.u)" style="width:96px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:4px;cursor:pointer;font-size:.62rem;font-weight:700;color:var(--blue)"><img src="${cldUrl(u,200)}" style="width:100%;height:60px;object-fit:contain">${masks[lcKey(u)]?'✓ মার্ক করা':'মার্ক করুন'}</button>`).join('')||'আগে মেইন ছবি দিন'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${imgs.map(u=>`<button type="button" data-u="${escHtml(u)}" onclick="lcMarkOpen('${p.id}',this.dataset.u)" style="width:96px;border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:4px;cursor:pointer;font-size:.62rem;font-weight:700;color:var(--blue)"><img src="${cldUrl(u,200)}" style="width:100%;height:60px;object-fit:contain">${names[u]?escHtml(names[u])+'<br>':''}${masks[lcKey(u)]?'✓ মার্ক করা':'মার্ক করুন'}</button>`).join('')||'আগে মেইন ছবি দিন'}</div>
+    ${old.length?`<div style="margin-top:8px;font-size:.62rem;color:var(--gray)">আগে আপলোড করা প্রিভিউ ছবি (${old.length})</div><div style="display:flex;flex-wrap:wrap;gap:4px">${old.map(u=>`<img src="${cldUrl(u,120)}" style="width:56px;height:40px;object-fit:contain">`).join('')}</div><button type="button" onclick="lcDelOld('${p.id}');this.parentNode.querySelectorAll('img[style*=&quot;56px&quot;]').forEach(i=>i.remove());this.remove()" style="margin-top:4px;padding:6px 10px;border:none;border-radius:6px;background:var(--reds);color:#dc2626;font-weight:700;font-size:.64rem;cursor:pointer">সব পুরোনো ছবি মুছুন</button>`:''}
   </details>`;
 }
 window.lcMarkOpen=function(id,url){
@@ -6528,10 +6560,10 @@ window.lcMarkOpen=function(id,url){
   const box=document.createElement('div');
   box.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:12px;text-align:center';
   const btn=(k,t)=>`<button type="button" data-k="${k}" style="padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:700">${t}</button>`;
-  box.innerHTML=`<p style="font-size:.85rem;margin:4px 0 8px">একটা লেন্সের কিনারা ঘিরে ১০–১৫টা ট্যাপ দিন, তারপর "পরের লেন্স" চাপুন। দুই আঙুলে জুম করতে পারবেন।</p><canvas style="max-width:100%;border:1px solid #cbd5e1"></canvas><div>${btn('undo','আগের ধাপ')}${btn('next','পরের লেন্স')}${btn('save','সেভ')}${btn('clear','মার্ক মুছুন')}${btn('close','বন্ধ')}</div>`;
+  box.innerHTML=`<p style="font-size:.85rem;margin:4px 0 8px">লেন্সের মাঝখানে <b>একবার ট্যাপ</b> করুন, তারপর অন্য লেন্সে। কম রং ধরলে "বেশি ধরো", বাইরে ছড়ালে "কম ধরো"। অটো না হলে "হাতে মার্ক" চাপুন।</p><div style="overflow:auto;max-height:60vh;border:1px solid #cbd5e1"><canvas style="width:100%;display:block"></canvas></div><div>${btn('zin','জুম +')}${btn('zout','জুম −')}${btn('more','বেশি ধরো')}${btn('less','কম ধরো')}${btn('mode','হাতে মার্ক')}${btn('next','পরের লেন্স')}${btn('undo','আগের ধাপ')}${btn('save','সেভ')}${btn('clear','মার্ক মুছুন')}${btn('close','বন্ধ')}</div>`;
   document.body.appendChild(box);
   const cv=box.querySelector('canvas'),x=cv.getContext('2d');
-  let im=null,polys=[[]];
+  let im=null,polys=[[]],pix=null,manual=false,tol=22,zoom=1,last0=null;
   const draw=()=>{
     if(!im)return;x.drawImage(im,0,0);
     const w=cv.width,h=cv.height,r=Math.max(3,w/220);
@@ -6540,15 +6572,28 @@ window.lcMarkOpen=function(id,url){
       x.fillStyle='#2563eb';P.forEach(q=>{x.beginPath();x.arc(q[0]*w,q[1]*h,r,0,7);x.fill();});
     });
   };
-  lcLoad(window.cldUrl?window.cldUrl(url,1000):url).then(i=>{im=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;draw();}).catch(()=>showToast('ছবি লোড হয়নি','warn'));
-  cv.onclick=e=>{if(!im)return;const r=cv.getBoundingClientRect();polys[polys.length-1].push([+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]);draw();};
+  lcLoad(window.cldUrl?window.cldUrl(url,1000):url).then(i=>{im=i;cv.width=i.naturalWidth;cv.height=i.naturalHeight;x.drawImage(i,0,0);pix=x.getImageData(0,0,cv.width,cv.height).data;draw();}).catch(()=>showToast('ছবি লোড হয়নি','warn'));
+  const auto=(q)=>{
+    const P=lcAuto(pix,cv.width,cv.height,Math.min(cv.width-1,Math.floor(q[0]*cv.width)),Math.min(cv.height-1,Math.floor(q[1]*cv.height)),tol);
+    if(!P){showToast('ধরা যায়নি — লেন্সের মাঝে আবার ট্যাপ দিন বা হাতে মার্ক করুন','warn');return false;}
+    polys=polys.filter(k=>k.length);polys.push(P);draw();return true;
+  };
+  cv.onclick=e=>{if(!pix)return;const r=cv.getBoundingClientRect(),q=[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)];
+    if(manual){polys[polys.length-1].push(q);draw();return;}
+    if(auto(q))last0=q;};
   box.onclick=e=>{
     const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+    if(k==='zin'||k==='zout'){zoom=Math.min(5,Math.max(1,zoom+(k==='zin'?1:-1)));cv.style.width=zoom*100+'%';return;}
+    if(k==='mode'){manual=!manual;e.target.textContent=manual?'অটো মার্ক':'হাতে মার্ক';if(polys[polys.length-1].length)polys.push([]);last0=null;return;}
+    if((k==='more'||k==='less')&&last0){tol=Math.max(4,tol+(k==='more'?8:-8));const keep=polys.pop();if(!auto(last0)){polys.push(keep);draw();}return;}
+    if(k==='undo'&&!manual){polys.pop();if(!polys.length)polys=[[]];last0=null;draw();return;}
+    if(k==='clear'){polys=[[]];last0=null;}
     const last=polys[polys.length-1];
     if(k==='undo'){if(last.length)last.pop();else if(polys.length>1)polys.pop();draw();return;}
     if(k==='next'){if(last.length>2){polys.push([]);draw();}return;}
     if(k==='close'){box.remove();return;}
     const good=polys.filter(P=>P.length>2);
+    if(k==='clear')draw();
     if(k==='save'&&!good.length){showToast('আগে লেন্স মার্ক করুন','warn');return;}
     const all=lcMasks(p);
     if(k==='save')all[lcKey(url)]=good;else delete all[lcKey(url)];
