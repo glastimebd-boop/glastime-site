@@ -1538,6 +1538,45 @@ html.gt-lock,html.gt-lock body{overflow:hidden!important;overscroll-behavior:non
 .ord-save:hover{background:var(--blue3);border-color:var(--blue);}
 .ord-scan{width:100%;padding:10px;background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:10px;font-family:var(--ff);font-size:.8rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s;}
 .ord-scan:hover{background:var(--blue3);}
+
+/* ── Track Order (new) ── */
+.tk-wrap{padding:16px;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+.tk-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.tk-h{margin:0 0 4px;font-size:.9rem;color:var(--navy);font-weight:800}
+.tk-s{margin:0 0 12px;font-size:.76rem;color:var(--gray)}
+.tk-form{display:flex;flex-direction:column;gap:10px}
+.tk-btn{width:100%}
+.tk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tk-oid{font-weight:800;font-size:1rem;color:var(--navy)}
+.tk-pill{font-weight:800;font-size:.72rem;padding:5px 12px;border-radius:99px}
+.tk-meta{font-size:.72rem;color:var(--gray);margin-top:4px}
+.tk-eta{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:14px;padding:14px 16px;margin-top:12px}
+.tk-eta.ok{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.tk-eta small{display:block;font-size:.66rem;letter-spacing:.12em;opacity:.85;font-weight:700}.tk-eta b{font-size:1rem}
+.tk-cancel{margin-top:12px;background:#fef2f2;color:#b91c1c;border-radius:12px;padding:12px;font-size:.8rem;font-weight:600}
+.tk-grid{display:block}
+.tk-tl{margin-top:8px}
+.tk-st{display:grid;grid-template-columns:28px 1fr auto;gap:10px;position:relative;padding-bottom:18px}
+.tk-st:not(:last-child):before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#d5dbe8}
+.tk-st.done:not(:last-child):before{background:#2563eb}
+.tk-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e9edf5}
+.tk-st.done .tk-dot{background:#2563eb}
+.tk-st.cur .tk-dot{background:#fff;border:2px solid #2563eb}
+.tk-st.cur .tk-dot i{width:10px;height:10px;border-radius:50%;background:#2563eb;display:block;box-shadow:0 0 0 5px rgba(37,99,235,.18)}
+.tk-tx b{display:block;font-size:.86rem;color:var(--navy)}.tk-tx span{font-size:.74rem;color:var(--gray)}
+.tk-st.todo .tk-tx b{color:#98a1b3}
+.tk-st time{font-size:.68rem;color:var(--gray);text-align:right;max-width:110px}
+.tk-cour{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tk-cour span{display:block;font-size:.72rem;color:var(--gray)}.tk-cour b{font-size:.9rem;color:var(--navy)}
+.tk-link{border:1.5px solid #2563eb;background:#fff;color:#2563eb;border-radius:10px;padding:8px 14px;font-weight:700;font-size:.74rem;cursor:pointer;font-family:var(--ff)}
+.tk-sum{display:flex;justify-content:space-between;font-size:.8rem;padding:4px 0;color:var(--navy)}
+.tk-sum.t{font-weight:800;border-top:1px dashed var(--border);margin-top:8px;padding-top:10px}
+.tk-sum.due{font-weight:900;font-size:.95rem}.tk-sum.paid{color:#15803d;font-weight:800}
+@media(min-width:980px){
+  .tk-wrap{max-width:1040px}
+  .tk-form{flex-direction:row}.tk-form .fi{flex:1}.tk-btn{width:auto;white-space:nowrap}
+  .tk-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+}
 .wa-order-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;box-sizing:border-box;background:#25D366;border:none;color:#fff;padding:14px 20px;border-radius:12px;font-family:var(--ff);font-weight:700;font-size:.88rem;text-decoration:none;cursor:pointer;box-shadow:0 8px 18px -8px rgba(18,140,126,.55);transition:background .15s,transform .15s;}
 .wa-order-btn:hover{background:#1ebe5b;}.wa-order-btn:active{transform:scale(.98);}
 .wa-order-btn .is{color:#fff;width:20px;height:20px;}
@@ -2153,6 +2192,69 @@ body.gt-fsm-lock{width:100%;}
 .pdm-cap.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
 .pdm-msg{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);text-align:center;background:rgba(0,0,0,.75);padding:16px;border-radius:12px;font-size:.84rem;line-height:1.6}
 @media(min-width:980px){.pdm-wrap{max-width:720px}}
+
+/* ── DESKTOP HOME POLISH (≥980px) ── */
+@media(min-width:980px){
+  #ms .hero{height:460px;}
+  #ms .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,12,24,.62) 0%,rgba(6,12,24,.18) 55%,rgba(6,12,24,0) 100%);pointer-events:none;z-index:1;}
+  #ms .hero-txt{left:56px;bottom:64px;max-width:640px;}
+  #ms .hero-title{font-size:3.3rem;max-width:640px;margin:10px 0 20px;}
+  #ms .hero-eyebrow{font-size:.7rem;}
+  #ms .hero-btn{font-size:.92rem;padding:13px 14px 13px 26px;}
+  #catTiles{padding:34px 44px 8px;}
+  #catTiles .sec-h,#brandSec .sec-h{margin-bottom:18px;}
+  #catTiles .sec-h h2,#brandSec .sec-h h2,#brandSec h2{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;}
+  #catRow{gap:18px;flex-wrap:wrap;overflow:visible;}
+  .cat-tile{flex:0 0 150px;}
+  .cat-tile i{height:116px;border-radius:18px;border:1.5px solid #e6eaf1;transition:transform .25s,box-shadow .25s,border-color .25s,background .25s;}
+  .cat-tile i svg{width:44px;height:44px;}
+  .cat-tile:hover i{transform:translateY(-4px);box-shadow:0 12px 26px rgba(15,23,42,.12);border-color:var(--gold,#c9a14a);background:#fff;}
+  .cat-tile span{font-size:.84rem;margin-top:2px;}
+  #ms #svcStrip{margin-left:284px;margin-right:44px;margin-top:30px;padding:10px 8px;border-radius:16px;}
+  #svcStrip .svc{padding:12px 20px;}
+  #svcStrip .svc b{font-size:.84rem;}#svcStrip .svc small{font-size:.72rem;}
+  #brandSec{padding:34px 44px 30px;}
+  .brand-row{gap:18px;flex-wrap:wrap;overflow:visible;}
+  .brand-tile{flex:0 0 132px;}
+  .brand-tile:hover{transform:translateY(-3px);}
+  .home-cat-sec{padding:34px 44px 14px;}
+  .home-cat-sec .sh{margin-bottom:18px;}
+  .home-cat-sec .sh h2{font-size:1.4rem;}
+  .home-cat-row{gap:18px;padding:4px 2px 16px;}
+  .home-cat-row .pc{flex:0 0 calc((100% - 72px)/5);min-width:190px;border-radius:16px;}
+  #ms footer{margin-top:0;}
+}
+@media(min-width:1440px){
+  #catTiles,#brandSec{padding-left:52px;padding-right:52px;}
+  .home-cat-sec{padding-left:52px;padding-right:52px;}
+  #ms #svcStrip{margin-left:312px;margin-right:52px;}
+  #ms .hero{height:500px;}#ms .hero-title{font-size:3.7rem;}
+  #ms .hero-txt{left:64px;}
+}
+
+/* ── DESKTOP PRODUCT PAGE POLISH (≥980px) ── */
+.pm-crumb,.pm-assure,.pm-brandtag{display:none;}
+@media(min-width:980px){
+  .pm-body{background:#fff;border:1px solid #e6eaf1;border-radius:20px;padding:30px 32px 32px;box-shadow:0 10px 30px rgba(15,23,42,.05);}
+  .pm-crumb{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--gray);margin-bottom:14px;flex-wrap:wrap;}
+  .pm-crumb a{cursor:pointer;color:var(--gray);}.pm-crumb a:hover{color:var(--blue);}
+  .pm-crumb svg{width:11px;height:11px;opacity:.6;}
+  .pm-crumb b{font-weight:600;color:var(--navy);}
+  .pm-brandtag{display:block;font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;}
+  .pm-name{font-size:1.9rem;line-height:1.2;letter-spacing:-.02em;margin-bottom:6px;}
+  .pm-price{font-size:2rem;margin:14px 0 18px;padding-bottom:18px;border-bottom:1px solid #eef1f6;}
+  .pm-body .bcnf{height:54px;font-size:1rem;border-radius:14px;box-shadow:0 10px 22px rgba(37,99,235,.25);}
+  .pm-assure{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+  .pm-assure>div{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e6eaf1;border-radius:12px;background:#fafbfd;}
+  .pm-assure svg{width:22px;height:22px;color:var(--blue);flex:0 0 22px;}
+  .pm-assure b{display:block;font-size:.74rem;color:var(--navy);}
+  .pm-assure small{display:block;font-size:.66rem;color:var(--gray);margin-top:1px;}
+  .pm-body .pm-fm-d{margin-top:26px;padding-top:22px;border-top:1px solid #eef1f6;}
+  .pm-about-card{margin-top:22px;padding:22px 24px;background:#fff;border:1px solid #e6eaf1;border-radius:16px;}
+  .pm-about-card h4{font-size:1.05rem;}
+  .pm-gallery .pm-main,.pm-gallery img.pm-i{border-radius:20px;}
+  .pm-rev-sec{padding-top:12px;}
+}
 </style>
 
 <script>
@@ -2614,7 +2716,7 @@ window.quickAddCart=function(pid){
     return;
   }
   const effPrice=p.discountPrice||p.price;const item={id:'C'+(Date.now()+'').slice(-6),productId:pid,name:p.name,category:p.category||null,subCategory:p.subCategory||null,image:p.images?.[0]||'',price:effPrice,glassType:'',glass:'none',color:null,variant:p.variants?.[0]||null,colorVariant:p.colorVariants?.[0]||null,glassPrice:0,qty:1,isAccessory:true,total:effPrice};
-  ST.cart.push(item);updateCartBadge();showToast('Added to Cart!','ok');
+  ST.cart.push(item);pxTrack('AddToCart',{content_name:item.name||'',currency:'BDT'});updateCartBadge();showToast('Added to Cart!','ok');
 };
 
 // LIGHTBOX
@@ -2840,7 +2942,7 @@ function productReviewsHTML(p){
       <div class="pm-rev-body">
         <div class="pm-rev-stars">${ratingStarsSVG(r.stars||r.rating||5,13,'#f59e0b')}</div>
         <div class="pm-rev-name">${r.name||'Customer'}</div>
-        <div class="pm-rev-msg">${r.message||r.text||''}</div>
+        <div class="pm-rev-msg">${escHtml(r.message||r.text||'')}</div>
       </div>
     </div>`).join('')}</div>`
     :`<div style="font-size:.78rem;color:var(--gray);padding:6px 0">No reviews yet. Be the first to write one!</div>`;
@@ -2914,6 +3016,8 @@ function renderPM(p){
       </div></div>
       <div class="pm-body">
         <!-- Name & Price -->
+        <nav class="pm-crumb" aria-label="Breadcrumb"><a onclick="goHome()">Home</a><svg class="is"><use href="#ic-chevron-right"/></svg><span>${escHtml(((ST.categories||[]).find(c=>c.key===p.category)||{}).label||'Shop')}</span><svg class="is"><use href="#ic-chevron-right"/></svg><b>${escHtml(p.name)}</b></nav>
+        ${p.brand?`<div class="pm-brandtag">${escHtml(p.brand)}</div>`:''}
         <h2 class="pm-name">${p.name}</h2>
         ${pmRatingHTML(p)}
         <p class="pm-desc">${p.description||''}</p>
@@ -2960,6 +3064,11 @@ function renderPM(p){
         ${giftBoxHTML(p)}
         <!-- Continue button -->
         <button class="bcnf" onclick="${!isFrameLens?'skipToAddrFromPM()':'proceedModal()'}">Continue <svg class="is"><use href="#ic-chevron-right"/></svg></button>
+        <div class="pm-assure">
+          <div><svg class="is"><use href="#ic-delivery"/></svg><span><b>Fast Shipping</b><small>Delivery within 2-4 days</small></span></div>
+          <div><svg class="is"><use href="#ic-lock"/></svg><span><b>Secure Payment</b><small>100% secure payment</small></span></div>
+          <div><svg class="is"><use href="#ic-shield"/></svg><span><b>100% Genuine</b><small>Original products</small></span></div>
+        </div>
 
         <!-- Frame Measurements — desktop only (right column); mobile copy is in .pm-trust -->
         ${(()=>{const m=frameMeasurementsHTML(p);return m?`<div class="pm-fm-d">${m}</div>`:'';})()}
@@ -3168,7 +3277,9 @@ window.dpExit=function(){
   updateInnerNav();
   navPop();
 };
-function setDP(h){const d=document.getElementById('dp');d.innerHTML=h;d.scrollTop=0;d.classList.toggle('hasbar',h.indexOf('class="dpbar"')>-1);}
+function setDP(h){const d=document.getElementById('dp');d.innerHTML=h;d.scrollTop=0;d.classList.toggle('hasbar',h.indexOf('class="dpbar"')>-1);
+  /* back from advance-payment: restore typed address */
+  const cc=window._checkoutCache;if(cc){[['an','man','name'],['aph','maph','phone'],['aad','maad','addr'],['adi','madi','dist']].forEach(([a1,b1,k])=>{[a1,b1].forEach(id=>{const e=d.querySelector('#'+id);if(e&&!e.value&&cc[k])e.value=cc[k];});});}}
 /* ── Lens flow helpers: progress dots, running total bar, review ── */
 function dpProg(key){
   const t=ST.cur.glassType;
@@ -3857,6 +3968,7 @@ window.placeMultiOrd=async function(grand,advancePayment){
     const fbId=await window.saveOrderResilient(ord);
     if(fbId)ord.fbId=fbId;
   }
+  pxTrack('Purchase',{value:+ord.total||0,currency:'BDT'});window._checkoutCache=null;
   const snap=ST.cart.length;
   ST.cart=[];updateCartBadge();
   const waLink=buildOrderWhatsAppLink(ord.id,name,phone);
@@ -3898,6 +4010,7 @@ window.addOrderToCart=function(tot){
   }else{
     ST.cart.push(item);
   }
+  pxTrack('AddToCart',{content_name:item.name||'',currency:'BDT'});
   updateCartBadge();
   showToast(o._fromCart?'Updated in Cart!':'Saved to Cart!','ok');
   // go back to product page or home
@@ -3928,6 +4041,7 @@ window.placeOrd=async function(tot,advancePayment){
     const fbId=await window.saveOrderResilient(ord);
     if(fbId)ord.fbId=fbId;
   }
+  pxTrack('Purchase',{value:+ord.total||0,currency:'BDT'});window._checkoutCache=null;
   if(o._fromCart){ST.cart=ST.cart.filter(x=>x.id!==o._fromCart);}
   updateCartBadge();
   const waLink=buildOrderWhatsAppLink(ord.id,name,phone);
@@ -3942,6 +4056,15 @@ window.changeCartQty=function(id,d){
   item.total=item.price*item.qty;
   renderCartPage();
 };
+/* ── Facebook Pixel (admin setting pixelId; no-op when empty) ── */
+window.pxInit=function(){
+  const id=((ST.settings&&ST.settings.pixelId)||'').replace(/[^0-9]/g,'');
+  if(!id||window._pxId===id)return;
+  window._pxId=id;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  try{fbq('init',id);fbq('track','PageView');}catch(e){}
+};
+window.pxTrack=function(ev,data){try{if(window._pxId&&window.fbq)fbq('track',ev,data||{});}catch(e){}};
 function updateCartBadge(){
   const n=ST.cart.length;
   document.querySelectorAll('.js-cart-badge').forEach(b=>{
@@ -4042,91 +4165,76 @@ window.closeTrackOrder=function(){
 function renderTrackPage(){
   document.getElementById('trackpg').innerHTML=`
   <div class="ahdr">
-    <button style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:5px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.76rem" onclick="closeTrackOrder()"><svg class="is"><use href="#ic-arrow-left"/></svg> Back</button>
+    <button style="background:rgba(255,255,255,.12);border:none;color:#fff;padding:5px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.76rem" onclick="closeTrackOrder()"><svg class="is"><use href="#ic-arrow-left"/></svg></button>
     <span style="font-size:.92rem;margin-left:7px;font-weight:700"><svg class="is" style="display:inline;vertical-align:middle;margin-right:4px"><use href="#ic-package"/></svg> Track Order</span>
   </div>
-  <div style="padding:16px;max-width:500px;margin:0 auto;width:100%">
-    <div style="background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);padding:16px;margin-bottom:16px">
-      <p style="font-weight:800;font-size:.88rem;color:var(--navy);margin-bottom:4px">Find Your Order</p>
-      <p style="font-size:.74rem;color:var(--gray);margin-bottom:12px">Enter the mobile number you used to place the order</p>
-      <div class="af2"><label>Mobile Number</label><input class="fi" id="track-phone" placeholder="01XXXXXXXXX" type="tel"></div>
-      <button class="bcnf" onclick="doTrackOrder()"><svg class="is"><use href="#ic-search"/></svg> Search Orders</button>
+  <div class="tk-wrap">
+    <div class="tk-card">
+      <h4 class="tk-h">Find your order</h4>
+      <p class="tk-s">Enter your order number and mobile number. No login needed.</p>
+      <div class="tk-form">
+        <input class="fi" id="track-oid" placeholder="Order number, e.g. GT-261226-0017" autocapitalize="characters" onkeydown="if(event.key==='Enter')doTrackOrder()">
+        <input class="fi" id="track-phone" placeholder="01XXXXXXXXX" type="tel" onkeydown="if(event.key==='Enter')doTrackOrder()">
+        <button class="bcnf tk-btn" onclick="doTrackOrder()"><svg class="is"><use href="#ic-search"/></svg> Track Order</button>
+      </div>
     </div>
     <div id="track-results"></div>
   </div>`;
 }
+const TK_STEPS=[
+  {k:'pending',t:'Order received',d:'We have received your order'},
+  {k:'processing',t:'Order processing',d:'Confirming, fitting lenses and packing'},
+  {k:'shipped',t:'Handed to courier',d:'The courier is on the way to you'},
+  {k:'delivered',t:'Delivered',d:'Your order has arrived'}
+];
+function trackCardHTML(o){
+  const E=escHtml,idx=TK_STEPS.findIndex(x=>x.k===o.status);
+  const cancelled=o.status==='cancelled';
+  const times=o.statusTimes||{};
+  const total=Number(o.total)||0,adv=o.advancePayment?(Number(o.advancePayment.amount)||0):0;
+    const pillCol=cancelled?['#fee2e2','#b91c1c','Cancelled']:
+    ({pending:['#fef3c7','#b45309','Pending'],processing:['#e0e7ff','#3730a3','Processing'],shipped:['#ede9fe','#6d28d9','Shipped'],delivered:['#dcfce7','#15803d','Delivered']})[o.status]||['#f1f5f9','#475569',E(o.status||'')];
+  let etaHTML='';
+  if(!cancelled&&o.status!=='delivered'){
+    const etaTxt=o.eta?E(o.eta):E((ST.settings&&ST.settings.etaText)||'Within 2-4 working days');
+    etaHTML=`<div class="tk-eta"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><div><small>Estimated delivery</small><b>${etaTxt}</b></div></div>`;
+  }else if(o.status==='delivered'){
+    etaHTML=`<div class="tk-eta ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><small>Delivered</small><b>${times.delivered?formatDateTime(times.delivered):'Thank you for shopping with us'}</b></div></div>`;
+  }
+  const steps=cancelled?'':TK_STEPS.map((st,i)=>{
+    const cls=i<idx||(o.status==='delivered'&&i===idx)?'done':i===idx?'cur':'todo';
+    const t=i===0?(times.pending||o.createdAt):times[st.k];
+    const ic=cls==='done'?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>':cls==='cur'?'<i></i>':'';
+    return `<div class="tk-st ${cls}"><div class="tk-dot">${ic}</div><div class="tk-tx"><b>${st.t}</b><span>${cls==='todo'?'':st.d}</span></div><time>${cls==='todo'||!t?'':formatDateTime(t)}</time></div>`;
+  }).join('');
+  const cour=(o.courier||o.consignmentId)?`<div class="tk-card"><div class="tk-cour"><div><span>Courier</span><b>${E(o.courier||'—')}${o.consignmentId?' · CN '+E(o.consignmentId):''}</b></div>${o.consignmentId?`<button class="tk-link" onclick="navigator.clipboard&&navigator.clipboard.writeText('${E(o.consignmentId)}');showToast('CN number copied','ok')">Copy CN</button>`:''}</div></div>`:'';
+  const wa=(ST.settings&&ST.settings.socialLinks&&ST.settings.socialLinks.whatsapp)?`<a class="wa-order-btn" style="max-width:none" href="${buildOrderWhatsAppLink(o.id,o.customerName||'',o.customerPhone||'')}" target="_blank" rel="noopener"><svg class="is"><use href="#ic-whatsapp"/></svg> Need help with this order?</a>`:'';
+  const sum=`<div class="tk-card"><h4 class="tk-h">Your order</h4>${orderDetailHTML(o)}</div>`;
+  return `<div class="tk-order">
+    <div class="tk-card"><div class="tk-top"><span class="tk-oid">#${E(o.id)}</span><span class="tk-pill" style="background:${pillCol[0]};color:${pillCol[1]}">${pillCol[2]}</span></div>
+      <div class="tk-meta">Ordered on ${formatDateTime(o.createdAt)}</div>${etaHTML}
+      ${cancelled?'<div class="tk-cancel">This order has been cancelled. If you have any questions, message us using the button below.</div>':''}</div>
+    <div class="tk-grid"><div>${steps?`<div class="tk-card"><h4 class="tk-h">Order status</h4><div class="tk-tl">${steps}</div></div>`:''}</div>
+    <div>${cour}${sum}${wa}</div></div></div>`;
+}
 window.doTrackOrder=async function(){
   const phone=document.getElementById('track-phone')?.value?.trim();
-  if(!phone){showToast('Please enter phone number','warn');return;}
+  const oidRaw=(document.getElementById('track-oid')?.value||'').trim().replace(/^#/,'').toUpperCase();
   const res=document.getElementById('track-results');
+  if(!phone){showToast('Enter your mobile number','warn');return;}
+  const msg=(t,sub)=>res.innerHTML=`<div class="tk-card" style="text-align:center;padding:26px 14px"><svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg><p style="margin-top:10px;font-size:.86rem;color:var(--navy);font-weight:700">${t}</p>${sub?`<p style="margin-top:4px;font-size:.76rem;color:var(--gray)">${sub}</p>`:''}</div>`;
+  const loggedIn=ST.user&&window.canonPhone&&window.canonPhone(ST.user.phone)===window.canonPhone(phone);
+  if(!oidRaw&&!loggedIn){msg('Enter your order number','You can find it (GT-…) in your order confirmation message or on the parcel sticker');return;}
   res.innerHTML='<div style="text-align:center;padding:30px;color:var(--gray);font-size:.84rem">Searching...</div>';
-  // সিকিউরিটি: আগে চেক করা হচ্ছে এই নাম্বারে কোনো অ্যাকাউন্ট আছে কিনা। অ্যাকাউন্ট না থাকলে
-  // সরাসরি অর্ডার দেখানো হবে না — অ্যাকাউন্ট খুলতে বলা হবে (Sign Up পেজে নাম্বারটা আগে থেকে বসানো থাকবে)।
-  // পুরো কাস্টমার লিস্ট টেনে না এনে সরাসরি এই একটা ফোন নাম্বারের ডকুমেন্ট খোঁজা হচ্ছে (প্রাইভেসি)।
-  const account=(window.getCustomerByPhoneFromFirebase?await window.getCustomerByPhoneFromFirebase(phone):null)
-    ||(ST.customers||[]).find(c=>c.phone===phone);
-  if(!account){
-    res.innerHTML=`<div style="text-align:center;padding:26px 14px;background:var(--white);border-radius:var(--r);border:1.5px solid var(--border)">
-      <svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg>
-      <p style="margin-top:10px;font-size:.84rem;color:var(--navy);font-weight:700">এই নাম্বারে কোনো অ্যাকাউন্ট খোলা নেই</p>
-      <p style="margin-top:4px;font-size:.76rem;color:var(--gray)">অর্ডার ট্র্যাক করতে হলে আগে একটা অ্যাকাউন্ট খুলে নিতে হবে</p>
-      <button class="bcnf" style="margin-top:14px" onclick="window._trackToSignupPhone='${phone.replace(/'/g,"\\'")}';showAuth('signup');setTimeout(()=>{const el=document.getElementById('sph');if(el)el.value=window._trackToSignupPhone;},50);">অ্যাকাউন্ট খুলুন</button>
-    </div>`;
-    return;
-  }
-  // অ্যাকাউন্ট আছে, কিন্তু এই ব্রাউজারে লগইন করা না থাকলে (বা অন্য অ্যাকাউন্টে লগইন করা থাকলে)
-  // অর্ডার দেখানো হবে না — শুধু লগইন করা অবস্থায়ই নিজের অর্ডার দেখা যাবে (প্রাইভেসি সুরক্ষা)।
-  const isOwnAccountLoggedIn=ST.user&&window.canonPhone&&window.canonPhone(ST.user.phone)===window.canonPhone(phone);
-  if(!isOwnAccountLoggedIn){
-    res.innerHTML=`<div style="text-align:center;padding:26px 14px;background:var(--white);border-radius:var(--r);border:1.5px solid var(--border)">
-      <svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg>
-      <p style="margin-top:10px;font-size:.84rem;color:var(--navy);font-weight:700">এই নাম্বারে অ্যাকাউন্ট আছে — লগইন করুন</p>
-      <p style="margin-top:4px;font-size:.76rem;color:var(--gray)">অর্ডার দেখতে হলে আগে এই নাম্বারের অ্যাকাউন্টে লগইন করতে হবে</p>
-      <button class="bcnf" style="margin-top:14px" onclick="showAuth('login');setTimeout(()=>{const el=document.getElementById('lph');if(el)el.value='${phone.replace(/'/g,"\\'")}';},50);">লগইন করুন</button>
-    </div>`;
-    return;
-  }
   let orders=[];
-  if(window.loadOrdersByPhoneFromFirebase){
-    orders=await window.loadOrdersByPhoneFromFirebase(phone);
-  } else if(window.loadOrdersFromFirebase){
-    const norm=s=>(s||'').toString().replace(/\D/g,'');
-    const allOrders=await window.loadOrdersFromFirebase();
-    orders=allOrders.filter(o=>norm(o.customerPhone)===norm(phone));
-  } else {
-    const norm=s=>(s||'').toString().replace(/\D/g,'');
-    orders=(ST.orders||[]).filter(o=>norm(o.customerPhone)===norm(phone));
-  }
-  if(!orders.length){res.innerHTML=`<div style="text-align:center;padding:30px;color:var(--gray);font-size:.84rem"><svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg><p style="margin-top:10px">No orders found for this number</p></div>`;return;}
+  try{
+    if(window.loadOrdersByPhoneFromFirebase)orders=await window.loadOrdersByPhoneFromFirebase(phone);
+    else{const n=x=>(x||'').toString().replace(/[^0-9]/g,'');orders=(ST.orders||[]).filter(o=>n(o.customerPhone)===n(phone));}
+  }catch(e){orders=[];}
+  if(oidRaw)orders=orders.filter(o=>String(o.id||'').toUpperCase()===oidRaw);
+  if(!orders.length){msg('No order found','Please check your order number and mobile number. Still stuck? Message us on WhatsApp.');return;}
   orders.sort((a,b)=>(toJSDate(b.createdAt)?.getTime()||0)-(toJSDate(a.createdAt)?.getTime()||0));
-  const stColors={pending:'#d97706',processing:'#0A0A0A',shipped:'#7c3aed',delivered:'#16A34A'};
-  const stBg={pending:'#fef9ee',processing:'#E7E9EC',shipped:'#f3e8ff',delivered:'#DCFCE7'};
-  const stLabel={pending:'Pending',processing:'Processing',shipped:'Shipped',delivered:'Delivered'};
-  const stSteps=['pending','processing','shipped','delivered'];
-  res.innerHTML=orders.map(o=>{
-    const stepIdx=stSteps.indexOf(o.status);
-    return`<div style="background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);padding:14px;margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">
-        <span style="font-size:.72rem;font-weight:800;background:var(--blue3);color:var(--blue);padding:3px 10px;border-radius:50px">#${o.id}</span>
-        <span style="font-size:.72rem;font-weight:800;background:${stBg[o.status]||'#f0f0f0'};color:${stColors[o.status]||'#666'};padding:3px 10px;border-radius:50px">${stLabel[o.status]||o.status}</span>
-        <span style="font-size:.66rem;color:var(--gray)">${formatDateTime(o.createdAt)}</span>
-      </div>
-      <!-- Progress Bar -->
-      <div style="margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-          ${stSteps.map((s,i)=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1">
-            <div style="width:24px;height:24px;border-radius:50%;background:${i<=stepIdx?'var(--blue)':'var(--bg2)'};color:${i<=stepIdx?'#fff':'var(--gray2)'};display:grid;place-items:center;font-size:.6rem;font-weight:800;margin-bottom:3px">${i<=stepIdx?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':i+1}</div>
-            <div style="font-size:.55rem;color:${i<=stepIdx?'var(--blue)':'var(--gray2)'};font-weight:700;text-align:center">${s==='pending'?'Pending':s==='processing'?'Process':s==='shipped'?'Shipped':'Done'}</div>
-          </div>`).join('')}
-        </div>
-        <div style="height:3px;background:var(--bg2);border-radius:2px;margin:0 12px;position:relative">
-          <div style="height:100%;background:var(--blue);border-radius:2px;width:${stepIdx===0?'0%':stepIdx===1?'33%':stepIdx===2?'66%':'100%'};transition:width .5s"></div>
-        </div>
-      </div>
-      <div style="margin-top:6px">${orderDetailHTML(o)}</div>
-      <div style="text-align:right;font-size:.84rem;font-weight:900;color:var(--blue);margin-top:6px">Total: ৳${o.total?.toLocaleString()}</div>
-    </div>`;
-  }).join('');
+  res.innerHTML=orders.map(trackCardHTML).join('');
 };
 window.proceedCartToOrder=function(){
   if(!ST.cart.length){showToast('Cart is empty','warn');return;}
@@ -5082,6 +5190,7 @@ function renderOrdersList(){
           <option ${o.status==='processing'?'selected':''} value="processing">Processing</option>
           <option ${o.status==='shipped'?'selected':''} value="shipped">Shipped</option>
           <option ${o.status==='delivered'?'selected':''} value="delivered">Delivered</option>
+          <option ${o.status==='cancelled'?'selected':''} value="cancelled">Cancelled</option>
         </select>
       </div>
       <div class="aoh-row2">
@@ -5114,6 +5223,9 @@ function renderOrdersList(){
       <div class="aofl"><label>Phone</label><input class="aoi" value="${o.customerPhone||''}" onblur="updOrd('${o.id}','customerPhone',this.value)"></div>
       <div class="aofl aofl2"><label>Address</label><input class="aoi" value="${(o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):'')}" onblur="updOrd('${o.id}','address',this.value)"></div>
       <div class="aofl"><label>Total (৳)</label><input class="aoi" type="number" value="${o.total||0}" onblur="updOrd('${o.id}','total',+this.value)"></div>
+      <div class="aofl"><label>কুরিয়ার</label><select class="aoi" onchange="updOrd('${o.id}','courier',this.value)"><option value="">— বাছুন —</option>${['Steadfast','Pathao','RedX','eCourier','Paperfly','Sundarban','Other'].map(c=>`<option ${o.courier===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="aofl"><label>কনসাইনমেন্ট (CN) নম্বর</label><input class="aoi" value="${(o.consignmentId||'').replace(/"/g,'&quot;')}" onblur="updOrd('${o.id}','consignmentId',this.value.trim())"></div>
+      <div class="aofl"><label>আনুমানিক ডেলিভারি (ক্রেতা দেখবে)</label><input class="aoi" placeholder="যেমন ২৯ ডিসেম্বর" value="${(o.eta||'').replace(/"/g,'&quot;')}" onblur="updOrd('${o.id}','eta',this.value.trim())"></div>
     </div>
     ${orderDetailHTML(o,true)}
     </div>
@@ -5541,7 +5653,7 @@ function stickerHTML(o){
     <div class="glass"><div><div class="cap">PHONE</div><div class="ph">${E(o.customerPhone||'-')}</div></div><div class="circ"><i>${STK_ICON.p}</i></div></div>
     <div class="glass"><div><div class="cap">ADDRESS</div><div class="ad" style="font-size:${adSize}px">${E(addr||'-')}</div></div><div class="circ"><i>${STK_ICON.m}</i></div></div>
     ${money}
-    <div class="ft${money?'':' push'}"><div class="oid">ORDER ID<b>${E(o.id)}</b></div><div class="fr"><i>${STK_ICON.w}</i>সাবধানে ধরুন</div></div>
+    <div class="ft${money?'':' push'}"><div class="oid">ORDER ID<b>${E(o.id)}</b>${(o.courier||o.consignmentId)?`<span style="display:block;margin-top:3px;font-size:9px;letter-spacing:.1em;color:#93B4F7;font-weight:800">${E((o.courier||'').toUpperCase())}${o.consignmentId?' · CN '+E(o.consignmentId):''}</span>`:''}</div><div class="fr"><i>${STK_ICON.w}</i>সাবধানে ধরুন</div></div>
   </div>`;
 }
 // 9 stickers per A4 page (3×3, each 55×90 mm — same size as the Thank You card).
@@ -5623,12 +5735,12 @@ table{border-collapse:collapse;}
   </div>
   <div class="po-cust">
     <div class="po-cust-col">
-      <div><b>নাম:</b> ${o.customerName||'-'}</div>
-      <div><b>ফোন:</b> ${o.customerPhone||'-'}</div>
+      <div><b>নাম:</b> ${escHtml(o.customerName||'-')}</div>
+      <div><b>ফোন:</b> ${escHtml(o.customerPhone||'-')}</div>
     </div>
     <div class="po-cust-div"></div>
     <div class="po-cust-col">
-      <div><b>ঠিকানা:</b> ${((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-'}</div>
+      <div><b>ঠিকানা:</b> ${escHtml(((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-')}</div>
     </div>
   </div>
   ${bodyHTML}
@@ -5686,9 +5798,9 @@ window.printBulkOrderSheets=function(){
         <div class="sc-oid">Order ID: <b>${o.id}</b><br>${formatDateTime(o.createdAt)}</div>
       </div>
       <div class="sc-cust">
-        <div class="sc-cust-col"><div><b>নাম:</b> ${o.customerName||'-'}</div><div><b>ফোন:</b> ${o.customerPhone||'-'}</div></div>
+        <div class="sc-cust-col"><div><b>নাম:</b> ${escHtml(o.customerName||'-')}</div><div><b>ফোন:</b> ${escHtml(o.customerPhone||'-')}</div></div>
         <div class="sc-cust-div"></div>
-        <div class="sc-cust-col"><div><b>ঠিকানা:</b> ${((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-'}</div></div>
+        <div class="sc-cust-col"><div><b>ঠিকানা:</b> ${escHtml(((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-')}</div></div>
       </div>
       ${bodyHTML}
       ${printAdvancePaymentHTML(o)}
@@ -5756,6 +5868,8 @@ window.updOrd=async function(id,f,v){
   const prev=o[f];
   o[f]=v;
   if(f==='status'){
+    o.statusTimes=Object.assign({},o.statusTimes||{});o.statusTimes[v]=Date.now();
+    if(o.fbId&&window.updateOrderInFirebase)window.updateOrderInFirebase(o.fbId,'statusTimes',o.statusTimes);
     // Delivered = the courier has now collected any remaining balance in cash, so the order is
     // fully settled either way — but the ORIGINAL bKash/Nagad advance amount is never changed
     // (that would misreport how much actually went through bKash/Nagad vs cash). Instead we just
@@ -7554,7 +7668,7 @@ function updateDashboard(){
     const recent=ST.orders.slice(0,5);
     const stCol={pending:'#f59e0b',processing:'#3b82f6',shipped:'#8b5cf6',delivered:'#22c55e'};
     el('dash-recent').innerHTML=recent.length?recent.map(o=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
-      <div><div style="font-size:.74rem;font-weight:700">${o.customerName||'—'}</div><div style="font-size:.65rem;color:var(--gray)">#${o.id} · ${o.product?.name||'Multi'}</div></div>
+      <div><div style="font-size:.74rem;font-weight:700">${escHtml(o.customerName||'—')}</div><div style="font-size:.65rem;color:var(--gray)">#${o.id} · ${o.product?.name||'Multi'}</div></div>
       <div style="text-align:right"><div style="font-size:.76rem;font-weight:700;color:var(--blue)">৳${(o.total||0).toLocaleString()}</div><div style="font-size:.62rem;color:${stCol[o.status]||'#888'};font-weight:600">${o.status}</div></div>
     </div>`).join(''):'<div style="font-size:.72rem;color:var(--gray);text-align:center;padding:12px">কোনো অর্ডার নেই</div>';
   }
@@ -7710,9 +7824,9 @@ function laAdminReviews(){
     <div style="background:var(--white);border-radius:var(--r2);padding:10px 12px;box-shadow:var(--sh0);display:flex;gap:10px;align-items:flex-start">
       ${r.image?`<img src="${r.image}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0">`:'<div style="width:40px;height:40px;border-radius:50%;background:var(--blue3);flex-shrink:0;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>'}
       <div style="flex:1;min-width:0">
-        <div style="font-weight:700;font-size:.78rem">${r.name}</div>
+        <div style="font-weight:700;font-size:.78rem">${escHtml(r.name||'')}</div>
         <div style="font-size:.7rem;color:var(--gray);margin-bottom:3px">${'<svg width="10" height="10" viewBox="0 0 24 24" fill="#f59e0b" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'.repeat(r.stars||5)}</div>
-        <div style="font-size:.75rem;color:var(--black)">${r.message}</div>
+        <div style="font-size:.75rem;color:var(--black)">${escHtml(r.message||'')}</div>
       </div>
       <button onclick="delReview('${r.id}')" style="background:var(--reds);border:none;color:var(--red);width:26px;height:26px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg>
@@ -8247,6 +8361,7 @@ function laSettings(){
   const sant=document.getElementById('sant');if(sant)sant.value=s.announcementText||'';
   const sl=s.socialLinks||{};
   const fT=document.getElementById('sftag');if(fT)fT.value=s.footerTagline||'';
+  const pxE=document.getElementById('spxid');if(pxE)pxE.value=s.pixelId||'';
   const fA=document.getElementById('sfaddr');if(fA)fA.value=s.address||'';
   const fE=document.getElementById('sfemail');if(fE)fE.value=s.email||'';
   laSocialLinksAdmin();
@@ -8264,6 +8379,7 @@ window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getEle
   if(dc)ST.settings.discountCode=dc.value.trim().toUpperCase()||'GLASTIME10';
   if(dp2)ST.settings.discountPercent=+dp2.value||10;
   const fT=document.getElementById('sftag');if(fT)ST.settings.footerTagline=fT.value.trim();
+  const pxE=document.getElementById('spxid');if(pxE){ST.settings.pixelId=pxE.value.replace(/[^0-9]/g,'');pxInit();}
   const fA=document.getElementById('sfaddr');if(fA)ST.settings.address=fA.value.trim();
   const fE=document.getElementById('sfemail');if(fE)ST.settings.email=fE.value.trim();
   ST.settings.socialLinks=ST.settings.socialLinks||{};
@@ -8615,7 +8731,7 @@ async function laPrebooks(){
           <button onclick="delPrebook('${pb.fbId}')" style="background:var(--reds);border:none;color:var(--red);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Delete"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
         </div>
       </div>
-      <div class="acrm">${pb.customerPhone||'—'} — ${pb.productName||'প্রোডাক্ট'} ${done?'<span style="color:var(--green);font-weight:700">· যোগাযোগ করা হয়েছে</span>':'<span style="color:var(--gold2);font-weight:700">· অপেক্ষমান</span>'}</div>
+      <div class="acrm">${escHtml(pb.customerPhone||'—')} — ${escHtml(pb.productName||'প্রোডাক্ট')} ${done?'<span style="color:var(--green);font-weight:700">· যোগাযোগ করা হয়েছে</span>':'<span style="color:var(--gold2);font-weight:700">· অপেক্ষমান</span>'}</div>
     </div>`;
   }).join('');
 }
@@ -8667,7 +8783,7 @@ window.openCustomerDetail=async function(id){
   title.textContent=cu.name;
   body.innerHTML=`
     <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px">
-      <div style="font-weight:800;font-size:1rem;color:var(--navy)">${cu.name}</div>
+      <div style="font-weight:800;font-size:1rem;color:var(--navy)">${escHtml(cu.name||'')}</div>
       <div style="font-size:.8rem;color:var(--gray);margin-top:2px">${cu.phone}</div>
       <div style="font-size:.7rem;color:var(--gray2);margin-top:4px">যোগদান: ${formatDateOnly(cu.createdAt)}</div>
     </div>
@@ -9046,7 +9162,7 @@ window.pdUse=function(){
   pdClose();showToast('PD '+m.total+' mm বসানো হয়েছে');
 };
 })();
-window.showToast=function(msg,type='ok'){const t=document.createElement('div');const cls={ok:'tok',warn:'twn',err:'terr'}[type]||'tok';t.className=`toast ${cls}`;t.innerHTML=`<svg class="ix"><use href="#ic-${type==='ok'?'check':'alert'}"/></svg> ${msg}`;document.body.appendChild(t);setTimeout(()=>t.style.opacity='1',10);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),320);},2400);};
+window.showToast=function(msg,type='ok'){const t=document.createElement('div');const cls={ok:'tok',warn:'twn',err:'terr'}[type]||'tok';t.className=`toast ${cls}`;t.innerHTML=`<svg class="ix"><use href="#ic-${type==='ok'?'check':'alert'}"/></svg> ${String(msg).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}`;document.body.appendChild(t);setTimeout(()=>t.style.opacity='1',10);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),320);},2400);};
 window.swAdminTab=function(tab,btn){document.querySelectorAll('.asec2').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.atb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('as'+tab).classList.add('on');btn.classList.add('on');if(tab==='ord'){laOrders();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value=ST._orderSearchQuery||'';}else{ST._expandedOrderIds=new Set();const hs=document.getElementById('admin-hdr-search');if(hs)hs.value='';}if(tab==='cust')laCustomers();if(tab==='pos'&&window.posOpen)posOpen();if(tab==='pbk')laPrebooks();if(tab==='ban'){laBanners();laLogoAdmin();laLightLogoAdmin();laMenuBgAdmin();}if(tab==='brand')laBrands();if(tab==='cat')laCategories();if(tab==='dash')updateDashboard();if(tab==='rev')laAdminReviews();if(tab==='intro')laIntroVideoAdmin();if(tab==='ftrinfo')laFooterInfoAdmin();};
 // ── হেডারের (ডেস্কটপ) সার্চ বার — Orders পেজের পুরনো সার্চ বক্সের কাজটাই করে, যে ট্যাবেই থাকুন
 // না কেন সরাসরি Orders ট্যাবে নিয়ে গিয়ে ফোন নাম্বার/অর্ডার আইডি দিয়ে সার্চ করে দেয়।
@@ -9176,7 +9292,7 @@ window.openReviewPopup=function(id){
       <div style="font-weight:800;font-size:.95rem;color:var(--navy)">${r.name||'Customer'}</div>
       <div style="font-size:.72rem;color:var(--gray);margin-top:2px">${r.date?new Date(r.date).toLocaleDateString('bn-BD'):''}</div>
       <div style="margin:8px 0">${ratingStarsSVG(r.stars||r.rating||5,18,'#f59e0b')}</div>
-      ${(r.message||r.text)?`<p style="font-size:.85rem;color:var(--navy);line-height:1.7;text-align:left;margin-top:8px">${r.message||r.text}</p>`:''}
+      ${(r.message||r.text)?`<p style="font-size:.85rem;color:var(--navy);line-height:1.7;text-align:left;margin-top:8px">${escHtml(r.message||r.text)}</p>`:''}
       ${r.product?`<div style="margin-top:10px;font-size:.68rem;color:var(--blue);background:var(--blue3);display:inline-block;padding:2px 8px;border-radius:20px;font-weight:600">${r.product}</div>`:''}
     </div>`;
   ov.style.display='flex';
@@ -9314,7 +9430,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     // Load settings
     if(window.loadSettingsFromFirebase){
       const s=await window.loadSettingsFromFirebase();
-      if(s){delete s.adminPassword;Object.assign(ST.settings,s);applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderHero();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
+      if(s){delete s.adminPassword;Object.assign(ST.settings,s);pxInit();applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderHero();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
         // If the admin panel is already open (e.g. page was refreshed while inside it and the
         // Firebase session auto-restored), the settings/logo forms may have already been
         // populated from default values BEFORE this data arrived. Re-populate them now so
@@ -10346,6 +10462,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-pin"/></svg> Footer — Address &amp; Email</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">খালি রাখলে ফুটারে সেই লাইনটা দেখাবে না।</p>
+      <div class="sr2"><label>Facebook Pixel ID</label><input class="si" type="text" id="spxid" placeholder="যেমন 1234567890123456" style="width:220px"></div>
       <div class="sr2"><label>Tagline</label><input class="si" type="text" id="sftag" placeholder="Vision & Precision" style="width:220px"></div>
       <div class="sr2"><label>Address</label><input class="si" type="text" id="sfaddr" placeholder="দোকানের ঠিকানা লিখুন" style="width:220px"></div>
       <div class="sr2"><label>Email</label><input class="si" type="text" id="sfemail" placeholder="support@glastime.com" style="width:220px"></div>
