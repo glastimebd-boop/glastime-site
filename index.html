@@ -2211,7 +2211,6 @@ body.gt-fsm-lock{width:100%;}
   .cat-tile i svg{width:44px;height:44px;}
   .cat-tile:hover i{transform:translateY(-4px);box-shadow:0 12px 26px rgba(15,23,42,.12);border-color:var(--gold,#c9a14a);background:#fff;}
   .cat-tile span{font-size:.84rem;margin-top:2px;}
-  #ms #svcStrip{margin-left:284px;margin-right:44px;margin-top:30px;padding:10px 8px;border-radius:16px;}
   #svcStrip .svc{padding:12px 20px;}
   #svcStrip .svc b{font-size:.84rem;}#svcStrip .svc small{font-size:.72rem;}
   #brandSec{padding:34px 44px 30px;}
@@ -2228,7 +2227,6 @@ body.gt-fsm-lock{width:100%;}
 @media(min-width:1440px){
   #catTiles,#brandSec{padding-left:52px;padding-right:52px;}
   .home-cat-sec{padding-left:52px;padding-right:52px;}
-  #ms #svcStrip{margin-left:312px;margin-right:52px;}
   #ms .hero{height:500px;}#ms .hero-title{font-size:3.7rem;}
   #ms .hero-txt{left:64px;}
 }
@@ -2278,7 +2276,7 @@ body.gt-fsm-lock{width:100%;}
   #pm .pm-th{background:#f3f4f6;}
   #pm .pm-body{border:none;box-shadow:none;background:transparent;padding:6px 0 0;}
   #pm .pm-body .pm-fm-d{display:none;}
-  #pm .pm-assure{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+  #pm .pm-assure{grid-template-columns:repeat(2,1fr);}
   #pm .pm-trust{grid-area:fl;margin-top:18px;display:block;}
   #pm .pm-tabs{display:flex;gap:30px;border-bottom:1px solid #e3e7ee;margin-bottom:22px;position:sticky;top:0;background:var(--bg);z-index:6;padding-top:6px;}
   #pm .pm-tabs a{padding:14px 2px;font-weight:700;font-size:.95rem;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
@@ -2306,20 +2304,16 @@ body.gt-fsm-lock{width:100%;}
 
 /* ── HOME v2: catalogue look (≥980px) ── */
 @media(min-width:980px){
-  #ms #svcStrip{margin:0 0 0 240px;border-radius:0;background:#f3f4f6;padding:4px 40px;border-bottom:1px solid #e6e9ef;}
-  #ms #svcStrip .svc{color:var(--navy);justify-content:center;padding:16px 10px;}
-  #ms #svcStrip .svc small{color:var(--gray);}
-  #ms #svcStrip .svc svg{color:var(--blue);}
-  #ms #svcStrip .svc:hover{background:rgba(0,0,0,.04);}
   #catTiles,#brandSec{text-align:center;padding:48px 44px 12px;}
   #catTiles .sec-h,#brandSec .sec-h{flex-direction:column;align-items:center;gap:6px;margin-bottom:26px;}
   #catTiles .sec-h h2,#brandSec .sec-h h2{font-size:1.7rem;font-weight:800;}
   #catTiles .sec-h::after{content:"Browse our collections and find your style";font-size:.9rem;color:var(--gray);font-weight:500;}
   #brandSec .sec-h::after{content:"Shop from your favourite brands";font-size:.9rem;color:var(--gray);font-weight:500;}
-  #catRow,.brand-row{justify-content:center;}
+  #catRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,172px));justify-content:center;gap:18px;overflow:visible;}
+  .brand-row{justify-content:center;}
   #brandSec .brand-sec-title{font-size:1.7rem;font-weight:800;margin-bottom:26px;text-align:center;}
   #brandSec .brand-sec-title::after{content:'Shop from your favourite brands';display:block;font-size:.9rem;color:var(--gray);font-weight:500;margin-top:6px;}
-  .cat-tile{flex:0 0 172px;}
+  .cat-tile{width:100%;}
   .cat-tile i{height:150px;border-radius:20px;background:linear-gradient(160deg,#f6f7fa,#eceff5);}
   .cat-tile i svg{width:54px;height:54px;}
   .cat-tile span{font-size:.95rem;font-weight:700;margin-top:10px;}
@@ -2331,13 +2325,6 @@ body.gt-fsm-lock{width:100%;}
 }
 </style>
 
-<script>
-/* desktop: trust strip sits directly under the hero banner (mobile keeps it after the category tiles) */
-(function(){function place(){var st=document.getElementById('svcStrip'),h=document.getElementById('hero'),c=document.getElementById('catTiles');if(!st||!h||!c)return;
-  if(innerWidth>=980){if(st.previousElementSibling!==h)h.insertAdjacentElement('afterend',st);}
-  else if(st.previousElementSibling!==c){c.insertAdjacentElement('afterend',st);}}
-  window.addEventListener('resize',place);document.addEventListener('DOMContentLoaded',place);setTimeout(place,300);})();
-</script>
 <script>
 const ST={
   products:[],orders:[],customers:[],reviews:[],
@@ -3156,6 +3143,7 @@ function renderPM(p){
         <div class="pm-assure">
           <div><svg class="is"><use href="#ic-delivery"/></svg><span><b>Fast Shipping</b><small>Delivery within 2-4 days</small></span></div>
           <div><svg class="is"><use href="#ic-lock"/></svg><span><b>Secure Payment</b><small>100% secure payment</small></span></div>
+          <div><svg class="is"><use href="#ic-headset"/></svg><span><b>24/7 Support</b><small>Always here to help</small></span></div>
           <div><svg class="is"><use href="#ic-shield"/></svg><span><b>100% Genuine</b><small>Original products</small></span></div>
         </div>
 
@@ -8842,7 +8830,7 @@ window.delPrebook=async function(fbId){
   if(window.deletePrebookFromFirebase)await window.deletePrebookFromFirebase(fbId);
   laPrebooks();
 };
-async function laCustomers(){const c=document.getElementById('acl');if(!c)return;if(window.loadCustomersFromFirebase){const fbC=await window.loadCustomersFromFirebase();if(fbC.length>0)ST.customers=fbC;}if(!ST.customers.length){c.innerHTML='<div class="ae">No customer accounts yet</div>';return;}c.innerHTML=ST.customers.map(cu=>`<div class="accrd" style="cursor:pointer" onclick="openCustomerDetail('${cu.id}')"><div class="acrh"><span>${cu.name}</span><div style="display:flex;align-items:center;gap:6px"><span style="font-size:.68rem;color:var(--gray)">${formatDateOnly(cu.createdAt)!=='—'?formatDateOnly(cu.createdAt):new Date().toLocaleDateString()}</span><button onclick="event.stopPropagation();resetCustomerPassword('${cu.id}')" style="background:var(--blue3);border:none;color:var(--blue);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Reset Password"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></button><button onclick="event.stopPropagation();delCustomer('${cu.id}')" style="background:var(--reds);border:none;color:var(--red);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Delete Customer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></div><div class="acrm">${cu.phone} — অর্ডার ডিটেলস দেখতে চাপুন <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><polyline points="9 18 15 12 9 6"/></svg></div></div>`).join('');}
+async function laCustomers(){const c=document.getElementById('acl');if(!c)return;if(window.loadCustomersFromFirebase){const fbC=await window.loadCustomersFromFirebase();if(fbC.length>0)ST.customers=fbC;}if(!ST.customers.length){c.innerHTML='<div class="ae">No customer accounts yet</div>';return;}c.innerHTML=ST.customers.map(cu=>`<div class="accrd" style="cursor:pointer" onclick="openCustomerDetail('${cu.id}')"><div class="acrh"><span>${cu.name}</span><div style="display:flex;align-items:center;gap:6px"><span style="font-size:.68rem;color:var(--gray)">${formatDateOnly(cu.createdAt)!=='—'?formatDateOnly(cu.createdAt):new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</span><button onclick="event.stopPropagation();resetCustomerPassword('${cu.id}')" style="background:var(--blue3);border:none;color:var(--blue);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Reset Password"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></button><button onclick="event.stopPropagation();delCustomer('${cu.id}')" style="background:var(--reds);border:none;color:var(--red);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex-shrink:0" title="Delete Customer"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></div><div class="acrm">${cu.phone} — অর্ডার ডিটেলস দেখতে চাপুন <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><polyline points="9 18 15 12 9 6"/></svg></div></div>`).join('');}
 // Lets admin set a NEW password for a customer who forgot theirs — the old one is hashed and
 // unrecoverable by design, so this overwrites it rather than revealing anything.
 window.resetCustomerPassword=async function(id){
@@ -9293,11 +9281,11 @@ function toJSDate(v){
 function formatDateTime(v){
   const d=toJSDate(v);
   if(!d)return '—';
-  return d.toLocaleDateString('bn-BD')+', '+d.toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
 }
 function formatDateOnly(v){
   const d=toJSDate(v);
-  return d?d.toLocaleDateString('bn-BD'):'—';
+  return d?d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
 }
 // ── PASSWORD HASHING (customer accounts) ──
 async function hashPass(pw){
@@ -9388,7 +9376,7 @@ window.openReviewPopup=function(id){
         : `<div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--blue3),#dbeafe);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`
       }
       <div style="font-weight:800;font-size:.95rem;color:var(--navy)">${r.name||'Customer'}</div>
-      <div style="font-size:.72rem;color:var(--gray);margin-top:2px">${r.date?new Date(r.date).toLocaleDateString('bn-BD'):''}</div>
+      <div style="font-size:.72rem;color:var(--gray);margin-top:2px">${r.date?new Date(r.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):''}</div>
       <div style="margin:8px 0">${ratingStarsSVG(r.stars||r.rating||5,18,'#f59e0b')}</div>
       ${(r.message||r.text)?`<p style="font-size:.85rem;color:var(--navy);line-height:1.7;text-align:left;margin-top:8px">${escHtml(r.message||r.text)}</p>`:''}
       ${r.product?`<div style="margin-top:10px;font-size:.68rem;color:var(--blue);background:var(--blue3);display:inline-block;padding:2px 8px;border-radius:20px;font-weight:600">${r.product}</div>`:''}
@@ -9516,7 +9504,7 @@ function openProductFromURL(){
     const pid=params.get('p');
     if(pid&&ST.products.some(x=>x.id===pid)){
       window.openProd(pid);
-    }
+    }else if(!pid&&window.gtRestoreView){window.gtRestoreView();}
   }catch(e){}
 }
 window.addEventListener('DOMContentLoaded',()=>{
@@ -11296,5 +11284,38 @@ W.posOpen=()=>{
 })();
 </script>
 
+<script>
+/* ── Resume where the visitor left off (24 h) ──
+   The last view (product / category / cart / home scroll position) is stored in the visitor's own
+   browser the moment the tab is hidden or closed, and restored on the next visit. */
+(function(){
+  var K='gt_last_view',TTL=24*3600*1000;
+  function vis(id){var e=document.getElementById(id);return !!(e&&e.style.display==='flex');}
+  function snap(){try{
+    if((location.hash||'').indexOf('#admin')===0||(window.ST&&ST.adminLoggedIn))return;
+    var v={t:'home'};
+    if(vis('dp')||vis('pm')){if(ST.cur&&ST.cur.product&&ST.cur.product.id)v={t:'p',id:ST.cur.product.id};}
+    else if(vis('cartpg'))v={t:'cart'};
+    else{var ps=document.getElementById('ps');if(ps&&ps.offsetParent&&window._gtLastCat)v={t:'c',cat:window._gtLastCat[0],sub:window._gtLastCat[1]};}
+    v.y=Math.round(window.scrollY||0);v.at=Date.now();
+    localStorage.setItem(K,JSON.stringify(v));
+  }catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')snap();});
+  window.addEventListener('pagehide',snap);
+  window.gtRestoreView=function(){
+    if(window._gtRestored)return;window._gtRestored=true;
+    try{
+      if(location.hash||location.search.indexOf('p=')>-1)return;
+      var v=JSON.parse(localStorage.getItem(K)||'null');
+      if(!v||!v.at||Date.now()-v.at>TTL)return;
+      if(v.t==='p'&&ST.products.some(function(x){return x.id===v.id;})){window.openProd(v.id);}
+      else if(v.t==='cart'&&ST.cart&&ST.cart.length){window.openCart();}
+      else if(v.t==='c'&&(ST.categories||[]).some(function(c){return c.key===v.cat;})){window.filterCat(v.cat,v.sub||'all');setTimeout(function(){window.scrollTo(0,v.y||0);},500);}
+      else if(v.t==='home'&&v.y>200){setTimeout(function(){window.scrollTo({top:v.y,behavior:'auto'});},600);}
+    }catch(e){}
+  };
+  setTimeout(function(){var f=window.filterCat;if(f&&!f._gt){var w=function(c,s2){window._gtLastCat=(c==='all')?null:[c,s2];return f.apply(this,arguments);};w._gt=1;window.filterCat=w;}},0);
+})();
+</script>
 </body>
 </html>
