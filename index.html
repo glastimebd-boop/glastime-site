@@ -2323,6 +2323,44 @@ body.gt-fsm-lock{width:100%;}
   .pcg{background:#f3f4f6;}
   .pc .pcg img{mix-blend-mode:multiply;}
 }
+
+/* RX WHEEL */
+.rxw-tabs{display:flex;gap:6px;background:#F1F5F9;border-radius:12px;padding:4px;margin-bottom:10px}
+.rxw-tab{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font:700 .8rem var(--ff);color:#64748B;cursor:pointer}
+.rxw-tab.on{background:var(--navy);color:#fff}
+.rxw-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-bottom:10px}
+.rxw-chip{border:1.5px solid var(--border);border-radius:10px;padding:6px 4px;text-align:center;background:#fff}
+.rxw-chip small{display:block;font-size:.6rem;color:#94A3B8;font-weight:700;letter-spacing:.4px}
+.rxw-chip b{font-size:.88rem;color:var(--navy)}
+.rxw-chip.set{border-color:var(--blue);background:var(--blue3)}
+.rxw-wheels{display:flex;gap:8px;justify-content:center}
+.rxw-col{flex:1;max-width:150px;min-width:0;text-align:center}
+.rxw-col>label{display:block;font:700 .68rem var(--ff);color:#64748B;letter-spacing:.4px;margin-bottom:4px}
+.rxw-sg{display:flex;gap:4px;margin-bottom:5px;justify-content:center}
+.rxw-sg button{width:34px;height:26px;border:1.5px solid var(--border);background:#fff;border-radius:8px;font:800 .95rem var(--ff);color:#64748B;cursor:pointer;line-height:1}
+.rxw-sg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rxw-sg.ph{height:26px;margin-bottom:5px}
+.rxw-wrap{position:relative;height:220px;border-radius:12px;background:#F8FAFC;overflow:hidden}
+.rxw-wrap:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(#F8FAFC 0,rgba(248,250,252,0) 38%,rgba(248,250,252,0) 62%,#F8FAFC 100%)}
+.rxw-band{position:absolute;left:4px;right:4px;top:88px;height:44px;border-radius:10px;background:rgba(37,99,235,.1);border:1.5px solid var(--blue);pointer-events:none;z-index:1}
+.rxw-sc{height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-padding-top:88px;padding:88px 0;box-sizing:border-box;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rxw-sc::-webkit-scrollbar{display:none}
+.rxw-sc.dis{opacity:.35;pointer-events:none}
+.rxw-it{height:44px;line-height:44px;scroll-snap-align:start;font:600 1rem var(--ff);color:#94A3B8;cursor:pointer;user-select:none}
+.rxw-it.sel{color:var(--navy);font-weight:800;font-size:1.1rem}
+.rxw-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rxw-act button{flex:1;min-width:120px;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font:700 .78rem var(--ff);color:var(--navy);cursor:pointer}
+.rxw-act button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.rxw-snd{margin-left:auto;border:0;background:none;color:#64748B;font:600 .7rem var(--ff);cursor:pointer;display:flex;align-items:center;gap:4px}
+.rxw-top{display:flex;align-items:center;margin-bottom:6px}
+.rxw-note{margin-top:10px;font-size:.74rem;line-height:1.55;border-radius:8px;padding:8px 10px;display:none}
+.rxw-note.show{display:block}
+.rxw-note.w{background:#FFFBEB;color:#92400E;border-left:3px solid #F59E0B}
+.rxw-note.i{background:var(--blue3);color:var(--navy);border-left:3px solid var(--blue)}
+.rxw-pd{display:flex;gap:6px;align-items:center}
+.rxw-pd button{width:34px;height:34px;border:1.5px solid var(--border);background:#fff;border-radius:9px;font:800 1.1rem var(--ff);cursor:pointer;color:var(--navy)}
+.rxw-pd .rxi{width:90px;padding:8px}
+@media(min-width:900px){.rxw-col{max-width:190px}.rxw-it{font-size:1.05rem}}
 </style>
 
 <script>
@@ -3461,13 +3499,13 @@ function rxPage(){setDP(`${dpTop('rx')}
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     <span>সঠিক Lens Index সুপারিশ পেতে নিচে ম্যানুয়ালি পাওয়ার লিখুন।</span>
   </div>
-  <div class="rxcard"><h3 id="rx-form-title" style="font-weight:700">Eye Prescription</h3><div class="rxtw"><table class="rxt">
+  <div class="rxcard"><h3 id="rx-form-title" style="font-weight:700">Eye Prescription</h3><div id="rxw"></div><div style="display:none"><div><table class="rxt">
     <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr></thead>
     <tbody>
       <tr><td class="rxe">Right<small>OD/RE</small></td><td><input class="rxi" id="rs" placeholder="-1.50"></td><td><input class="rxi" id="rc" placeholder="-0.75"></td><td><input class="rxi" id="ra" placeholder="180"></td><td><input class="rxi" id="rd" placeholder="+1.00"></td></tr>
       <tr><td class="rxe">Left<small>OS/LE</small></td><td><input class="rxi" id="ls" placeholder="-1.00"></td><td><input class="rxi" id="lc" placeholder="-0.50"></td><td><input class="rxi" id="la" placeholder="170"></td><td><input class="rxi" id="ld" placeholder="+1.00"></td></tr>
     </tbody>
-  </table></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm" oninput="pdClr()"></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
+  </table></div></div><div class="pdr"><label>PD (Pupillary Distance)</label><div class="rxw-pd"><button type="button" onclick="rxwPd(-1)" aria-label="PD minus">&minus;</button><input class="rxi pdi" id="pd" placeholder="62 mm" oninput="pdClr()" inputmode="decimal"><button type="button" onclick="rxwPd(1)" aria-label="PD plus">+</button></div></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
   <button class="bcnf" onclick="svRx()">Next — Select Lens <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 </div>`);
   ST.cur.lensVariant='';
@@ -3479,6 +3517,7 @@ function rxPage(){setDP(`${dpTop('rx')}
     set('pd',R.pd);
     if(R.lensVariant){const rb=document.querySelector('input[name="lensvariant"][value="'+R.lensVariant+'"]');if(rb){rb.checked=true;switchLV(R.lensVariant);}}
   }
+  rxwInit();
   if(ST.cur._rxImageUrl){const im=document.getElementById('rxpi'),bx=document.getElementById('rxp');if(im&&bx){im.src=ST.cur._rxImageUrl;bx.style.display='block';}}
 }
 window.pdClr=function(){const e=document.getElementById('pd'),m=document.getElementById('pd-err');if(e)e.classList.remove('bad');if(m)m.classList.remove('show');};
@@ -3512,6 +3551,7 @@ window.switchLV=function(type){
   const titles={single:'Eye Prescription — Single Vision',moon:'Eye Prescription — Bifocal Moon',progressive:'Eye Prescription — Progressive'};
   const el=document.getElementById('rx-form-title');
   if(el){el.textContent=titles[type]||'Eye Prescription';}
+  if(window.rxwRender)rxwRender();
 };
 window.prvRx=async function(inp){
   const f=inp.files[0];if(!f)return;
@@ -3532,6 +3572,122 @@ window.prvRx=async function(inp){
     else{ST.cur._rxImageUrl=null;}
   }
 };
+
+/* ===== RX WHEEL PICKER ===== */
+(function(){
+const H=44;
+const S={eye:'r',snd:true,r:{},l:{}};
+const U=['sph','cyl','axis','add'];
+function mk(a,b,st){const o=[];for(let v=a;st>0?v<=b+1e-9:v>=b-1e-9;v+=st)o.push(Math.round(v*100)/100);return o;}
+const SPH=mk(8,-12,-.25),CYL=mk(6,-6,-.25),AX=mk(1,180,1),ADD=mk(.75,3.5,.25);
+const fmt=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2);
+const fv=n=>(n>0?'+':'')+n.toFixed(2);
+let ac=null;
+function tick(){
+  if(S.snd){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(600,t+.02);
+    g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.035);}catch(e){}}
+  try{if(navigator.vibrate)navigator.vibrate(6);}catch(e){}
+}
+function lv(){return ST.cur&&ST.cur.lensVariant||'';}
+function needAdd(){const v=lv();return v==='moon'||v==='progressive';}
+function writeInputs(){
+  ['r','l'].forEach(e=>{const d=S[e],pf=e==='r'?'r':'l';
+    const id={sph:pf+'s',cyl:pf+'c',axis:pf+'a',add:pf+'d'};
+    const set=(k,v)=>{const el=document.getElementById(id[k]);if(el)el.value=v;};
+    set('sph',d.sph==null?'':fv(d.sph));
+    set('cyl',d.cyl==null?'':fv(d.cyl));
+    set('axis',(d.cyl!=null&&d.cyl!==0&&d.axis!=null)?String(d.axis):'');
+    set('add',(needAdd()&&d.add!=null)?fv(d.add):'');
+  });
+}
+function load(){
+  const pn=v=>{const n=parseFloat(String(v==null?'':v).replace('−','-'));return isNaN(n)?null:n;};
+  [['r','rs','rc','ra','rd'],['l','ls','lc','la','ld']].forEach(a=>{
+    const d=S[a[0]]={};const g=i=>{const e=document.getElementById(a[i]);return e?e.value:''};
+    d.sph=pn(g(1));d.cyl=pn(g(2));d.axis=pn(g(3));d.add=pn(g(4));
+  });
+}
+function idx(list,v,def){const i=list.indexOf(v);if(i>=0)return i;if(v==null)return def;let b=0,bd=1e9;list.forEach((x,k)=>{const d=Math.abs(x-v);if(d<bd){bd=d;b=k}});return b;}
+function wheel(key,list,label,cur,defIdx,dis,lab){
+  const col=document.createElement('div');col.className='rxw-col';col.dataset.k=key;
+  let sg='<div class="rxw-sg ph"></div>';
+  if(key==='sph'||key==='cyl')sg='<div class="rxw-sg"><button type="button" data-s="-1" aria-label="Minus">&minus;</button><button type="button" data-s="1" aria-label="Plus">+</button></div>';
+  col.innerHTML='<label>'+label+'</label>'+sg+'<div class="rxw-wrap"><div class="rxw-band"></div><div class="rxw-sc'+(dis?' dis':'')+'" tabindex="0" role="listbox" aria-label="'+label+'"></div></div>';
+  const sc=col.querySelector('.rxw-sc');
+  sc.innerHTML=list.map((v,i)=>'<div class="rxw-it" data-i="'+i+'">'+lab(v)+'</div>').join('');
+  const start=idx(list,cur,defIdx);
+  let last=start,ready=false,tm=null;
+  const mark=i=>{[...sc.children].forEach((c,k)=>c.classList.toggle('sel',k===i));};
+  const signs=()=>{const v=list[last];col.querySelectorAll('.rxw-sg button').forEach(b=>b.classList.toggle('on',cur!=null&&(+b.dataset.s>0?v>0:v<0)));};
+  col._go=(i,smooth)=>{sc.scrollTo({top:i*H,behavior:smooth?'smooth':'auto'});};
+  sc.addEventListener('scroll',()=>{
+    const i=Math.max(0,Math.min(list.length-1,Math.round(sc.scrollTop/H)));
+    if(i!==last){last=i;mark(i);if(ready){tick();}}
+    clearTimeout(tm);tm=setTimeout(()=>{if(!ready)return;const i2=Math.max(0,Math.min(list.length-1,Math.round(sc.scrollTop/H)));cur=list[i2];S[S.eye][key]=cur;if(key==='cyl'&&cur===0)S[S.eye].axis=null;signs();after(key);},90);
+  },{passive:true});
+  sc.addEventListener('click',e=>{const t=e.target.closest('.rxw-it');if(t)col._go(+t.dataset.i,true);});
+  sc.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();col._go(Math.max(0,Math.min(list.length-1,last+(e.key==='ArrowDown'?1:-1))),true);}});
+  col.querySelectorAll('.rxw-sg button').forEach(b=>b.addEventListener('click',()=>{
+    const v=list[last];if(v===0){const t=list.indexOf(.25*(+b.dataset.s));if(t>=0)col._go(t,true);return;}
+    const t=list.indexOf(-v);if(t>=0)col._go(t,true);}));
+  mark(start);setTimeout(()=>{sc.scrollTop=start*H;setTimeout(()=>{ready=true;},120);signs();},0);
+  col._sc=sc;
+  return col;
+}
+function after(key){writeInputs();chips();notes();if(key==='cyl')render(true);}
+function chips(){
+  const el=document.getElementById('rxw-chips');if(!el)return;
+  const d=S[S.eye];
+  const c=(l,v,set)=>'<div class="rxw-chip'+(set?' set':'')+'"><small>'+l+'</small><b>'+v+'</b></div>';
+  let h=c('SPH',d.sph==null?'—':(d.sph===0?'Plano':fmt(d.sph)),d.sph!=null)+c('CYL',d.cyl==null?'—':(d.cyl===0?'Plano':fmt(d.cyl)),d.cyl!=null);
+  h+=c('AXIS',(d.cyl&&d.axis!=null)?d.axis+'°':'—',d.cyl&&d.axis!=null);
+  if(needAdd())h+=c('ADD',d.add==null?'—':fmt(d.add),d.add!=null);
+  el.innerHTML=h;
+}
+function eff(d){if(d.sph==null&&d.cyl==null)return null;const s=d.sph||0,c=d.cyl||0;return Math.max(Math.abs(s),Math.abs(s+c));}
+function notes(){
+  const w=document.getElementById('rxw-warn'),i=document.getElementById('rxw-idx');if(!w||!i)return;
+  const msgs=[];
+  ['r','l'].forEach(e=>{const d=S[e];if(d.cyl&&d.axis==null)msgs.push((e==='r'?'Right':'Left')+' eye: CYL আছে কিন্তু AXIS দেওয়া হয়নি — AXIS ঠিক করে নিন।');});
+  const a=S.r.sph,b=S.l.sph;if(a!=null&&b!=null&&Math.abs(a-b)>=3)msgs.push('দুই চোখের SPH-এ অনেক পার্থক্য ('+fmt(a)+' / '+fmt(b)+') — প্রেসক্রিপশনের সাথে আরেকবার মিলিয়ে নিন।');
+  w.className='rxw-note w'+(msgs.length?' show':'');w.innerHTML=msgs.join('<br>');
+  const ev=[eff(S.r),eff(S.l)].filter(x=>x!=null);
+  if(ev.length){const m=Math.max.apply(null,ev);const ix=m<=2?'1.56':m<=4?'1.61':m<=6?'1.67':'1.74';
+    i.className='rxw-note i show';i.textContent='আপনার পাওয়ারের জন্য সাধারণত Lens Index '+ix+' উপযুক্ত — পরের ধাপে আপনি নিজে বেছে নিতে পারবেন (এটি শুধু পরামর্শ)।';}
+  else i.className='rxw-note i';
+}
+function render(keep){
+  const root=document.getElementById('rxw');if(!root)return;
+  const d=S[S.eye];
+  root.innerHTML='<div class="rxw-top"><div class="rxw-tabs" style="flex:1;margin:0"><button type="button" class="rxw-tab'+(S.eye==='r'?' on':'')+'" data-e="r">Right eye (OD)</button><button type="button" class="rxw-tab'+(S.eye==='l'?' on':'')+'" data-e="l">Left eye (OS)</button></div></div>'
+   +'<div style="display:flex;margin-bottom:6px"><button type="button" class="rxw-snd" id="rxw-snd">'+(S.snd?'Sound on':'Sound off')+'</button></div>'
+   +'<div id="rxw-chips" class="rxw-chips"></div><div class="rxw-wheels" id="rxw-wh"></div>'
+   +'<div class="rxw-act">'+(S.eye==='l'?'<button type="button" id="rxw-copy">Same as right eye</button>':'')+'<button type="button" class="pri" id="rxw-ok">'+(S.eye==='r'?'Save — now Left eye':'Save Left eye')+'</button></div>'
+   +'<div class="rxw-note w" id="rxw-warn"></div><div class="rxw-note i" id="rxw-idx"></div>';
+  const wh=root.querySelector('#rxw-wh');
+  const cylLab=v=>v===0?'Plano':fmt(v);
+  wh.appendChild(wheel('sph',SPH,'SPH',d.sph,idx(SPH,0),false,cylLab));
+  wh.appendChild(wheel('cyl',CYL,'CYL',d.cyl,idx(CYL,0),false,cylLab));
+  wh.appendChild(wheel('axis',AX,'AXIS',d.axis,idx(AX,90),!(d.cyl),v=>v+'°'));
+  if(needAdd())wh.appendChild(wheel('add',ADD,'ADD',d.add,0,false,v=>fmt(v)));
+  root.querySelectorAll('.rxw-tab').forEach(b=>b.addEventListener('click',()=>{S.eye=b.dataset.e;render();}));
+  root.querySelector('#rxw-snd').addEventListener('click',()=>{S.snd=!S.snd;if(S.snd)tick();render();});
+  const cp=root.querySelector('#rxw-copy');if(cp)cp.addEventListener('click',()=>{S.l=Object.assign({},S.r);writeInputs();render();showToast('Copied from right eye','ok');});
+  root.querySelector('#rxw-ok').addEventListener('click',()=>{
+    const dd=S[S.eye];if(dd.sph==null)dd.sph=0;if(dd.cyl==null)dd.cyl=0;
+    if(dd.cyl!==0&&dd.axis==null){showToast('CYL আছে — AXIS বেছে নিন','warn');return;}
+    if(needAdd()&&dd.add==null){const ac2=document.querySelector('.rxw-col[data-k=add] .rxw-sc');dd.add=ac2?ADD[Math.max(0,Math.min(ADD.length-1,Math.round(ac2.scrollTop/H)))]:ADD[0];}
+    writeInputs();
+    if(S.eye==='r'){S.eye='l';render();}else{chips();notes();showToast('Prescription saved','ok');}
+  });
+  chips();notes();
+}
+window.rxwRender=function(){load();if(!needAdd()){S.r.add=null;S.l.add=null;}render();writeInputs();};
+window.rxwInit=function(){S.eye='r';load();render();};
+window.rxwPd=function(dir){const e=document.getElementById('pd');if(!e)return;const n=parseFloat(e.value);const v=isNaN(n)?62:Math.max(40,Math.min(80,Math.round(n)+dir));e.value=String(v);if(window.pdClr)pdClr();};
+})();
+
 window.svRx=function(){
   if(!ST.cur.lensVariant){showToast('Please choose a lens type first','warn');const ls=document.getElementById('lens-type-sel');if(ls&&ls.scrollIntoView)ls.scrollIntoView({block:'center',behavior:'smooth'});return;}
   const rs=parseFloat(gv('rs')||'0'),ls=parseFloat(gv('ls')||'0');
@@ -11254,7 +11410,8 @@ W.posComplete=async function(){
     P.last=ord;
     Object.assign(P,{lines:[],disc:'',received:'',advance:'',name:'',phone:'',note:'',mode:'cash',pay:'Cash',discType:'amt'});
     P.busy=false;posToggleCart(false);renderCart();renderStats();
-    modal(`<div class="pos-ok">${ICO('check')}</div><h3 style="justify-content:center">${ord.posMode==='order'?'Order placed':'Sale complete'} — ${fmt(ord.total)}</h3><div class="pos-rc"><style>${RC_CSS('80').replace(/width:72mm/,'width:100%')}</style>${receiptBody(ord)}</div><div style="display:flex;gap:8px"><button class="pos-btn dark" style="flex:1;justify-content:center" onclick="posPrintLast()">Print receipt</button><button class="pos-btn blue" style="flex:1;justify-content:center" onclick="posCloseM();document.getElementById('pos-q').focus()">New sale</button></div>`);
+    modal(`<div class="pos-ok">${ICO('check')}</div><h3 style="justify-content:center">${ord.posMode==='order'?'Order placed':'Sale complete'} — ${fmt(ord.total)}</h3><div class="pos-rc"><style>${RC_CSS('80').replace(/width:72mm/,'width:100%')}
+</style>${receiptBody(ord)}</div><div style="display:flex;gap:8px"><button class="pos-btn dark" style="flex:1;justify-content:center" onclick="posPrintLast()">Print receipt</button><button class="pos-btn blue" style="flex:1;justify-content:center" onclick="posCloseM();document.getElementById('pos-q').focus()">New sale</button></div>`);
     if(P.auto==='1')posPrintLast();
   }catch(e){console.error(e);P.busy=false;renderSum();showToast('Could not save the sale — check the internet and try again','err');}
 };
