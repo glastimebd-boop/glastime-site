@@ -943,6 +943,7 @@ footer.gt-ft{position:relative;overflow:hidden;background:#0A0A0A;color:rgba(255
 @media(min-width:980px){footer.gt-ft{padding:46px 40px 26px;}.gf-wrap{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:44px;}.gf-wrap .gf-sec{margin-top:0;}.gf-wrap .gf-cols{grid-column:auto;}}
 /* side-menu social list (light panel) */
 #sm .footer-social{margin:14px 16px 8px;}
+#sm .footer-social .gf-link:first-child{border-top:none;}
 #sm .gf-link{color:var(--black);border-color:var(--border);}
 #sm.has-bg .gf-link{color:#fff;border-color:rgba(255,255,255,.3);}
 
@@ -2255,6 +2256,17 @@ body.gt-fsm-lock{width:100%;}
   .pm-gallery .pm-main,.pm-gallery img.pm-i{border-radius:20px;}
   .pm-rev-sec{padding-top:12px;}
 }
+
+/* ── Cart item extras ── */
+.cart-qty{display:inline-flex;align-items:center;border:1.5px solid var(--border);border-radius:10px;margin:6px 0 2px;overflow:hidden;background:#fff;}
+.cart-qty button{width:30px;height:28px;border:none;background:#f4f6fa;color:var(--navy);font-size:1rem;font-weight:800;cursor:pointer;}
+.cart-qty button:active{background:#e5e9f1;}
+.cart-qty span{min-width:30px;text-align:center;font-size:.84rem;font-weight:700;}
+.cart-rx{display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;color:#059669;margin-top:3px;}
+.cart-rx svg{width:12px;height:12px;}
+.cart-only{width:100%;padding:9px;background:#f8fafc;color:var(--gray);border:none;border-top:1px solid var(--border2);font-family:var(--ff);font-weight:600;font-size:.74rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.cart-only:hover{color:var(--blue);}.cart-only svg{width:12px;height:12px;}
+.cart-item-img{width:76px;height:76px;}
 </style>
 
 <script>
@@ -3685,15 +3697,31 @@ window.lcTintPixels=function(src,alpha,w,h,it){
   for(let i=0;i<w*h;i++){if(alpha[i]>127){const y=(i/w)|0;if(y<y0)y0=y;if(y>y1)y1=y;sum+=src[i*4]*.3+src[i*4+1]*.59+src[i*4+2]*.11;cnt++;}}
   if(!cnt)return out;
   const mean=sum/cnt,T=_lcHex(it.top),B=it.bot?_lcHex(it.bot):T,span=Math.max(1,y1-y0);
+  const K=Math.min(1.5,Math.max(.5,+((window.ST&&ST.settings&&ST.settings.lensTintStrength)||1)));
+  const mixMax=Math.min(1,.94*K);
   for(let i=0;i<w*h;i++){
-    const a=alpha[i]/255;if(!a)continue;
+    const a0=alpha[i]/255;if(!a0)continue;
+    const a=a0*mixMax;
     const k=i*4,y=(i/w)|0,t=Math.min(1,Math.max(0,(y-y0)/span));
     const cr=T[0]+(B[0]-T[0])*t,cg=T[1]+(B[1]-T[1])*t,cb=T[2]+(B[2]-T[2])*t;
-    const L=src[k]*.3+src[k+1]*.59+src[k+2]*.11,ref=Math.max(0,L-mean-6)*.9;
-    const r=src[k]*cr/255+ref,g=src[k+1]*cg/255+ref,b=src[k+2]*cb/255+ref;
+    const L=src[k]*.3+src[k+1]*.59+src[k+2]*.11;
+    /* original lens colour is neutralised: only its light/dark detail is kept,
+       so the result takes the chosen swatch colour instead of mixing with the photo's own lens colour */
+    const shade=Math.min(1.12,Math.max(.62,.9+(L-mean)/255*1.4));
+    const ref=Math.max(0,L-mean-8)*.7;
+    const r=cr*shade+ref,g=cg*shade+ref,b=cb*shade+ref;
     d[k]=src[k]*(1-a)+Math.min(255,r)*a;d[k+1]=src[k+1]*(1-a)+Math.min(255,g)*a;d[k+2]=src[k+2]*(1-a)+Math.min(255,b)*a;
   }
   return out;
+};
+/* soften + slightly grow the saved mask so tinted area reaches the lens edge with no gap */
+window.lcSoftenMask=function(a,w,h){
+  const R=Math.max(1,Math.round(w/450)),tmp=new Uint8ClampedArray(w*h),o=new Uint8ClampedArray(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let dx=-R;dx<=R;dx++){const xx=x+dx;if(xx>=0&&xx<w){const v=a[y*w+xx];if(v>m)m=v;}}tmp[y*w+x]=m;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let dy=-R;dy<=R;dy++){const yy=y+dy;if(yy>=0&&yy<h){const v=tmp[yy*w+x];if(v>m)m=v;}}o[y*w+x]=m;}
+  /* 2 passes of 3x3 blur for a soft edge */
+  for(let n=0;n<2;n++){const c=new Uint8ClampedArray(o);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let s2=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s2+=c[(y+dy)*w+x+dx];o[y*w+x]=s2/9;}}
+  return o;
 };
 window._lcCache=window._lcCache||{};
 function lcLoadImg(url){
@@ -3707,7 +3735,7 @@ function lcLoadMask(m,w,h){
   const key='m'+w+'x'+h+':'+m.png.length+':'+m.png.slice(-40),c=window._lcCache;if(c[key])return c[key];
   return c[key]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(im,0,0,w,h);
-    const d=g.getImageData(0,0,w,h).data,a=new Uint8ClampedArray(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];res(a);
+    const d=g.getImageData(0,0,w,h).data,a=new Uint8ClampedArray(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];res(window.lcSoftenMask?lcSoftenMask(a,w,h):a);
   };im.onerror=()=>rej(new Error('mask'));im.src=m.png;});
 }
 function lcMaskTarget(){
@@ -4050,6 +4078,14 @@ window.placeOrd=async function(tot,advancePayment){
 
 // ── CART ──
 window.removeFromCart=function(id){ST.cart=ST.cart.filter(x=>x.id!==id);updateCartBadge();renderCartPage();};
+window.cartOpenProd=function(pid){if(!ST.products.find(x=>x.id===pid))return;closeCart();window.openProd(pid);};
+window.cartQty=function(id,d){
+  const item=ST.cart.find(x=>x.id===id);if(!item)return;
+  const q=item.qty||1,nq=Math.min(10,Math.max(1,q+d));if(nq===q)return;
+  if(!item._unit)item._unit=item.total/q;
+  item.qty=nq;item.total=Math.round(item._unit*nq);
+  renderCartPage();updateCartBadge();
+};
 window.changeCartQty=function(id,d){
   const item=ST.cart.find(x=>x.id===id);if(!item)return;
   item.qty=Math.max(1,(item.qty||1)+d);
@@ -4088,22 +4124,22 @@ function renderCartPage(){
   body.innerHTML='<div class="cart-list">'+ST.cart.map(item=>`
     <div class="cart-item" style="flex-direction:column;gap:0;padding:0;overflow:hidden">
       <div style="display:flex;gap:10px;align-items:flex-start;padding:12px;width:100%">
-        <img class="cart-item-img" loading="lazy" src="${item.image}" alt="${item.name}">
+        <img class="cart-item-img" loading="lazy" src="${item.image}" alt="${escHtml(item.name)}" onclick="cartOpenProd('${item.productId}')" style="cursor:pointer">
         <div class="cart-item-info">
-          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-name" onclick="cartOpenProd('${item.productId}')" style="cursor:pointer">${item.name}</div>
           <div class="cart-item-sub">${[(item.colorVariant||item.variant)?(item.colorVariant?.name||item.variant?.l):'',item.glassType==='power'?'Power Lens'+(item.rx&&item.rx.lensVariant&&item.rx.lensVariant!=='single'?' ('+({moon:'Bifocal',progressive:'Progressive'}[item.rx.lensVariant]||'')+')':''):(item.glassType==='plain'?'Plain Lens':''),item.glass&&item.glass!=='none'?glassLabel(item.glass)+(item.color?' '+item.color.code:''):((item.category==='watch'||item.glassType==='none')?'':'Choose lens in order'),item.hiIndex?'Index '+({'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'})[item.hiIndex]:''].filter(Boolean).join(' · ')}</div>
           ${item.isAccessory?`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button onclick="changeCartQty('${item.id}',-1)" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--navy);font-size:.85rem;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0">−</button><span style="font-size:.75rem;font-weight:700;min-width:16px;text-align:center">${item.qty||1}</span><button onclick="changeCartQty('${item.id}',1)" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--navy);font-size:.85rem;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0">+</button></div>`:''}
+          ${(item.rx||item.rxImageUrl)?'<div class="cart-rx"><svg class="is"><use href="#ic-check"/></svg> Prescription added</div>':''}
+          ${!item.isAccessory?`<div class="cart-qty"><button onclick="cartQty('${item.id}',-1)" aria-label="Decrease">&minus;</button><span>${item.qty||1}</span><button onclick="cartQty('${item.id}',1)" aria-label="Increase">+</button></div>`:''}
           <div class="cart-item-price">৳${item.total.toLocaleString()}</div>
         </div>
         <button class="cart-del-btn" onclick="removeFromCart('${item.id}')"><svg class="is"><use href="#ic-trash"/></svg></button>
       </div>
-      <button onclick="checkoutItem('${item.id}')" style="width:100%;padding:10px;background:var(--white);color:var(--blue);border:none;font-family:var(--ff);font-weight:700;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--border2)">
-        <svg class="is"><use href="#ic-chevron-right"/></svg> Checkout This Item
-      </button>
+      <button class="cart-only" onclick="checkoutItem('${item.id}')">Order only this item <svg class="is"><use href="#ic-chevron-right"/></svg></button>
     </div>`).join('')+'</div><div class="cart-side">'+
   `<div class="cart-summary">
     <div class="osl" style="font-weight:800;color:var(--black)"><span>${ST.cart.length} item${ST.cart.length>1?'s':''} in cart</span><span></span></div>
-    ${ST.cart.map(x=>`<div class="osl"><span>${x.name}</span><span>৳${x.total.toLocaleString()}</span></div>`).join('')}
+    ${ST.cart.map(x=>`<div class="osl"><span>${x.name}${(x.qty||1)>1?' × '+x.qty:''}</span><span>৳${x.total.toLocaleString()}</span></div>`).join('')}
     ${del>0?`<div class="osl"><span>Delivery</span><span>৳${del}</span></div>`:''}
     <div class="cart-total-row"><span>Total</span><span>৳${(total+del).toLocaleString()}</span></div>
   </div>
@@ -8362,6 +8398,7 @@ function laSettings(){
   const sl=s.socialLinks||{};
   const fT=document.getElementById('sftag');if(fT)fT.value=s.footerTagline||'';
   const pxE=document.getElementById('spxid');if(pxE)pxE.value=s.pixelId||'';
+  const ltsE=document.getElementById('slts');if(ltsE)ltsE.value=s.lensTintStrength||'';
   const fA=document.getElementById('sfaddr');if(fA)fA.value=s.address||'';
   const fE=document.getElementById('sfemail');if(fE)fE.value=s.email||'';
   laSocialLinksAdmin();
@@ -8379,6 +8416,7 @@ window.saveSettings=async function(){ST.settings.deliveryCharge=+document.getEle
   if(dc)ST.settings.discountCode=dc.value.trim().toUpperCase()||'GLASTIME10';
   if(dp2)ST.settings.discountPercent=+dp2.value||10;
   const fT=document.getElementById('sftag');if(fT)ST.settings.footerTagline=fT.value.trim();
+  const ltsE=document.getElementById('slts');if(ltsE)ST.settings.lensTintStrength=Math.min(1.5,Math.max(.5,+ltsE.value||1));
   const pxE=document.getElementById('spxid');if(pxE){ST.settings.pixelId=pxE.value.replace(/[^0-9]/g,'');pxInit();}
   const fA=document.getElementById('sfaddr');if(fA)ST.settings.address=fA.value.trim();
   const fE=document.getElementById('sfemail');if(fE)ST.settings.email=fE.value.trim();
@@ -10462,6 +10500,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-pin"/></svg> Footer — Address &amp; Email</h3>
       <p style="font-size:.72rem;color:var(--gray);margin-bottom:8px">খালি রাখলে ফুটারে সেই লাইনটা দেখাবে না।</p>
+      <div class="sr2"><label>Lens colour strength (0.5–1.5)</label><input class="si" type="number" step="0.1" min="0.5" max="1.5" id="slts" placeholder="1" style="width:110px"></div>
       <div class="sr2"><label>Facebook Pixel ID</label><input class="si" type="text" id="spxid" placeholder="যেমন 1234567890123456" style="width:220px"></div>
       <div class="sr2"><label>Tagline</label><input class="si" type="text" id="sftag" placeholder="Vision & Precision" style="width:220px"></div>
       <div class="sr2"><label>Address</label><input class="si" type="text" id="sfaddr" placeholder="দোকানের ঠিকানা লিখুন" style="width:220px"></div>
