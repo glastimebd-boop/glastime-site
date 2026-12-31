@@ -5171,7 +5171,7 @@ window.onAdminAuthChanged=function(user){
 window.adminLogout=function(){window._adminTrap=false;if(window.stopOrdersLiveSync)stopOrdersLiveSync();ST.adminLoggedIn=false;ST._expandedOrderIds=new Set();if(window.firebaseAdminLogout)window.firebaseAdminLogout();document.getElementById('ap').style.display='none';document.getElementById('ms').style.display='block';window.location.hash='';};
 // ── SHARED: full order detail block (item summary + Rx table + accessories + Rx image) ──
 // Used identically by Admin order cards, Account order history, and Track Order results.
-function orderDetailHTML(o,isAdmin){
+function orderDetailHTML(o,isAdmin,en){
   const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const lv={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
   const idx={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
@@ -5211,7 +5211,7 @@ function orderDetailHTML(o,isAdmin){
           </tr>
         </tbody>
       </table>
-      ${rx.pd?`<div style="font-size:.68rem;margin-top:4px">PD (Pupillary Distance): <b>${rx.pd} mm</b>${rx.pdSplit?` <span style="color:var(--gray)">(ডান ${rx.pdSplit.r} / বাম ${rx.pdSplit.l} mm, ক্যামেরায় মাপা)</span>`:''}</div>`:''}
+      ${rx.pd?`<div style="font-size:.68rem;margin-top:4px">PD (Pupillary Distance): <b>${rx.pd} mm</b>${rx.pdSplit?` <span style="color:var(--gray)">(${en?"R":"ডান"} ${rx.pdSplit.r} / ${en?"L":"বাম"} ${rx.pdSplit.l} mm, ${en?"camera measured":"ক্যামেরায় মাপা"})</span>`:''}</div>`:''}
     </div>`;
     }
     if(rxImageUrl){
@@ -5270,7 +5270,7 @@ function orderDetailHTML(o,isAdmin){
           <td style="padding:6px 8px;text-align:right;font-weight:800;white-space:nowrap">৳${(item.total||0).toLocaleString()}</td>
         </tr>
       </table>
-    </div>${(item.freeGifts&&item.freeGifts.length)?`<div style="margin:6px 0;padding:6px 10px;background:#f0fdf4;border:1px dashed #16a34a;border-radius:8px;font-size:.72rem;color:#15803d"><b>Free gift (প্যাক করতে হবে):</b> ${item.freeGifts.map(escHtml).join(', ')}</div>`:''}${rxBlockHTML(item.rx,item.rxImageUrl,itemLabel,ix)}`;
+    </div>${(item.freeGifts&&item.freeGifts.length)?`<div style="margin:6px 0;padding:6px 10px;background:#f0fdf4;border:1px dashed #16a34a;border-radius:8px;font-size:.72rem;color:#15803d"><b>Free gift (${en?"pack with order":"প্যাক করতে হবে"}):</b> ${item.freeGifts.map(escHtml).join(', ')}</div>`:''}${rxBlockHTML(item.rx,item.rxImageUrl,itemLabel,ix)}`;
   }
   const itemsHTML=(o.multi&&o.items)?o.items.map((it,ix)=>itemTableHTML(it,`Item ${ix+1}`,ix)).join(''):itemTableHTML({
     name:o.product?.name,price:o.product?.price,qty:o.qty,category:o.category,subCategory:o.subCategory,
@@ -5555,7 +5555,7 @@ function renderOrdersList(){
       <div class="aofl"><label>Total (৳)</label><input class="aoi" type="number" value="${o.total||0}" onblur="updOrd('${o.id}','total',+this.value)"></div>
       <div class="aofl"><label>কুরিয়ার</label><select class="aoi" onchange="updOrd('${o.id}','courier',this.value)"><option value="">— বাছুন —</option>${['Steadfast','Pathao','RedX','eCourier','Paperfly','Sundarban','Other'].map(c=>`<option ${o.courier===c?'selected':''}>${c}</option>`).join('')}</select></div>
       <div class="aofl"><label>কনসাইনমেন্ট (CN) নম্বর</label><input class="aoi" value="${(o.consignmentId||'').replace(/"/g,'&quot;')}" onblur="updOrd('${o.id}','consignmentId',this.value.trim())"></div>
-      <div class="aofl"><label>আনুমানিক ডেলিভারি (ক্রেতা দেখবে)</label><input class="aoi" placeholder="যেমন ২৯ ডিসেম্বর" value="${(o.eta||'').replace(/"/g,'&quot;')}" onblur="updOrd('${o.id}','eta',this.value.trim())"></div>
+      <div class="aofl"><label>আনুমানিক ডেলিভারি (ক্রেতা দেখবে)</label><input class="aoi" value="${(o.eta||'').replace(/"/g,'&quot;')}" onblur="updOrd('${o.id}','eta',this.value.trim())"></div>
     </div>
     ${orderDetailHTML(o,true)}
     </div>
@@ -5623,7 +5623,7 @@ function printLogoHTML(maxHeight){
   maxHeight=maxHeight||34;
   const url=ST.settings&&ST.settings.logoUrl;
   const scale=(ST.settings&&ST.settings.logoScale||100)/100;
-  if(url)return `<img src="${url}" style="height:${maxHeight}px;max-width:200px;object-fit:contain;transform:scale(${scale});transform-origin:left center">`;
+  if(url)return `<span style="display:inline-block;line-height:0;padding-top:2px"><img src="${url}" style="display:block;height:${Math.round(maxHeight*scale)}px;max-width:220px;width:auto;object-fit:contain"></span>`;
   return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#0A0A0A">GLASTIME</div>`;
 }
 // Light/white variant — same idea but pulls the footer's white logo (Settings → Light Logo), for
@@ -5632,7 +5632,7 @@ function printLightLogoHTML(maxHeight){
   maxHeight=maxHeight||34;
   const url=ST.settings&&ST.settings.lightLogoUrl;
   const scale=(ST.settings&&ST.settings.lightLogoScale||100)/100;
-  if(url)return `<img src="${url}" style="height:${maxHeight}px;max-width:200px;object-fit:contain;transform:scale(${scale});transform-origin:left center">`;
+  if(url)return `<span style="display:inline-block;line-height:0;padding-top:2px"><img src="${url}" style="display:block;height:${Math.round(maxHeight*scale)}px;max-width:220px;width:auto;object-fit:contain"></span>`;
   return `<div style="font-weight:800;font-size:${maxHeight*0.55}px;letter-spacing:1px;color:#fff">GLASTIME</div>`;
 }
 // Company phone number, shown next to the logo in the sticker header so it reads clearly as the
@@ -5904,6 +5904,77 @@ window.printBulkThankYouCards=async function(){
 // ── DELIVERY STICKER — dark premium label matching the Thank You card (same navy, blue glow,
 // glasses mark, glass boxes). Shows name / phone / address, the amount the courier must collect
 // (or PAID when nothing is due), a FRAGILE badge and the order ID. Shared by single + bulk print. ──
+/* ===== GT CODES: QR (byte mode, ECC M, v1-15) + Code128-B, both returned as SVG strings ===== */
+(function(){
+var ECPB=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24];
+var NBLK=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10];
+function rawModules(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;}
+function rsDiv(deg){var r=[];for(var i=0;i<deg-1;i++)r.push(0);r.push(1);var root=1;
+  for(var i=0;i<deg;i++){for(var j=0;j<r.length;j++){r[j]=gmul(r[j],root);if(j+1<r.length)r[j]^=r[j+1];}root=gmul(root,2);}return r;}
+function gmul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z&255;}
+function rsRem(data,div){var r=div.map(function(){return 0;});data.forEach(function(b){var f=b^r.shift();r.push(0);div.forEach(function(c,i){r[i]^=gmul(c,f);});});return r;}
+function utf8(s){var o=[];var e=unescape(encodeURIComponent(s));for(var i=0;i<e.length;i++)o.push(e.charCodeAt(i));return o;}
+function qrMatrix(text){
+  var data=utf8(text),ver,cap;
+  for(ver=1;ver<=15;ver++){cap=Math.floor(rawModules(ver)/8)-ECPB[ver]*NBLK[ver];if(data.length+ (ver<10?2:3) <= cap)break;}
+  if(ver>15)throw new Error('QR text too long');
+  var bits=[];function put(v,n){for(var i=n-1;i>=0;i--)bits.push((v>>>i)&1);}
+  put(4,4);put(data.length,ver<10?8:16);data.forEach(function(b){put(b,8);});
+  var capBits=cap*8;put(0,Math.min(4,capBits-bits.length));while(bits.length%8)bits.push(0);
+  for(var pad=0xEC;bits.length<capBits;pad^=0xEC^0x11)put(pad,8);
+  var cw=[];for(var i=0;i<bits.length;i+=8){var b=0;for(var j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b);}
+  var nb=NBLK[ver],ecl=ECPB[ver],raw=Math.floor(rawModules(ver)/8),nShort=nb-raw%nb,shortLen=Math.floor(raw/nb);
+  var blocks=[],div=rsDiv(ecl);
+  for(var i=0,k=0;i<nb;i++){var dl=shortLen-ecl+(i<nShort?0:1);var d=cw.slice(k,k+dl);k+=dl;var e=rsRem(d,div);if(i<nShort)d.push(0);blocks.push(d.concat(e));}
+  var all=[];for(var i=0;i<blocks[0].length;i++)blocks.forEach(function(bl,j){if(i!==shortLen-ecl||j>=nShort)all.push(bl[i]);});
+  var size=ver*4+17,m=[],fn=[];for(var y=0;y<size;y++){m.push(new Array(size).fill(false));fn.push(new Array(size).fill(false));}
+  function setF(x,y,d){m[y][x]=d;fn[y][x]=true;}
+  for(var i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0);}
+  function finder(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var dist=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)setF(x,y,dist!==2&&dist!==4);}}
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  var ap=[];if(ver>1){var n=Math.floor(ver/7)+2,step=ver===32?26:Math.ceil((ver*4+4)/(n*2-2))*2;ap=[6];for(var p=size-7;ap.length<n;p-=step)ap.splice(1,0,p);}
+  ap.forEach(function(ax,i){ap.forEach(function(ay,j){if((i===0&&j===0)||(i===0&&j===ap.length-1)||(i===ap.length-1&&j===0))return;
+    for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);});});
+  function fmt(mask){var d=0<<3|mask,r=d;for(var i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);var bitsF=((d<<10)|r)^0x5412;
+    for(var i=0;i<=5;i++)setF(8,i,((bitsF>>>i)&1)!==0);setF(8,7,((bitsF>>>6)&1)!==0);setF(8,8,((bitsF>>>7)&1)!==0);setF(7,8,((bitsF>>>8)&1)!==0);
+    for(var i=9;i<15;i++)setF(14-i,8,((bitsF>>>i)&1)!==0);
+    for(var i=0;i<8;i++)setF(size-1-i,8,((bitsF>>>i)&1)!==0);for(var i=8;i<15;i++)setF(8,size-15+i,((bitsF>>>i)&1)!==0);setF(8,size-8,true);}
+  fmt(0);
+  if(ver>=7){var r=ver;for(var i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);var vb=(ver<<12)|r;
+    for(var i=0;i<18;i++){var bt=((vb>>>i)&1)!==0,a=size-11+i%3,b=Math.floor(i/3);setF(a,b,bt);setF(b,a,bt);}}
+  var bi=0;
+  for(var right=size-1;right>=1;right-=2){if(right===6)right=5;
+    for(var vert=0;vert<size;vert++)for(var j=0;j<2;j++){var x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+      if(!fn[y][x]&&bi<all.length*8){m[y][x]=((all[bi>>>3]>>>(7-(bi&7)))&1)!==0;bi++;}}}
+  function applyMask(mk){for(var y=0;y<size;y++)for(var x=0;x<size;x++){var inv;
+    switch(mk){case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;case 3:inv=(x+y)%3===0;break;
+      case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0;}
+    if(!fn[y][x]&&inv)m[y][x]=!m[y][x];}}
+  function penalty(){var res=0,i,j;
+    for(var y=0;y<size;y++){var run=1;for(var x=1;x<size;x++){if(m[y][x]===m[y][x-1]){run++;if(run===5)res+=3;else if(run>5)res++;}else run=1;}}
+    for(var x=0;x<size;x++){var run=1;for(var y=1;y<size;y++){if(m[y][x]===m[y-1][x]){run++;if(run===5)res+=3;else if(run>5)res++;}else run=1;}}
+    for(var y=0;y<size-1;y++)for(var x=0;x<size-1;x++){var c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])res+=3;}
+    var dark=0;m.forEach(function(r){r.forEach(function(c){if(c)dark++;});});var tot=size*size;res+=(Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;return res;}
+  var best=0,bp=1e9;for(var mk=0;mk<8;mk++){applyMask(mk);fmt(mk);var p=penalty();if(p<bp){bp=p;best=mk;}applyMask(mk);}
+  applyMask(best);fmt(best);return m;
+}
+window.gtQRSVG=function(text,px,opt){
+  var m=qrMatrix(String(text)),n=m.length,q=4,d='';
+  for(var y=0;y<n;y++){var x=0;while(x<n){if(m[y][x]){var s=x;while(x<n&&m[y][x])x++;d+='M'+(s+q)+' '+(y+q)+'h'+(x-s)+'v1h-'+(x-s)+'z';}else x++;}}
+  var t=n+q*2;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+' '+t+'" width="'+(px||100)+'" height="'+(px||100)+'" shape-rendering="crispEdges"><rect width="'+t+'" height="'+t+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+};
+var C128=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+window.gtBarcodeSVG=function(text,w,h){
+  var s=String(text).replace(/[^\x20-\x7E]/g,'?'),codes=[104],sum=104;
+  for(var i=0;i<s.length;i++){var v=s.charCodeAt(i)-32;codes.push(v);sum+=v*(i+1);}
+  codes.push(sum%103);codes.push(106);
+  var x=10,rects='';
+  codes.forEach(function(c){var p=C128[c];for(var i=0;i<p.length;i++){var wd=+p[i];if(i%2===0)rects+='<rect x="'+x+'" y="0" width="'+wd+'" height="'+(h||50)+'"/>';x+=wd;}});
+  var tot=x+10;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+tot+' '+(h||50)+'" width="'+(w||200)+'" height="'+(h||50)+'" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="'+tot+'" height="'+(h||50)+'" fill="#fff"/><g fill="#000">'+rects+'</g></svg>';
+};
+})();
+
 const STK_ICON={
   p:'<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
   m:'<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
@@ -5918,7 +5989,7 @@ body{font-family:'Inter','Noto Sans Bengali',system-ui,sans-serif;background:#ff
 .ks:last-of-type{page-break-after:auto;break-after:auto;}
 .kw{width:55mm;height:90mm;overflow:hidden;position:relative;isolation:isolate;}
 .kw .k{zoom:.6303;}
-.k{width:330px;height:540px;position:relative;overflow:hidden;color:#fff;background:#0B1220;padding:22px 22px 20px;display:flex;flex-direction:column;isolation:isolate;}
+.k{width:330px;height:540px;position:relative;overflow:hidden;color:#fff;background:#0B1220;padding:18px 22px 16px;display:flex;flex-direction:column;isolation:isolate;}
 .k>*{position:relative;z-index:1;}
 .k .g1,.k .g2,.k .mk{position:absolute;z-index:0;}
 .k .g1{width:340px;height:340px;border-radius:50%;left:-130px;top:-140px;background:radial-gradient(circle,#2563EB 0%,rgba(37,99,235,0) 68%);}
@@ -5929,25 +6000,30 @@ body{font-family:'Inter','Noto Sans Bengali',system-ui,sans-serif;background:#ff
 .k .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;}
 .k .pill{font-size:9.5px;letter-spacing:.08em;font-weight:800;color:#93B4F7;border:1px solid rgba(147,180,247,.45);padding:5px 9px;border-radius:999px;display:flex;gap:5px;align-items:center;white-space:nowrap;}
 .k .cap{font-size:8.5px;letter-spacing:.22em;font-weight:800;color:#6EA0FF;margin-bottom:4px;}
-.k .nm{font-weight:900;line-height:1.12;margin:30px 0 6px;word-break:break-word;flex:none;}
+.k .nm{font-weight:900;line-height:1.12;margin:18px 0 4px;word-break:break-word;flex:none;}
 .k .nm span{color:#4F8DF7;}
-.k .glass{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:15px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;}
+.k .glass{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:9px 14px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;}
 .k .glass>div:first-child{min-width:0;}
-.k .circ{width:38px;height:38px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
-.k .ph{font-size:27px;font-weight:900;letter-spacing:.02em;line-height:1.15;white-space:nowrap;}
+.k .circ{width:32px;height:32px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+.k .ph{font-size:24px;font-weight:900;letter-spacing:.02em;line-height:1.15;white-space:nowrap;}
 .k .ad{font-weight:700;line-height:1.35;color:#EAF0FF;word-break:break-word;}
-.k .cod{margin-top:auto;border-radius:16px;padding:11px 16px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;}
+.k .cod{margin-top:auto;border-radius:14px;padding:8px 14px;background:linear-gradient(135deg,#1D4ED8,#3B82F6);display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;}
 .k .cod .cap{color:#DCE8FF;margin:0 0 2px;}
-.k .cod .amt{font-size:34px;font-weight:900;line-height:1.05;}
+.k .cod .amt{font-size:28px;font-weight:900;line-height:1.05;}
 .k .cod small{font-size:10px;font-weight:700;color:#DCE8FF;display:block;margin-top:4px;letter-spacing:.02em;}
 .k .cod.paid{background:linear-gradient(135deg,#0F766E,#14B8A6);}
 .k .cod .badge{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:.04em;flex:none;}
 .k .cod .badge i{font-size:22px;}
-.k .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:11px;border-top:1.5px dashed rgba(255,255,255,.25);flex:none;}
+.k .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1.5px dashed rgba(255,255,255,.25);flex:none;}
 .k .ft.push{margin-top:auto;}
 .k .oid{font-size:9px;letter-spacing:.18em;font-weight:800;color:#93B4F7;}
 .k .oid b{display:block;color:#fff;font-size:14.5px;letter-spacing:.05em;margin-top:2px;white-space:nowrap;}
-.k .fr{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:900;color:#0B1220;background:#FBBF24;padding:6px 9px;border-radius:8px;white-space:nowrap;}
+.k .fr{display:inline-flex;align-items:center;gap:4px;font-size:8px;font-weight:900;color:#0B1220;background:#FBBF24;padding:3px 7px;border-radius:6px;white-space:nowrap;margin-top:5px;letter-spacing:.04em;}
+.k .qrt{background:#fff;border-radius:8px;padding:5px 5px 3px;text-align:center;flex:none;}
+.k .qrt svg{width:54px;height:54px;display:block;}
+.k .qrt small{display:block;font-size:6px;font-weight:900;letter-spacing:.1em;color:#0B1220;margin-top:2px;}
+.k .bct{background:#fff;border-radius:6px;padding:3px 8px;margin-top:7px;flex:none;}
+.k .bct svg{width:100%;height:22px;display:block;}
 .k .fr i{font-size:13px;}
 .k-actions{position:fixed;left:0;right:0;top:0;padding:10px;text-align:center;background:#0F172A;z-index:9;}
 .k-actions button{padding:10px 26px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
@@ -5962,8 +6038,8 @@ function stickerHTML(o){
   const last=words.length>1?words.pop():'';
   const nm=E(words.join(' '))+(last?' <span>'+E(last)+'</span>':'');
   const nmLen=String(o.customerName||'').length;
-  const nmSize=nmLen>28?20:nmLen>20?25:nmLen>13?30:36;
-  const adSize=addr.length>110?12.5:addr.length>80?14:addr.length>55?15.5:19;
+  const nmSize=nmLen>28?19:nmLen>20?23:nmLen>13?27:31;
+  const adSize=addr.length>110?12:addr.length>80?13:addr.length>55?14.5:17;
   const co=ST.settings&&ST.settings.contactNumber;
   const total=Number(o.total)||0;
   const adv=o.advancePayment?(Number(o.advancePayment.amount)||0):0;
@@ -5972,9 +6048,9 @@ function stickerHTML(o){
   if(total>0){
     const fmt=n=>'৳'+n.toLocaleString('en-US');
     if(due<=0){
-      money=`<div class="cod paid"><div><div class="cap">PAYMENT</div><div class="amt">PAID</div><small>সম্পূর্ণ পরিশোধিত · টাকা নিতে হবে না</small></div><div class="badge"><i>${STK_ICON.k}</i></div></div>`;
+      money=`<div class="cod paid"><div><div class="cap">PAYMENT</div><div class="amt">PAID</div><small>Fully paid · Do not collect cash</small></div><div class="badge"><i>${STK_ICON.k}</i></div></div>`;
     }else{
-      money=`<div class="cod"><div><div class="cap">COLLECT · COD</div><div class="amt">${fmt(due)}</div><small>${adv>0?`মোট ${fmt(total)} − অ্যাডভান্স ${fmt(adv)}`:'ক্যাশ অন ডেলিভারি'}</small></div><div class="badge">COD</div></div>`;
+      money=`<div class="cod"><div><div class="cap">COLLECT · COD</div><div class="amt">${fmt(due)}</div><small>${adv>0?`Total ${fmt(total)} − Advance ${fmt(adv)}`:'Cash on delivery'}</small></div><div class="badge">COD</div></div>`;
     }
   }
   return `<div class="k"><img class="mk" src="${TY_MARK}" alt=""><div class="g1"></div><div class="g2"></div>
@@ -5983,7 +6059,8 @@ function stickerHTML(o){
     <div class="glass"><div><div class="cap">PHONE</div><div class="ph">${E(o.customerPhone||'-')}</div></div><div class="circ"><i>${STK_ICON.p}</i></div></div>
     <div class="glass"><div><div class="cap">ADDRESS</div><div class="ad" style="font-size:${adSize}px">${E(addr||'-')}</div></div><div class="circ"><i>${STK_ICON.m}</i></div></div>
     ${money}
-    <div class="ft${money?'':' push'}"><div class="oid">ORDER ID<b>${E(o.id)}</b>${(o.courier||o.consignmentId)?`<span style="display:block;margin-top:3px;font-size:9px;letter-spacing:.1em;color:#93B4F7;font-weight:800">${E((o.courier||'').toUpperCase())}${o.consignmentId?' · CN '+E(o.consignmentId):''}</span>`:''}</div><div class="fr"><i>${STK_ICON.w}</i>সাবধানে ধরুন</div></div>
+    <div class="ft${money?'':' push'}"><div class="oid">ORDER ID<b>${E(o.id)}</b>${(o.courier||o.consignmentId)?`<span style="display:block;margin-top:2px;font-size:8.5px;letter-spacing:.1em;color:#93B4F7;font-weight:800">${E((o.courier||'').toUpperCase())}${o.consignmentId?' · CN '+E(o.consignmentId):''}</span>`:''}<span class="fr"><i>${STK_ICON.w}</i>HANDLE WITH CARE</span></div><div class="qrt">${gtQR(o,100)}<small>SCAN TO TRACK</small></div></div>
+    <div class="bct">${gtBC(o,286,30)}</div>
   </div>`;
 }
 // 9 stickers per A4 page (3×3, each 55×90 mm — same size as the Thank You card).
@@ -5998,7 +6075,7 @@ function stickerPrintDoc(title,orders){
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>${STK_STYLE}</style></head><body>
-<div class="k-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন (${orders.length}টি)</button><span>A4 · Scale 100% · প্রতি পাতায় ৯টি (৫৫×৯০ মি.মি.)</span></div>
+<div class="k-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button><span>A4 · Scale 100% · 9 per page (55×90 mm)</span></div>
 ${stickerSheetsHTML(orders)}</body></html>`;
 }
 function stickerOpenWin(html){
@@ -6011,75 +6088,275 @@ function stickerOpenWin(html){
     Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(function(){setTimeout(go,300);});
   };
 }
+/* ── Shared helpers for every printed document: tracking link, barcode, QR, item lines ── */
+function gtTrackURL(o){
+  const base=/^https?:$/.test(location.protocol)?(location.origin+location.pathname):'https://glastimebd-boop.github.io/glastime-site/';
+  return base+'#/track/'+encodeURIComponent(o.id);
+}
+function gtQR(o,px){try{return window.gtQRSVG(gtTrackURL(o),px);}catch(e){return '';}}
+function gtBC(o,w,h){try{return window.gtBarcodeSVG(String(o.id),w,h);}catch(e){return '';}}
+function gtOrderItems(o){
+  if(o.multi&&o.items&&o.items.length)return o.items;
+  return [{name:(o.product&&o.product.name)||'-',qty:o.qty||1,price:o.product&&o.product.price,colorVariant:o.colorVariant,variant:o.variant,glass:o.glass,glassPrice:o.glassPrice,color:o.color,hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,freeGifts:o.freeGifts,rx:o.rx,rxImageUrl:o.rxImageUrl,total:(o.total||0)-(o.deliveryCharge||0)+(o.promoDiscount||0)}];
+}
+function gtAddr(o){return ((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-';}
+function gtMoney(o){
+  const total=Number(o.total)||0,adv=o.advancePayment?(Number(o.advancePayment.amount)||0):0;
+  return {total:total,adv:adv,due:Math.max(0,total-adv)};
+}
+const gtFmt=n=>'৳'+(Number(n)||0).toLocaleString('en-US');
+/* ── THERMAL sticker: 100×150 mm, pure black on white, one label per page ── */
+const STK_THERMAL_STYLE=`
+@page{size:100mm 150mm;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter','Noto Sans Bengali',Arial,sans-serif;color:#000;background:#fff;}
+.tl{width:100mm;height:150mm;padding:4mm;display:flex;flex-direction:column;gap:2mm;page-break-after:always;break-after:page;overflow:hidden;position:relative;background:#fff;}
+.tl:last-of-type{page-break-after:auto;break-after:auto;}
+.tl .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:2mm;border-bottom:.7mm solid #000;flex:none;}
+.tl .hd .lg{display:flex;align-items:center;min-height:9mm;}
+.tl .hd .ph{font-size:10pt;font-weight:800;}
+.tl .oi{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm;flex:none;}
+.tl .oi .c{font-size:6.5pt;font-weight:800;letter-spacing:.14em;}
+.tl .oi .id{font-size:15pt;font-weight:900;letter-spacing:.02em;line-height:1.1;white-space:nowrap;}
+.tl .oi .dt{font-size:7.5pt;font-weight:600;margin-top:.5mm;}
+.tl .cr{background:#000;color:#fff;padding:1.6mm 2.4mm;border-radius:1.2mm;text-align:center;font-weight:900;font-size:9pt;line-height:1.15;flex:none;}
+.tl .cr small{display:block;font-size:7pt;font-weight:700;letter-spacing:.04em;}
+.tl .bc{flex:none;text-align:center;}
+.tl .bc svg{width:100%;height:14mm;display:block;}
+.tl .to{border:.5mm solid #000;border-radius:1.5mm;padding:2.4mm 3mm;flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4mm;overflow:hidden;}
+.tl .to .c{font-size:6.5pt;font-weight:800;letter-spacing:.16em;}
+.tl .to .nm{font-weight:900;line-height:1.1;word-break:break-word;}
+.tl .to .pn{font-size:16pt;font-weight:900;letter-spacing:.03em;line-height:1.1;}
+.tl .to .ad{font-weight:700;line-height:1.28;word-break:break-word;}
+.tl .tm{flex:none;display:flex;justify-content:space-between;align-items:center;gap:3mm;padding:2.2mm 3.2mm;border-radius:1.5mm;}
+.tl .tm.cod{background:#000;color:#fff;}
+.tl .tm.paid{border:.7mm solid #000;}
+.tl .tm .c{font-size:7pt;font-weight:800;letter-spacing:.14em;}
+.tl .tm b{font-size:23pt;font-weight:900;line-height:1.05;display:block;}
+.tl .tm small{font-size:7pt;font-weight:700;display:block;margin-top:.6mm;}
+.tl .tm .bd{font-size:9pt;font-weight:900;border:.5mm solid currentColor;border-radius:1mm;padding:1mm 2mm;}
+.tl .it{flex:none;font-size:7.5pt;font-weight:600;line-height:1.3;max-height:12mm;overflow:hidden;}
+.tl .it b{font-weight:900;}
+.tl .fx{flex:none;display:flex;gap:3mm;align-items:center;border-top:.4mm dashed #000;padding-top:2mm;}
+.tl .fx .qr svg{width:22mm;height:22mm;display:block;}
+.tl .fx .tx{flex:1;font-size:7pt;font-weight:600;line-height:1.35;}
+.tl .fx .tx b{display:block;font-size:8pt;font-weight:900;}
+.tl .fx .fg{border:.5mm solid #000;font-weight:900;font-size:7.5pt;padding:1.4mm 2mm;text-align:center;letter-spacing:.05em;line-height:1.25;}
+.k-actions{position:fixed;left:0;right:0;top:0;padding:10px;text-align:center;background:#0F172A;z-index:9;}
+.k-actions button{padding:10px 26px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+.k-actions span{color:#CBD5E1;font-size:.72rem;margin-left:12px;}
+@media screen{body{background:#CBD5E1;padding-top:56px;}.tl{margin:14px auto;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
+@media print{.k-actions{display:none;}body{padding-top:0;}}
+`;
+function stickerThermalHTML(o){
+  const E=gtEsc,m=gtMoney(o),addr=gtAddr(o);
+  const co=ST.settings&&ST.settings.contactNumber;
+  const nmLen=String(o.customerName||'').length;
+  const nmPt=nmLen>30?11:nmLen>22?13:nmLen>15?15:18;
+  const adPt=addr.length>150?8.5:addr.length>110?9.5:addr.length>75?11:addr.length>45?12.5:14;
+  const items=gtOrderItems(o),pcs=items.reduce((s,i)=>s+(Number(i.qty)||1),0);
+  const itTxt=items.slice(0,3).map(i=>'<b>'+(Number(i.qty)||1)+'×</b> '+E(i.name||'-')).join(' · ')+(items.length>3?' · +'+(items.length-3)+' more':'');
+  let money='';
+  if(m.total>0){
+    money=m.due<=0
+      ?`<div class="tm paid"><div><div class="c">PAYMENT</div><b>PAID</b><small>Do not collect cash</small></div><div class="bd">PREPAID</div></div>`
+      :`<div class="tm cod"><div><div class="c">COD · COLLECT</div><b>${gtFmt(m.due)}</b><small>${m.adv>0?'Total '+gtFmt(m.total)+' − Advance '+gtFmt(m.adv):'Cash on delivery'}</small></div><div class="bd">COD</div></div>`;
+  }
+  const cr=(o.courier||o.consignmentId)?`<div class="cr">${E((o.courier||'COURIER').toUpperCase())}${o.consignmentId?`<small>CN ${E(o.consignmentId)}</small>`:''}</div>`:'';
+  return `<div class="tl">
+    <div class="hd"><div class="lg">${printLogoHTML(30)}</div>${co?`<div class="ph">${E(co)}</div>`:''}</div>
+    <div class="oi"><div><div class="c">ORDER ID</div><div class="id">${E(o.id)}</div><div class="dt">${E(formatDateTime(o.createdAt))}</div></div>${cr}</div>
+    <div class="bc">${gtBC(o,300,50)}</div>
+    <div class="to"><div class="c">DELIVER TO</div><div class="nm" style="font-size:${nmPt}pt">${E(o.customerName||'-')}</div><div class="pn">${E(o.customerPhone||'-')}</div><div class="ad" style="font-size:${adPt}pt">${E(addr)}</div></div>
+    ${money}
+    <div class="it">${itTxt}</div>
+    <div class="fx"><div class="qr">${gtQR(o,200)}</div><div class="tx"><b>Scan to track your order</b>${pcs} item${pcs>1?'s':''} · Packed with care.<br>Thank you for shopping with us!</div><div class="fg">FRAGILE<br>HANDLE<br>WITH CARE</div></div>
+  </div>`;
+}
+function stickerThermalDoc(title,orders){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>${STK_THERMAL_STYLE}</style></head><body>
+<div class="k-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button><span>Thermal label · 100×150 mm · one label per page</span></div>
+${orders.map(stickerThermalHTML).join('')}</body></html>`;
+}
+/* ── ORDER SHEET: compact colour cards (A4, 2 columns) or 80 mm thermal receipt ── */
+const SHEET_CSS=`
+:root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
+--navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
+--red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
+@page{size:A4 portrait;margin:8mm;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter',system-ui,sans-serif;padding:12px;color:var(--black);background:#fff;}
+.sheet-grid{column-count:2;column-gap:5mm;column-fill:auto;max-width:920px;margin:0 auto;}
+.sheet-card{border:1px solid var(--border2);border-radius:8px;padding:8px;break-inside:avoid;page-break-inside:avoid;margin-bottom:5mm;}
+.sc-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid var(--navy);padding-bottom:6px;margin-bottom:6px;}
+.sc-brand{display:flex;align-items:center;min-height:22px;}
+.sc-oid{text-align:right;font-size:.6rem;color:var(--gray);line-height:1.35;}
+.sc-oid b{color:#000;font-size:.68rem;}
+.sc-oid svg{display:block;margin:3px 0 0 auto;}
+.sc-cust{background:var(--bg);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:.64rem;display:flex;gap:8px;}
+.sc-cust-col{flex:1;}
+.sc-cust-col div{margin-bottom:2px;}
+.sc-cust-div{width:1px;background:var(--border2);align-self:stretch;}
+.sc-ft{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--border2);font-size:.58rem;color:var(--gray);}
+.sc-ft svg{width:54px;height:54px;flex:none;}
+table{border-collapse:collapse;width:100%;}
+.bulk-actions{margin:18px auto;text-align:center;max-width:920px;}
+.bulk-actions button{padding:10px 24px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media print{ body{padding:0;} .bulk-actions{display:none;} }
+`;
+function sheetCardHTML(o){
+  const E=escHtml;
+  return `<div class="sheet-card">
+    <div class="sc-hdr">
+      <div class="sc-brand">${printLogoHTML(22)}</div>
+      <div class="sc-oid">Order ID: <b>${E(o.id)}</b><br>${E(formatDateTime(o.createdAt))}${gtBC(o,120,22)}</div>
+    </div>
+    <div class="sc-cust">
+      <div class="sc-cust-col"><div><b>Name:</b> ${E(o.customerName||'-')}</div><div><b>Phone:</b> ${E(o.customerPhone||'-')}</div>${(o.courier||o.consignmentId)?`<div><b>Courier:</b> ${E(o.courier||'-')}${o.consignmentId?' · CN '+E(o.consignmentId):''}</div>`:''}</div>
+      <div class="sc-cust-div"></div>
+      <div class="sc-cust-col"><div><b>Address:</b> ${E(gtAddr(o))}</div></div>
+    </div>
+    ${orderDetailHTML(o,false,true)}
+    ${printAdvancePaymentHTML(o)}
+    <div class="sc-ft">${gtQR(o,120)}<div>Scan to open order tracking.<br>Printed from Glastime admin panel.</div></div>
+  </div>`;
+}
+function sheetColourDoc(orders){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Sheets (${orders.length}) — GLASTIME</title><style>${SHEET_CSS}</style></head><body>
+  <div class="sheet-grid">${orders.map(sheetCardHTML).join('')}</div>
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
+</body></html>`;
+}
+const SHEET_THERMAL_CSS=`
+@page{margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter','Noto Sans Bengali',Arial,sans-serif;color:#000;background:#fff;font-size:8.5pt;}
+.rc{width:80mm;padding:4mm 4mm 6mm;page-break-after:always;break-after:page;background:#fff;}
+.rc:last-of-type{page-break-after:auto;break-after:auto;}
+.rc .lg{display:flex;justify-content:center;align-items:center;min-height:10mm;margin-bottom:1mm;}
+.rc .ti{text-align:center;font-size:7pt;font-weight:800;letter-spacing:.2em;border-top:.5mm solid #000;border-bottom:.5mm solid #000;padding:1mm 0;margin:1.5mm 0;}
+.rc .id{text-align:center;font-size:12.5pt;font-weight:900;margin-top:1mm;}
+.rc .dt{text-align:center;font-size:7.5pt;font-weight:600;margin-bottom:1.5mm;}
+.rc .bc svg{width:100%;height:11mm;display:block;}
+.rc .sec{margin-top:2.5mm;padding-top:2mm;border-top:.3mm dashed #000;}
+.rc .sec .h{font-size:6.5pt;font-weight:800;letter-spacing:.16em;margin-bottom:1mm;}
+.rc .cu b{font-weight:900;}
+.rc .cu div{line-height:1.35;margin-bottom:.6mm;word-break:break-word;}
+.rc .ln{display:flex;justify-content:space-between;gap:3mm;line-height:1.3;}
+.rc .ln span:last-child{font-weight:800;white-space:nowrap;}
+.rc .it{margin-bottom:2mm;}
+.rc .it .nm{font-weight:900;}
+.rc .it .sub{padding-left:2.5mm;font-size:7.5pt;line-height:1.3;}
+.rc .it .rx{margin:1mm 0 0 2.5mm;font-size:7.5pt;border:.3mm solid #000;padding:1mm 1.5mm;line-height:1.4;}
+.rc .it .rx b{font-weight:900;}
+.rc .tt{display:flex;justify-content:space-between;align-items:center;margin-top:1.5mm;padding:1.5mm 2mm;background:#000;color:#fff;font-weight:900;font-size:10.5pt;}
+.rc .qr{display:flex;gap:3mm;align-items:center;margin-top:3mm;font-size:7pt;font-weight:600;line-height:1.35;}
+.rc .qr svg{width:22mm;height:22mm;flex:none;}
+.rc .ft{text-align:center;font-size:6.5pt;margin-top:3mm;font-weight:600;}
+.bulk-actions{margin:18px auto;text-align:center;}
+.bulk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media screen{body{background:#CBD5E1;padding:14px 0;}.rc{margin:0 auto 14px;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
+@media print{.bulk-actions{display:none;}}
+`;
+function sheetReceiptHTML(o){
+  const E=escHtml,items=gtOrderItems(o);
+  const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
+  const lv={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
+  const ix={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
+  const f=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
+  const itHTML=items.map((it,n)=>{
+    const sub=[];
+    const col=(it.colorVariant&&it.colorVariant.name)||(it.variant&&it.variant.l)||(typeof it.variant==='string'?it.variant:'');
+    if(col)sub.push('Frame color: '+E(col));
+    if(it.glass&&it.glass!=='none')sub.push('Glass: '+E(gl[it.glass]||it.glass)+(it.glassPrice?' ('+gtFmt(it.glassPrice)+')':''));
+    if(it.color)sub.push('Lens color: '+E(it.color.name||it.color)+(it.color.code?' ('+E(it.color.code)+')':''));
+    if(it.hiIndex)sub.push('Index: '+E(ix[it.hiIndex]||it.hiIndex)+(it.hiIndexPrice?' ('+gtFmt(it.hiIndexPrice)+')':''));
+    if(it.lensVariant)sub.push('Lens type: '+E(lv[it.lensVariant]||it.lensVariant));
+    if(it.accessories&&it.accessories.length)sub.push('Accessories: '+it.accessories.map(a=>E(a.name)+' × '+a.qty).join(', '));
+    if(it.freeGifts&&it.freeGifts.length)sub.push('<b>FREE GIFT (pack with order):</b> '+it.freeGifts.map(E).join(', '));
+    let rx='';
+    const r=it.rx;
+    if(r&&(f(r.r&&r.r.sph)||f(r.r&&r.r.cyl)||f(r.r&&r.r.axis)||f(r.r&&r.r.add)||f(r.l&&r.l.sph)||f(r.l&&r.l.cyl)||f(r.l&&r.l.axis)||f(r.l&&r.l.add)||f(r.pd))){
+      const side=(l,s)=>'<b>'+l+'</b> SPH '+E((s&&s.sph)||'—')+' · CYL '+E((s&&s.cyl)||'—')+' · AXIS '+E((s&&s.axis)||'—')+' · ADD '+E((s&&s.add)||'—');
+      rx=`<div class="rx"><b>PRESCRIPTION</b><br>${side('R',r.r)}<br>${side('L',r.l)}${r.pd?'<br><b>PD</b> '+E(r.pd)+' mm'+(r.pdSplit?' (R '+E(r.pdSplit.r)+' / L '+E(r.pdSplit.l)+')':''):''}</div>`;
+    }
+    if(it.rxImageUrl)rx+=`<div class="rx"><b>Prescription photo attached</b> — view it in the admin panel.</div>`;
+    return `<div class="it"><div class="ln nm"><span>${items.length>1?(n+1)+'. ':''}${E(it.name||'-')}${it.qty>1?' × '+it.qty:''}</span><span>${gtFmt(it.total)}</span></div>${sub.map(s=>'<div class="sub">'+s+'</div>').join('')}${rx}</div>`;
+  }).join('');
+  const m=gtMoney(o);
+  let pay='';
+  if(o.advancePayment){
+    pay=`<div class="ln"><span>Advance (${E(o.advancePayment.method||'')})</span><span>− ${gtFmt(m.adv)}</span></div><div class="ln" style="font-weight:900"><span>${m.due>0?'DUE ON DELIVERY':'FULLY PAID'}</span><span>${gtFmt(m.due)}</span></div>`;
+  }
+  return `<div class="rc">
+    <div class="lg">${printLogoHTML(34)}</div>
+    <div class="ti">ORDER SHEET</div>
+    <div class="id">${E(o.id)}</div><div class="dt">${E(formatDateTime(o.createdAt))}</div>
+    <div class="bc">${gtBC(o,300,50)}</div>
+    <div class="sec cu"><div class="h">CUSTOMER</div><div><b>${E(o.customerName||'-')}</b></div><div>${E(o.customerPhone||'-')}</div><div>${E(gtAddr(o))}</div>${(o.courier||o.consignmentId)?`<div>Courier: <b>${E(o.courier||'-')}</b>${o.consignmentId?' · CN '+E(o.consignmentId):''}</div>`:''}</div>
+    <div class="sec"><div class="h">ITEMS${items.length>1?' ('+items.length+')':''}</div>${itHTML}</div>
+    <div class="sec">${o.deliveryCharge?`<div class="ln"><span>Delivery</span><span>${gtFmt(o.deliveryCharge)}</span></div>`:''}${o.promoDiscount?`<div class="ln"><span>Promo${o.promoCode?' ('+E(o.promoCode)+')':''}</span><span>− ${gtFmt(o.promoDiscount)}</span></div>`:''}<div class="tt"><span>TOTAL</span><span>${gtFmt(o.total)}</span></div>${pay}</div>
+    <div class="qr">${gtQR(o,200)}<div><b>Scan to track the order</b><br>Printed from Glastime admin panel.</div></div>
+    <div class="ft">— Thank you —</div>
+  </div>`;
+}
+function sheetThermalDoc(orders){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Receipts (${orders.length}) — GLASTIME</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet"><style>${SHEET_THERMAL_CSS}</style></head><body>
+  ${orders.map(sheetReceiptHTML).join('')}
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
+</body></html>`;
+}
+/* ── Format chooser (colour / thermal) shown before every sticker or order-sheet print ── */
+window.gtPrintDo=function(kind,fmt,ids){
+  try{localStorage.setItem('gt_pfmt_'+kind,fmt);}catch(e){}
+  const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
+  if(!orders.length){showToast('অর্ডার পাওয়া যায়নি','err');return;}
+  const n=orders.length;
+  if(kind==='sticker')stickerOpenWin(fmt==='thermal'?stickerThermalDoc('Thermal Labels ('+n+') — GLASTIME',orders):stickerPrintDoc('Sticker Labels ('+n+') — GLASTIME',orders));
+  else stickerOpenWin(fmt==='thermal'?sheetThermalDoc(orders):sheetColourDoc(orders));
+};
+window.gtPrintChoose=function(kind,ids){
+  let last='colour';try{last=localStorage.getItem('gt_pfmt_'+kind)||'colour';}catch(e){}
+  const old=document.getElementById('gt-pfmt');if(old)old.remove();
+  const t=kind==='sticker'?'Delivery sticker':'Order sheet';
+  const d1=kind==='sticker'?'A4 sheet · 9 stickers per page · 55×90 mm':'A4 sheet · compact cards, 2 per row';
+  const d2=kind==='sticker'?'Thermal label · 100×150 mm · black &amp; white · one label per page':'Thermal receipt · 80 mm wide · black &amp; white · one order per receipt';
+  const ic1='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+  const ic2='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M9 14h3"/></svg>';
+  const el=document.createElement('div');el.id='gt-pfmt';
+  el.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,15,30,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  const card=(fmt,ic,name,desc)=>`<button data-f="${fmt}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:12px;border:2px solid ${last===fmt?'#2563EB':'#E2E8F0'};background:${last===fmt?'#EAF1FF':'#fff'};cursor:pointer;font-family:inherit;color:#0A0A0A"><span style="color:#2563EB;flex:none;display:flex">${ic}</span><span><b style="display:block;font-size:.92rem">${name}</b><span style="font-size:.74rem;color:#64748B;line-height:1.35;display:block;margin-top:2px">${desc}</span></span></button>`;
+  el.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:18px 16px 14px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:1rem">Print ${t}${ids.length>1?' ('+ids.length+')':''}</b><button data-x style="background:none;border:none;font-size:1.5rem;line-height:1;cursor:pointer;color:#64748B">&times;</button></div>
+    <div style="font-size:.76rem;color:#64748B;margin-bottom:12px">Choose a print format</div>
+    <div style="display:flex;flex-direction:column;gap:9px">${card('colour',ic1,'Colour print',d1)}${card('thermal',ic2,'Thermal print',d2)}</div></div>`;
+  el.addEventListener('click',function(e){
+    if(e.target===el||e.target.closest('[data-x]')){el.remove();return;}
+    const b=e.target.closest('[data-f]');if(!b)return;
+    el.remove();gtPrintDo(kind,b.dataset.f,ids);
+  });
+  document.body.appendChild(el);
+};
 window.printStickerLabel=function(id){
-  const o=ST.orders.find(x=>x.id===id);
-  if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
-  stickerOpenWin(stickerPrintDoc('Sticker Label — '+o.id+' — GLASTIME',[o]));
+  if(!ST.orders.find(x=>x.id===id)){showToast('অর্ডার পাওয়া যায়নি','err');return;}
+  gtPrintChoose('sticker',[id]);
 };
 window.printBulkStickers=function(){
   const ids=selectedOrderIds();
   if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
-  const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
-  stickerOpenWin(stickerPrintDoc('Sticker Labels ('+orders.length+') — GLASTIME',orders));
+  gtPrintChoose('sticker',ids);
 };
-// ── PRINT: ORDER SHEET — customer name/phone/order ID + full item list. No status/tracking shown. ──
-// Reuses orderDetailHTML() so the printed items always match what's shown in the admin panel.
 window.printOrderSheet=function(id){
-  const o=ST.orders.find(x=>x.id===id);
-  if(!o){showToast('অর্ডার পাওয়া যায়নি','err');return;}
-  const w=window.open('','_blank');
-  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const bodyHTML=orderDetailHTML(o);
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Order Sheet — ${o.id} — GLASTIME</title>
-<style>
-:root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
---navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
---red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter',system-ui,sans-serif;padding:28px;color:var(--black);max-width:760px;margin:0 auto;background:#fff;}
-.po-hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--navy);padding-bottom:14px;margin-bottom:16px;}
-.po-brand{font-weight:800;font-size:1.3rem;letter-spacing:1px;color:var(--navy);}
-.po-sub{font-size:.75rem;color:var(--gray);margin-top:2px;}
-.po-meta{text-align:right;font-size:.82rem;color:var(--gray);}
-.po-meta b{color:var(--black);}
-.po-cust{background:var(--bg);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:.85rem;display:flex;gap:16px;}
-.po-cust-col{flex:1;}
-.po-cust-col div{margin-bottom:4px;}
-.po-cust-div{width:1.5px;background:var(--border2);align-self:stretch;}
-.po-footer{margin-top:24px;text-align:center;font-size:.7rem;color:var(--gray2);}
-.po-actions{margin:22px 0;text-align:center;}
-.po-actions button{padding:11px 28px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-table{border-collapse:collapse;}
-@media print{ body{padding:0;max-width:none;} .po-actions{display:none;} }
-</style></head><body>
-  <div class="po-hdr">
-    <div>
-      <div class="po-brand">${printLogoHTML(38)}</div>
-      <div class="po-sub">Premium Eyewear — Bangladesh</div>
-    </div>
-    <div class="po-meta">
-      <div>Order ID: <b>${o.id}</b></div>
-      <div>${formatDateTime(o.createdAt)}</div>
-    </div>
-  </div>
-  <div class="po-cust">
-    <div class="po-cust-col">
-      <div><b>নাম:</b> ${escHtml(o.customerName||'-')}</div>
-      <div><b>ফোন:</b> ${escHtml(o.customerPhone||'-')}</div>
-    </div>
-    <div class="po-cust-div"></div>
-    <div class="po-cust-col">
-      <div><b>ঠিকানা:</b> ${escHtml(((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-')}</div>
-    </div>
-  </div>
-  ${bodyHTML}
-  ${printAdvancePaymentHTML(o)}
-  <div class="po-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন</button></div>
-  <div class="po-footer">এই অর্ডারটি এডমিন প্যানেল থেকে প্রিন্ট করা হয়েছে</div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
+  if(!ST.orders.find(x=>x.id===id)){showToast('অর্ডার পাওয়া যায়নি','err');return;}
+  gtPrintChoose('sheet',[id]);
+};
+window.printBulkOrderSheets=function(){
+  const ids=selectedOrderIds();
+  if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
+  gtPrintChoose('sheet',ids);
 };
 // ── BULK SELECTION (checkboxes on order cards) ──
 function selectedOrderIds(){
@@ -6111,60 +6388,6 @@ window.updateBulkPrintBar=function(){
 window.toggleSelectAllOrders=function(cb){
   document.querySelectorAll('.ao-select').forEach(x=>{x.checked=cb.checked;});
   updateBulkPrintBar();
-};
-// ── BULK PRINT: STICKER LABELS — many orders' labels packed into a 2-column grid in ONE print job,
-// so the browser paginates them together instead of wasting a full page per order (as separate tabs would). ──
-window.printBulkOrderSheets=function(){
-  const ids=selectedOrderIds();
-  if(!ids.length){showToast('অন্তত একটি অর্ডার সিলেক্ট করুন','err');return;}
-  const orders=ids.map(id=>ST.orders.find(x=>x.id===id)).filter(Boolean);
-  const w=window.open('','_blank');
-  if(!w){showToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে এই সাইটের জন্য পপ-আপ অনুমতি দিন','err');return;}
-  const cardsHTML=orders.map(o=>{
-    const bodyHTML=orderDetailHTML(o);
-    return `<div class="sheet-card">
-      <div class="sc-hdr">
-        <div class="sc-brand">${printLogoHTML(20)}</div>
-        <div class="sc-oid">Order ID: <b>${o.id}</b><br>${formatDateTime(o.createdAt)}</div>
-      </div>
-      <div class="sc-cust">
-        <div class="sc-cust-col"><div><b>নাম:</b> ${escHtml(o.customerName||'-')}</div><div><b>ফোন:</b> ${escHtml(o.customerPhone||'-')}</div></div>
-        <div class="sc-cust-div"></div>
-        <div class="sc-cust-col"><div><b>ঠিকানা:</b> ${escHtml(((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-')}</div></div>
-      </div>
-      ${bodyHTML}
-      ${printAdvancePaymentHTML(o)}
-    </div>`;
-  }).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Order Sheets (${orders.length}) — GLASTIME</title>
-<style>
-:root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
---navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
---red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter',system-ui,sans-serif;padding:16px;color:var(--black);background:#fff;}
-/* Multi-column (newspaper-style) instead of grid: each order takes only the height it needs and
-   the next one packs in right behind it, instead of grid's row-pairing leaving gaps beside shorter
-   items and pushing the whole next row to a new page even when there was room left on this one. */
-.sheet-grid{column-count:2;column-gap:14px;column-fill:auto;max-width:920px;margin:0 auto;}
-.sheet-card{border:1px solid var(--border2);border-radius:10px;padding:10px;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;}
-.sc-hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid var(--navy);padding-bottom:6px;margin-bottom:6px;}
-.sc-oid{text-align:right;font-size:.6rem;color:var(--gray);}
-.sc-cust{background:var(--bg);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:.64rem;display:flex;gap:8px;}
-.sc-cust-col{flex:1;}
-.sc-cust-col div{margin-bottom:2px;}
-.sc-cust-div{width:1px;background:var(--border2);align-self:stretch;}
-table{border-collapse:collapse;width:100%;}
-.bulk-actions{margin:18px auto;text-align:center;max-width:920px;}
-.bulk-actions button{padding:10px 24px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ body{padding:0;} .bulk-actions{display:none;} }
-</style></head><body>
-  <div class="sheet-grid">${cardsHTML}</div>
-  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}প্রিন্ট করুন (${orders.length}টি)</button></div>
-</body></html>`);
-  w.document.close();
-  w.onload=function(){ setTimeout(function(){ w.focus(); w.print(); },350); };
 };
 window.delOrder=async function(id){
   if(!confirm('এই অর্ডারটি মুছে ফেলবেন?'))return;
@@ -11767,7 +11990,7 @@ W.posOpen=()=>{
       case 'product':if(has(a[1])){openProd(a[1]);return true;}return false;
       case 'cart':openCart();return true;
       case 'account':openAcc();return true;
-      case 'track':openTrackOrder(false);return true;
+      case 'track':openTrackOrder(false);if(a[1]){setTimeout(function(){var i=document.getElementById('track-oid');if(i)i.value=a[1];var p=document.getElementById('track-phone');if(p)p.focus();},60);}return true;
       case 'category':if(a[1]){filterCat(a[1],a[2]||'all');var k=a[1],sb=a[2]||'all';setTimeout(function(){if(window._gtLastCat&&_gtLastCat[0]===k)filterCat(k,sb);},2500);return true;}return false;
       case 'brand':if(a[1]){filterBrand(a[1]);return true;}return false;
       case 'checkout':
