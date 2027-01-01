@@ -2479,6 +2479,28 @@ body.gt-fsm-lock{width:100%;}
 .sha-pv{width:96px;height:64px;flex:none;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.62rem;color:var(--gray2)}
 .sha-pv img{width:100%;height:100%;object-fit:contain}
 .sha-up{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:6px;font-size:.7rem;font-weight:800;cursor:pointer;background:#fff}
+
+.ls-home{max-width:1180px;margin:34px auto 10px;padding:0 16px}
+.ls-h-head{text-align:center;margin-bottom:14px}
+.ls-eye{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.22em;color:var(--blue);margin-bottom:6px}
+.ls-h-head h2{font-size:1.5rem;font-weight:800;color:var(--navy);margin:0 0 6px}
+.ls-h-head p{font-size:.82rem;color:var(--gray);max-width:560px;margin:0 auto;line-height:1.6}
+.ls-h-tabs{justify-content:center;margin:12px 0}
+.ls-h-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:900px){.ls-h-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.ls-hc{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.06);transition:.2s}
+.ls-hc:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.12)}
+.ls-hc-i{background:linear-gradient(#F7F9FC,#EDF2F8);aspect-ratio:3/2;display:flex;align-items:center;justify-content:center}
+.ls-hc-i img{width:100%;height:100%;object-fit:contain;display:block}
+.ls-hc-b{padding:12px 13px 14px}
+.ls-hc-t{display:inline-block;font-size:.56rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--blue3);color:var(--blue);padding:2px 8px;border-radius:99px}
+.ls-hc-b h3{font-size:1rem;font-weight:800;color:var(--navy);margin:6px 0 4px}
+.ls-hc-b p{font-size:.74rem;color:var(--gray);line-height:1.55;margin:0 0 8px}
+.ls-hc-m{display:flex;justify-content:space-between;gap:8px;font-size:.68rem;border-top:1px dashed var(--border);padding:5px 0 0;margin-top:5px}
+.ls-hc-m span{color:var(--gray2);font-weight:700}.ls-hc-m b{color:var(--navy);text-align:right}
+.ls-h-cta{text-align:center;margin-top:18px}.ls-h-cta button{background:var(--navy);color:#fff;border:0;border-radius:99px;padding:12px 28px;font-family:var(--ff);font-weight:800;font-size:.82rem;cursor:pointer}
+.ls-card small{display:block;font-size:.62rem;color:var(--gray);margin-top:2px}
+.sha-f textarea.aoi{resize:vertical;font-family:inherit}
 </style>
 
 <script>
@@ -2604,13 +2626,36 @@ function renderHero(){
   w.innerHTML=`<img src="${escHtml(src)}" alt="" fetchpriority="high">`+((eb||tt||btn)?`<div class="hero-txt">${eb?`<span class="hero-eyebrow">${escHtml(eb)}</span>`:''}${tt?`<h1 class="hero-title">${escHtml(tt).replace(/\n/g,'<br>')}</h1>`:''}${btn}</div>`:'');
 }
 window.renderHero=renderHero;
-/* hero button: always the same action — scroll down so the banner moves up and the products come into view */
+/* hero button: ALWAYS lands on the normal home product cards (below banner + category/brand rows).
+   - if a search / category / brand result page is open, it returns to the normal home first
+   - re-checks the position while the page settles (lazy images / reveal animations shift layout) so it never stops short
+   - stops correcting the moment the visitor scrolls themselves */
 window.heroScrollDown=function(){
-  const h=document.getElementById('hero');
-  const t=[document.getElementById('home-cat-sections'),document.getElementById('catTiles'),document.getElementById('brandSec')].find(e=>e&&e.offsetParent!==null&&e.getBoundingClientRect().height>0);
-  const nav=document.querySelector('.navbar');const off=(nav?nav.getBoundingClientRect().height:0)+8;
-  const y=t?t.getBoundingClientRect().top+window.scrollY-off:(h?h.getBoundingClientRect().bottom+window.scrollY-off:0);
-  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  const $=id=>document.getElementById(id);
+  const home=$('home-cat-sections'),ps=$('ps');
+  if(ps&&ps.style.display==='block'){
+    try{const si=$('search-input-main');if(si&&si.value)si.value='';}catch(e){}
+    try{closeMenu();}catch(e){}
+    document.querySelectorAll('.brand-tile,.chip').forEach(x=>x.classList.remove('on'));
+    const st2=$('st');if(st2)st2.classList.remove('brand-page-title');
+    ps.style.display='none';if(home)home.style.display='block';
+  }
+  const token=window._hsTok=(window._hsTok||0)+1;
+  let cancelled=false;
+  const stop=()=>{cancelled=true;};
+  ['wheel','touchstart','keydown','mousedown'].forEach(ev=>window.addEventListener(ev,stop,{once:true,passive:true}));
+  const target=()=>[home,$('catTiles'),$('brandSec')].find(e=>e&&e.style.display!=='none'&&e.getBoundingClientRect().height>40);
+  const calc=()=>{
+    const t=target(),nav=document.querySelector('.navbar'),off=(nav?nav.getBoundingClientRect().height:0)+8;
+    if(t)return Math.max(0,Math.round(t.getBoundingClientRect().top+window.scrollY-off));
+    const h=$('hero');return h?Math.max(0,Math.round(h.getBoundingClientRect().bottom+window.scrollY-off)):0;
+  };
+  window.scrollTo({top:calc(),behavior:'smooth'});
+  [400,850,1400].forEach((ms,i)=>setTimeout(()=>{
+    if(cancelled||token!==window._hsTok)return;
+    const y=calc();
+    if(Math.abs(window.scrollY-y)>3)window.scrollTo({top:y,behavior:i===2?'auto':'smooth'});
+  },ms));
 };
 function renderCatTiles(){
   if(window.renderFooterExtras)try{renderFooterExtras();}catch(e){}
@@ -2656,6 +2701,7 @@ window.initRevealObserver=function(){
 // ── SHOP BY BRAND ROW (homepage) ──
 function renderBrandRow(){
   renderCatTiles();
+  if(window.gtRenderShapeHome)try{gtRenderShapeHome();}catch(e){}
   const sec=document.getElementById('brandSec');const row=document.getElementById('brandRow');
   if(!sec||!row)return;
   if(!ST.brands||!ST.brands.length){sec.style.display='none';return;}
@@ -10045,7 +10091,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     // Load settings
     if(window.loadSettingsFromFirebase){
       const s=await window.loadSettingsFromFirebase();
-      if(s){delete s.adminPassword;Object.assign(ST.settings,s);pxInit();applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderHero();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
+      if(s){delete s.adminPassword;Object.assign(ST.settings,s);if(window.gtRenderShapeHome)try{gtRenderShapeHome();}catch(e){}pxInit();applyLogo();applyMenuBg();applyAnnouncement();applyLightLogo();initQRFields();renderFooterExtras();renderHero();renderTyPolicyGroupsAdmin();if(ST.adminLoggedIn){laPaymentLogosAdmin();laQRAdmin();}
         // If the admin panel is already open (e.g. page was refreshed while inside it and the
         // Firebase session auto-restored), the settings/logo forms may have already been
         // populated from default values BEFORE this data arrived. Re-populate them now so
@@ -10253,6 +10299,14 @@ window.addEventListener('DOMContentLoaded',()=>{
     <h2 class="brand-sec-title">Shop by brand</h2>
     <div class="brand-row" id="brandRow"></div>
   </div>
+
+  <!-- FIND YOUR LENS SHAPE (admin-uploaded images; hidden until at least one is uploaded) -->
+  <section class="ls-home reveal-sec" id="lensShapeSec" style="display:none">
+    <div class="ls-h-head"><span class="ls-eye">RIMLESS COLLECTION</span><h2>Find Your Lens Shape</h2><p>Eighteen signature cuts for every occasion. Pick the shape you love, then choose a rimless frame &mdash; we cut your lenses to match.</p></div>
+    <div class="ft-chips ls-h-tabs" id="lsHomeTabs"></div>
+    <div class="ls-h-grid" id="lsHomeGrid"></div>
+    <div class="ls-h-cta"><button onclick="gtOpenRimless()">Shop Rimless Frames</button></div>
+  </section>
 
   <!-- HOMEPAGE CATEGORY SECTIONS (always visible, replaces old single All Products grid) -->
   <div id="home-cat-sections"></div>
@@ -11999,14 +12053,32 @@ W.posOpen=()=>{
 (function(){
 var DT=[{key:'metal',label:'Metal Frame'},{key:'cell',label:'Cell Frame'},{key:'rimless',label:'Rimless Frame',shapes:true}];
 var GROUPS=[{key:'office',label:'Office'},{key:'daily',label:'Daily'},{key:'night',label:'Night Out'}];
-var DEF={office:['Slate','Ledger','Crest','Meridian','Anchor','Harbor','Cameo','Lintel'],daily:['Breeze','Loop','Willow','Ripple','Pebble','Orbit','Dune','Bloom'],night:['Vixen','Lotus','Mirage','Halo','Noir','Comet','Siren','Velvet']};
+var DEF=[
+['office','Rectangle','Clean horizontal lines with softened corners. The most dependable shape for the boardroom: sharp, focused and quietly confident.','Round & Oval faces','Lens 52 × 36 mm'],
+['office','Square','Balanced proportions with crisp, gently rounded corners. Adds structure and a polished, authoritative look.','Round & Oval faces','Lens 50 × 42 mm'],
+['office','Panto','A flat top that curves into a rounded base. Timeless, thoughtful and comfortable through long working days.','Square & Heart faces','Lens 49 × 41 mm'],
+['office','Browline','A strong straight brow line above a softly curved lower edge. Defines the upper face with a confident, classic profile.','Oval & Round faces','Lens 52 × 40 mm'],
+['office','Aviator','A graceful teardrop cut, wider at the top and tapering below. A refined classic that moves easily from meetings to evenings.','Square & Oval faces','Lens 54 × 44 mm'],
+['office','Slim Octagon','Eight softly defined edges in a narrow profile. A modern, creative take on formal eyewear.','Round & Oval faces','Lens 50 × 36 mm'],
+['daily','Round','Perfect circles for a relaxed, youthful and effortless look. Light to wear and easy to style with anything.','Square & Heart faces','Lens 48 × 46 mm'],
+['daily','Oval','Soft curves with no hard edges. Flattering, friendly and comfortable for all-day wear.','Most face shapes','Lens 52 × 40 mm'],
+['daily','Cushion','A rounded square with full, pillowy corners. Casual and modern, with a softer feel than a classic square.','Oval & Round faces','Lens 51 × 42 mm'],
+['daily','Wayfarer','Slightly wider at the top and tapered toward the bottom. A timeless everyday shape with a relaxed attitude.','Round & Oval faces','Lens 52 × 41 mm'],
+['daily','Almond','Gently pointed ends, like an almond. Lifts the face and adds a subtle, stylish edge to everyday looks.','Round & Square faces','Lens 53 × 39 mm'],
+['daily','Soft Hexagon','Six softened sides for a quietly trendy look. Stands out without trying too hard.','Oval & Round faces','Lens 50 × 43 mm'],
+['night','Cat-Eye','Upswept outer corners for a glamorous, flirty silhouette. Made for dinners, dates and dressing up.','Heart & Oval faces','Lens 54 × 43 mm'],
+['night','Butterfly','Full and oversized, widening toward the outer edges. A bold, fashion-forward statement for the evening.','Oval & Heart faces','Lens 55 × 46 mm'],
+['night','Diamond','Sharp, angular edges in a gem-like form. Eye-catching and editorial under party lights.','Oval & Round faces','Lens 50 × 46 mm'],
+['night','Angular Wing','Sharp upswept corners with a sculpted lower curve. Dramatic and confident, made for the spotlight.','Round & Heart faces','Lens 54 × 40 mm'],
+['night','Oversized Square','Large, bold square lenses with strong lines. Glamorous, high-fashion and impossible to miss.','Oval & Round faces','Lens 56 × 48 mm'],
+['night','Sharp Hexagon','Crisp six-sided geometry. A striking, modern choice for nights out and special events.','Oval & Round faces','Lens 52 × 44 mm']];
 window.GT_SHAPE_GROUPS=GROUPS;
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function defShapes(){var a=[];GROUPS.forEach(function(g){DEF[g.key].forEach(function(n){a.push({key:g.key+'-'+n.toLowerCase(),name:n,group:g.key,img:null,on:true});});});return a;}
+function defShapes(){return DEF.map(function(r){return{key:r[0]+'-'+r[1].toLowerCase().replace(/[^a-z]+/g,'-'),group:r[0],name:r[1],desc:r[2],faces:r[3],size:r[4],img:null,on:true};});}
 window.gtHasTypes=function(cat){return cat==='sunglass'||cat==='power';};
 window.gtTypes=function(){var t=ST.settings&&ST.settings.frameTypes;return(t&&t.length)?t:DT;};
 window.gtTypeHasShapes=function(k){var t=gtTypes().filter(function(x){return x.key===k;})[0];return !!(t&&t.shapes);};
-window.gtLensShapes=function(){var s=ST.settings&&ST.settings.lensShapes;return(s&&s.length)?s:defShapes();};
+window.gtLensShapes=function(){var s=ST.settings&&ST.settings.lensShapes6;if(s&&s.length){var d=defShapes();return d.map(function(x){var m=s.filter(function(y){return y.key===x.key;})[0];return m?Object.assign({},x,m):x;});}return defShapes();};
 window.gtLensShapesLive=function(){return gtLensShapes().filter(function(x){return x.on!==false&&x.img;});};
 /* the step only exists for Rimless products with a lens, and only when the admin has uploaded at least one shape image */
 window.gtNeedShape=function(o){
@@ -12054,19 +12126,19 @@ window.laShapeAdmin=function(){
   var host=document.getElementById('shape-admin-body');if(!host)return;
   if(!window._shStage)window._shStage=JSON.parse(JSON.stringify(gtLensShapes()));
   var L=window._shStage,h='',n=L.filter(function(s){return s.img&&s.on!==false;}).length;
-  h+='<div class="sha-note">'+(n?'সাইটে দেখাচ্ছে: <b>'+n+'টি</b> শেপ (ছবি আপলোড করা + চালু)।':'<b>কোনো শেপে ছবি নেই</b> — তাই Rimless প্রোডাক্টে শেপের ধাপ আসছে না।')+' ছবি ছাড়া শেপ কাস্টমার দেখবে না।</div>';
+  h+='<div class="sha-note">'+(n?'সাইটে দেখাচ্ছে: <b>'+n+'টি</b> শেপ (ছবি আপলোড করা + চালু)।':'<b>কোনো শেপে ছবি নেই</b> — তাই হোমপেজ সেকশন ও Rimless অর্ডারের শেপ ধাপ কোনোটাই আসছে না।')+' ছবি ছাড়া শেপ কাস্টমার দেখবে না। প্রতিটা গ্রুপে ৬টা স্লট।</div>';
   GROUPS.forEach(function(g){
     h+='<div class="sha-g">'+g.label+'</div>';
     L.forEach(function(s,i){if(s.group!==g.key)return;
       h+='<div class="sha-row"><div class="sha-pv">'+(s.img?'<img src="'+esc(window.cldUrl?cldUrl(s.img,240):s.img)+'" alt="">':'<span>No image</span>')+'</div><div class="sha-f">'
        +'<input class="aoi" value="'+esc(s.name)+'" placeholder="Shape name" oninput="_shStage['+i+'].name=this.value">'
-       +'<div class="sha-2"><select class="asel2" onchange="_shStage['+i+'].group=this.value;laShapeAdmin()">'+GROUPS.map(function(x){return '<option value="'+x.key+'"'+(s.group===x.key?' selected':'')+'>'+x.label+'</option>';}).join('')+'</select>'
-       +'<label class="sha-up">'+(s.img?'Change image':'Upload image')+'<input type="file" accept="image/*" hidden onchange="gtShUp('+i+',this)"></label></div>'
-       +'<div class="sha-2"><label class="sha-on"><input type="checkbox"'+(s.on!==false?' checked':'')+' onchange="_shStage['+i+'].on=this.checked;laShapeAdmin()"> Show on site</label>'
-       +(s.img?'<button class="sha-del" onclick="gtShRmImg('+i+')">Remove image</button>':'')+'<button class="sha-del" onclick="gtShDel('+i+')">Delete</button></div></div></div>';
+       +'<textarea class="aoi" rows="3" placeholder="Description (English)" oninput="_shStage['+i+'].desc=this.value">'+esc(s.desc)+'</textarea>'
+       +'<div class="sha-2"><input class="aoi" value="'+esc(s.faces)+'" placeholder="Best for (e.g. Oval &amp; Round faces)" oninput="_shStage['+i+'].faces=this.value"><input class="aoi" value="'+esc(s.size)+'" placeholder="Size (e.g. Lens 52 × 40 mm)" oninput="_shStage['+i+'].size=this.value"></div>'
+       +'<div class="sha-2"><label class="sha-up">'+(s.img?'Change image':'Upload image')+'<input type="file" accept="image/*" hidden onchange="gtShUp('+i+',this)"></label>'+(s.img?'<button class="sha-del" onclick="gtShRmImg('+i+')">Remove image</button>':'')+'</div>'
+       +'<label class="sha-on"><input type="checkbox"'+(s.on!==false?' checked':'')+' onchange="_shStage['+i+'].on=this.checked;laShapeAdmin()"> Show on site</label></div></div>';
     });
   });
-  h+='<div style="display:flex;gap:8px;margin-top:10px"><button class="sha-btn" onclick="gtShAdd()">+ Add shape</button><button class="sha-btn pri" onclick="gtShSave()">Save shapes</button></div>';
+  h+='<div style="margin-top:10px"><button class="sha-btn pri" style="width:100%" onclick="gtShSave()">Save shapes</button></div>';
   host.innerHTML=h;
 };
 window.gtShUp=async function(i,inp){
@@ -12079,13 +12151,32 @@ window.gtShUp=async function(i,inp){
   laShapeAdmin();showToast('ছবি আপলোড হয়েছে — "Save shapes" চাপুন','ok');
 };
 window.gtShRmImg=function(i){var old=_shStage[i].img;_shStage[i].img=null;if(old&&window.logDeletedMedia)window.logDeletedMedia(old);laShapeAdmin();};
-window.gtShAdd=function(){var g=(GROUPS[0]||{}).key;_shStage.push({key:'shape-'+Date.now().toString(36),name:'New Shape',group:g,img:null,on:true});laShapeAdmin();};
-window.gtShDel=function(i){if(!confirm('এই শেপটা মুছে ফেলবেন?'))return;var old=_shStage[i].img;_shStage.splice(i,1);if(old&&window.logDeletedMedia)window.logDeletedMedia(old);laShapeAdmin();};
 window.gtShSave=async function(){
   for(var i=0;i<_shStage.length;i++){if(!String(_shStage[i].name||'').trim()){showToast('প্রতিটা শেপের নাম দিন','warn');return;}}
-  ST.settings.lensShapes=JSON.parse(JSON.stringify(_shStage));
+  ST.settings.lensShapes6=JSON.parse(JSON.stringify(_shStage));
   var ok=true;if(window.saveSettingsToFirebase)ok=await window.saveSettingsToFirebase(ST.settings);
-  showToast(ok?'শেপ সেভ হয়েছে':'সেভ ব্যর্থ — ইন্টারনেট চেক করুন',ok?'ok':'warn');laShapeAdmin();
+  showToast(ok?'শেপ সেভ হয়েছে':'সেভ ব্যর্থ — ইন্টারনেট চেক করুন',ok?'ok':'warn');laShapeAdmin();gtRenderShapeHome();
+};
+/* ── homepage section: Find Your Lens Shape ── */
+window.gtRenderShapeHome=function(){
+  var sec=document.getElementById('lensShapeSec');if(!sec)return;
+  var live=gtLensShapesLive(),groups=GROUPS.filter(function(g){return live.some(function(s){return s.group===g.key;});});
+  if(!groups.length){sec.style.display='none';return;}
+  var fg=ST._lsHome;if(!groups.some(function(g){return g.key===fg;}))fg=groups[0].key;ST._lsHome=fg;
+  document.getElementById('lsHomeTabs').innerHTML=groups.map(function(g){return '<button class="ft-c'+(g.key===fg?' on':'')+'" onclick="gtShapeHomeTab(\''+g.key+'\')">'+esc(g.label)+'</button>';}).join('');
+  var gl=GROUPS.filter(function(g){return g.key===fg;})[0];
+  document.getElementById('lsHomeGrid').innerHTML=live.filter(function(s){return s.group===fg;}).map(function(s){
+    var u=window.cldUrl?window.cldUrl(s.img,700):s.img;
+    return '<article class="ls-hc"><div class="ls-hc-i"><img src="'+esc(u)+'" alt="'+esc(s.name)+' rimless lens shape" loading="lazy"></div><div class="ls-hc-b"><span class="ls-hc-t">'+esc(gl.label)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc||'')+'</p>'
+     +(s.faces?'<div class="ls-hc-m"><span>Best for</span><b>'+esc(s.faces)+'</b></div>':'')+(s.size?'<div class="ls-hc-m"><span>Size</span><b>'+esc(s.size)+'</b></div>':'')+'</div></article>';}).join('');
+  sec.style.display='block';
+};
+window.gtShapeHomeTab=function(k){ST._lsHome=k;gtRenderShapeHome();};
+window.gtOpenRimless=function(){
+  var ps=document.getElementById('ps'),home=document.getElementById('home-cat-sections');
+  var st=document.getElementById('st');if(st)st.textContent='Rimless Frames';
+  renderProducts({ftype:'rimless'});
+  if(home)home.style.display='none';if(ps){ps.style.display='block';ps.scrollIntoView({behavior:'smooth'});}
 };
 })();
 </script>
