@@ -2468,6 +2468,17 @@ body.gt-fsm-lock{width:100%;}
 .sha-del{flex:none!important;max-width:80px;border:1.5px solid var(--red);color:var(--red);background:#fff;border-radius:8px;padding:6px;font-weight:800;font-size:.7rem;cursor:pointer;font-family:var(--ff)}
 .sha-btn{flex:1;padding:10px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;font-weight:800;font-size:.78rem;cursor:pointer;font-family:var(--ff)}.sha-btn.pri{background:var(--blue);color:#fff}
 
+.ls-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:700px){.ls-grid{grid-template-columns:repeat(3,1fr)}}
+.ls-card{border:2px solid var(--border);border-radius:16px;padding:6px 6px 10px;background:#fff;cursor:pointer;font-family:var(--ff);color:var(--navy);text-align:center;transition:.15s}
+.ls-card img{width:100%;aspect-ratio:3/2;object-fit:contain;display:block;border-radius:10px;background:#F3F6FA}
+.ls-card b{display:block;font-size:.82rem;margin-top:6px}
+.ls-card.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue4)}
+.sha-note{font-size:.72rem;color:var(--navy);background:var(--blue3);border:1px solid var(--blue4);border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.5}
+.sha-g{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);margin:12px 0 6px}
+.sha-pv{width:96px;height:64px;flex:none;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.62rem;color:var(--gray2)}
+.sha-pv img{width:100%;height:100%;object-fit:contain}
+.sha-up{display:flex;align-items:center;justify-content:center;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:6px;font-size:.7rem;font-weight:800;cursor:pointer;background:#fff}
 </style>
 
 <script>
@@ -3478,6 +3489,7 @@ function showDP(page,fromPage){
   else if(page==='rxc')rxcPage();
   else if(page==='hi')hiPage();
   else if(page==='gs')gsPage();
+  else if(page==='shape')shapePage();
   else if(page==='cs')csPage();
   else if(page==='rv')rvPage();
   else if(page==='addr')addrPage();
@@ -3521,7 +3533,7 @@ function setDP(h){const d=document.getElementById('dp');d.innerHTML=h;d.scrollTo
 function dpProg(key){
   const t=ST.cur.glassType;
   if(!key||t==='none'||t==='without_power'||t==='power_lens'||ST.cur._multiCart)return '';
-  const steps=t==='power'?['rx','gs','hi','rv']:['gs','rv'];
+  const sh=(window.gtNeedShape&&gtNeedShape(ST.cur))?['shape']:[];const steps=t==='power'?['rx','gs'].concat(sh,['hi','rv']):['gs'].concat(sh,['rv']);
   const i=key==='done'?steps.length-1:steps.indexOf(key);if(i<0)return '';
   return '<div class="dpg">'+steps.map((x,j)=>'<i class="'+(j<=i?'on':'')+'"></i>'+(j<steps.length-1?'<b class="'+(j<i?'on':'')+'"></b>':'')).join('')+'</div>';
 }
@@ -3908,7 +3920,10 @@ window.pglass=function(t,el){
   dpBarUpdate('Continue',true);
 };
 function lensNext(from){
-  const o=ST.cur,power=o.glassType==='power'&&o.glass&&o.glass!=='none';
+  const o=ST.cur;
+  if(from!=='shape'&&window.gtNeedShape&&gtNeedShape(o)&&!(o._fromRv&&o.lensShape)){showDP('shape',from);return;}
+  if(!(window.gtNeedShape&&gtNeedShape(o)))o.lensShape=null;
+  const power=o.glassType==='power'&&o.glass&&o.glass!=='none';
   if(power&&!(o._fromRv&&o._hiSel))showDP('hi',from);
   else{
     if(!power){o.hiIndex=null;o.hiIndexPrice=0;o._hiSel=null;}
@@ -3948,7 +3963,7 @@ function rvPage(){
   <div class="dpsub">Check everything before you continue. Tap the pencil to change.</div>
   <div class="rvc"><div class="rvc-h"><span>Frame</span>${pen('pm')}</div>
     <div class="rvc-f">${img?'<img src="'+img+'" alt="'+escHtml(p.name)+'">':''}<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--navy);font-size:.84rem">${escHtml(p.name)}${t.q>1?' × '+t.q:''}</div>${varLine?'<div style="font-size:.74rem;color:var(--gray)">'+escHtml(varLine)+'</div>':''}</div><b style="color:var(--navy)">৳${t.frame.toLocaleString()}</b></div></div>
-  ${rxHTML}${lensHTML}${idxHTML}
+  ${rxHTML}${lensHTML}${o.lensShape?'<div class="rvc"><div class="rvc-h"><span>Lens Shape</span>'+pen('shape')+'</div><div class="rvc-r"><span>'+escHtml(gtShapeLabel(o.lensShape))+'</span></div></div>':''}${idxHTML}
   <div class="rvc" style="background:var(--blue3)"><div class="rvc-r" style="font-size:.9rem"><span style="color:var(--navy);font-weight:700">Total</span><b style="color:var(--blue);font-size:1.05rem">৳${t.tot.toLocaleString()}</b></div><div style="font-size:.7rem;color:var(--gray);margin-top:2px">Delivery charge (if any) is added in the next step.</div></div>
 </div>
 ${dpBar('Continue',"showDP('addr','rv')",true)}`);
@@ -4288,7 +4303,7 @@ window.placeMultiOrd=async function(grand,advancePayment){
   if(!name||!phone||!addr||!dist){showToast('Please fill all fields','warn');return;}
   window._checkoutCache=null;
   const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
-  const items=ST.cart.map(item=>({name:item.name+(((item.colorVariant&&item.colorVariant.name)||(item.variant&&item.variant.l))?' — '+((item.colorVariant&&item.colorVariant.name)||item.variant.l):''),price:item.price,category:item.category||null,subCategory:item.subCategory||null,glass:item.glass,glassPrice:item.glassPrice,hiIndex:item.hiIndex,hiIndexPrice:item.hiIndexPrice,variant:item.variant,color:item.color||null,colorVariant:item.colorVariant||null,lensVariant:item.lensVariant,rx:item.rx||null,rxImageUrl:item.rxImageUrl||null,qty:item.qty||1,accessories:item.accessories||[],freeGifts:giftsFor(item.productId||item.pid,item.name),total:item.total}));
+  const items=ST.cart.map(item=>({name:item.name+(((item.colorVariant&&item.colorVariant.name)||(item.variant&&item.variant.l))?' — '+((item.colorVariant&&item.colorVariant.name)||item.variant.l):''),price:item.price,category:item.category||null,subCategory:item.subCategory||null,glass:item.glass,glassPrice:item.glassPrice,lensShape:item.lensShape||null,hiIndex:item.hiIndex,hiIndexPrice:item.hiIndexPrice,variant:item.variant,color:item.color||null,colorVariant:item.colorVariant||null,lensVariant:item.lensVariant,rx:item.rx||null,rxImageUrl:item.rxImageUrl||null,qty:item.qty||1,accessories:item.accessories||[],freeGifts:giftsFor(item.productId||item.pid,item.name),total:item.total}));
   const newOrdId=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
   const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,items:items,product:{name:items.map(i=>i.name).join(', '),price:grand},multi:true,deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:grand,status:'pending',createdAt:new Date().toISOString()};
   window._appliedPromo=null;
@@ -4325,7 +4340,7 @@ window.addOrderToCart=function(tot){
     colorVariant:o.selColor||null,
     rx:o.rx||null,
     rxImageUrl:o._rxImageUrl||null,
-    hiIndex:o.hiIndex||null,
+    lensShape:o.lensShape||null,hiIndex:o.hiIndex||null,
     hiIndexPrice:hipr,
     glassPrice:gpr,
     lensVariant:o.rx?.lensVariant||null,
@@ -4369,7 +4384,7 @@ window.placeOrd=async function(tot,advancePayment){
   const gp=ST.settings.glassPrices;
   const gpr=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
   const newOrdId=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
-  const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,product:{name:dpName(o),price:o.product.price},category:o.product.category||null,subCategory:o.product.subCategory||null,qty:o.qty||1,glassType:o.glassType,glass:o.glass||'none',glassPrice:gpr,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,lensVariant:o.rx?.lensVariant||'single',hiIndex:o.hiIndex||null,hiIndexPrice:o.hiIndexPrice||0,accessories:o.accessories||[],freeGifts:giftsFor(o.product.id,o.product.name),deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:tot,status:'pending',createdAt:new Date().toISOString()};
+  const ord={id:newOrdId,customerName:name,customerPhone:phone,address:addr,district:dist,product:{name:dpName(o),price:o.product.price},category:o.product.category||null,subCategory:o.product.subCategory||null,qty:o.qty||1,glassType:o.glassType,glass:o.glass||'none',glassPrice:gpr,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,lensVariant:o.rx?.lensVariant||'single',lensShape:o.lensShape||null,hiIndex:o.hiIndex||null,hiIndexPrice:o.hiIndexPrice||0,accessories:o.accessories||[],freeGifts:giftsFor(o.product.id,o.product.name),deliveryCharge:ST.settings.deliveryCharge,promoCode:window._appliedPromo?.code||null,promoDiscount:window._appliedPromo?.amount||0,advancePayment:advancePayment||null,total:tot,status:'pending',createdAt:new Date().toISOString()};
   window._appliedPromo=null;
   ST.orders.unshift(ord);
   if(ST.user){ST.user.orders=ST.user.orders||[];ST.user.orders.unshift(ord);const cu=ST.customers.find(c=>c.phone===ST.user.phone);if(cu){cu.orders=cu.orders||[];cu.orders.unshift(ord);}}
@@ -4494,7 +4509,7 @@ window.checkoutItem=function(cartId){
   // সেটা আর নতুন করে জিজ্ঞাসা করতে না হয়।
   ST.cur={product:p,selVar:item.variant,selColor:item.colorVariant||null,qty:item.qty||1,accQty,
     glassType:item.glassType||'',glass:item.glass||'',color:item.color||null,
-    hiIndex:item.hiIndex||null,hiIndexPrice:item.hiIndexPrice||0,
+    lensShape:item.lensShape||null,hiIndex:item.hiIndex||null,hiIndexPrice:item.hiIndexPrice||0,
     rx:item.rx||null,_rxImageUrl:item.rxImageUrl||null,
     _fromCart:cartId};
   if(!item.glassType)navPush('pm');
@@ -4647,6 +4662,7 @@ window.proceedCartToOrder=function(){
         </div>
         ${item.lensVariant?`<div style="font-size:.69rem;color:var(--gray);padding:2px 0">Lens: ${lv[item.lensVariant]||item.lensVariant}</div>`:''}
         ${item.glass&&item.glass!=='none'?`<div class="osl" style="padding:2px 0"><span style="font-size:.69rem">Lens: ${gl[item.glass]}</span><span style="font-size:.69rem">৳${item.glassPrice||0}</span></div>`:''}
+        ${item.lensShape?`<div class="osl" style="padding:2px 0"><span style="font-size:.69rem">Lens Shape — ${escHtml(gtShapeLabel(item.lensShape))}</span><span></span></div>`:''}
         ${item.hiIndex?`<div class="osl" style="padding:2px 0"><span style="font-size:.69rem">Index ${({'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'})[item.hiIndex]}</span><span style="font-size:.69rem">+৳${item.hiIndexPrice||0}</span></div>`:''}
       </div>`).join('')}
     ${del>0?`<div class="osl"><span>Delivery</span><span>৳${del}</span></div>`:''}
@@ -5303,6 +5319,7 @@ function orderDetailHTML(o,isAdmin,en){
         ${item.glass&&item.glass!=='none'?row('Glass',gl[item.glass]||item.glass,item.glassPrice||0):''}
         ${item.color?row('Lens Color',(item.color.name||item.color)+(item.color.code?' ('+item.color.code+')':'')):''}
         ${item.hiIndex?row('Index',idx[item.hiIndex]||item.hiIndex,item.hiIndexPrice||0):''}
+        ${item.lensShape?row('Lens Shape',escHtml(gtShapeLabel(item.lensShape))):''}
         ${item.lensVariant?row('Lens Type',lv[item.lensVariant]||item.lensVariant):''}
         ${item.accessories&&item.accessories.length?row('Accessories',item.accessories.map(ai=>ai.name+' × '+ai.qty).join(', '),accTotal):''}
         <tr style="background:var(--bg2);border-top:1.5px solid var(--border2)">
@@ -5315,7 +5332,7 @@ function orderDetailHTML(o,isAdmin,en){
   const itemsHTML=(o.multi&&o.items)?o.items.map((it,ix)=>itemTableHTML(it,`Item ${ix+1}`,ix)).join(''):itemTableHTML({
     name:o.product?.name,price:o.product?.price,qty:o.qty,category:o.category,subCategory:o.subCategory,
     glass:o.glass,glassPrice:o.glassPrice||0,color:o.color,variant:o.variant,colorVariant:o.colorVariant,
-    hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,freeGifts:o.freeGifts,
+    lensShape:o.lensShape||null,hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,freeGifts:o.freeGifts,
     rx:o.rx,rxImageUrl:o.rxImageUrl,total:o.total-(o.deliveryCharge||0)+(o.promoDiscount||0)
   },null,-1);
   const summaryHTML=`<div style="margin-top:8px;border:1px solid var(--border2);border-radius:10px;overflow:hidden">
@@ -6137,7 +6154,7 @@ function gtQR(o,px){try{return window.gtQRSVG(gtTrackURL(o),px);}catch(e){return
 function gtBC(o,w,h){try{return window.gtBarcodeSVG(String(o.id),w,h);}catch(e){return '';}}
 function gtOrderItems(o){
   if(o.multi&&o.items&&o.items.length)return o.items;
-  return [{name:(o.product&&o.product.name)||'-',qty:o.qty||1,price:o.product&&o.product.price,colorVariant:o.colorVariant,variant:o.variant,glass:o.glass,glassPrice:o.glassPrice,color:o.color,hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,freeGifts:o.freeGifts,rx:o.rx,rxImageUrl:o.rxImageUrl,total:(o.total||0)-(o.deliveryCharge||0)+(o.promoDiscount||0)}];
+  return [{name:(o.product&&o.product.name)||'-',qty:o.qty||1,price:o.product&&o.product.price,colorVariant:o.colorVariant,variant:o.variant,glass:o.glass,glassPrice:o.glassPrice,color:o.color,lensShape:o.lensShape||null,hiIndex:o.hiIndex,hiIndexPrice:o.hiIndexPrice,lensVariant:o.lensVariant,accessories:o.accessories,freeGifts:o.freeGifts,rx:o.rx,rxImageUrl:o.rxImageUrl,total:(o.total||0)-(o.deliveryCharge||0)+(o.promoDiscount||0)}];
 }
 function gtAddr(o){return ((o.address||'')+((o.district&&o.district!==o.address)?', '+(o.district||''):''))||'-';}
 function gtMoney(o){
@@ -6312,6 +6329,7 @@ function sheetReceiptHTML(o){
     if(col)sub.push('Frame color: '+E(col));
     if(it.glass&&it.glass!=='none')sub.push('Glass: '+E(gl[it.glass]||it.glass)+(it.glassPrice?' ('+gtFmt(it.glassPrice)+')':''));
     if(it.color)sub.push('Lens color: '+E(it.color.name||it.color)+(it.color.code?' ('+E(it.color.code)+')':''));
+    if(it.lensShape)sub.push('<b>Lens shape: '+E(gtShapeLabel(it.lensShape))+'</b>');
     if(it.hiIndex)sub.push('Index: '+E(ix[it.hiIndex]||it.hiIndex)+(it.hiIndexPrice?' ('+gtFmt(it.hiIndexPrice)+')':''));
     if(it.lensVariant)sub.push('Lens type: '+E(lv[it.lensVariant]||it.lensVariant));
     if(it.accessories&&it.accessories.length)sub.push('Accessories: '+it.accessories.map(a=>E(a.name)+' × '+a.qty).join(', '));
@@ -6598,7 +6616,6 @@ window.saveProdCard=async function(id){
   const price=edits.price||p.price;
   edits.discountPercent=pct>0?pct:null;
   edits.discountPrice=(price>0&&pct>0)?Math.round(price-(price*pct/100)):null;
-  if('ftype' in edits&&!gtTypeHasShapes(edits.ftype))edits.fshape=null;
   Object.assign(p,edits);
   delete window._prodEdits[id];
   laProds();renderProducts();
@@ -6706,7 +6723,7 @@ function prodCard(p,isPreview){
             ${ST.brands.map(b=>`<option value="${b.name.replace(/"/g,'&quot;')}" ${p.brand===b.name?'selected':''}>${b.name}</option>`).join('')}
           </select>
         </div>
-        ${(p.category==='sunglass'||p.category==='power')?`<div class="apr" style="margin-top:4px"><select class="asel2" onchange="gtStageFT('${p.id}',this.value)" style="flex:1">${gtFtOpts(p.ftype)}</select><select class="asel2" id="ap-fs-${p.id}" onchange="stageProdEdit('${p.id}','fshape',this.value||null)" style="flex:1" ${gtTypeHasShapes(p.ftype)?'':'disabled'}>${gtFsOpts(p.fshape)}</select></div>`:''}
+        ${(p.category==='sunglass'||p.category==='power')?`<div class="apr" style="margin-top:4px"><select class="asel2" onchange="gtStageFT('${p.id}',this.value)" style="flex:1">${gtFtOpts(p.ftype)}</select></div>`:''}
         <div class="apr" style="margin-top:4px">
           <div style="flex:1"><label style="font-size:.65rem;color:var(--gray)">মূল দাম (৳)</label><input class="aoi apw" id="ap-price-${p.id}" type="number" value="${p.price}" oninput="stageDiscPreview('${p.id}')" placeholder="দাম"></div>
           <div style="flex:1"><label style="font-size:.65rem;color:var(--green)">ডিসকাউন্ট (%)</label><input class="aoi apw" id="ap-disc-${p.id}" type="number" min="0" max="100" value="${p.discountPercent!=null?p.discountPercent:(p.discountPrice&&p.price?Math.round((1-p.discountPrice/p.price)*100):'')}" placeholder="খালি = নেই" oninput="stageDiscPreview('${p.id}')" style="border-color:var(--green)"></div>
@@ -7624,8 +7641,8 @@ window.renderNPDynamicFields=function(){
 
   if(hasSizes){
     html+=`<div style="margin-top:10px">
-      <label style="font-size:.7rem;font-weight:700;color:var(--navy)">ফ্রেম টাইপ ও শেপ</label>
-      <div style="display:flex;gap:6px;margin-top:4px"><select class="asel2" style="flex:1" onchange="window._npStage.ftype=this.value||null;if(!gtTypeHasShapes(this.value))window._npStage.fshape=null;renderNPDynamicFields()">${gtFtOpts(stage.ftype)}</select><select class="asel2" style="flex:1" ${gtTypeHasShapes(stage.ftype)?'':'disabled'} onchange="window._npStage.fshape=this.value||null">${gtFsOpts(stage.fshape)}</select></div>
+      <label style="font-size:.7rem;font-weight:700;color:var(--navy)">ফ্রেম টাইপ</label>
+      <div style="display:flex;gap:6px;margin-top:4px"><select class="asel2" style="flex:1" onchange="window._npStage.ftype=this.value||null">${gtFtOpts(stage.ftype)}</select></div>
     </div>`;
     html+=`<div style="margin-top:10px">
       <label style="font-size:.7rem;font-weight:700;color:var(--navy)">সাইজ (mm)</label>
@@ -7813,7 +7830,7 @@ window.addProd=async function(){
       colorVariants:stage.colorVariants.map(cv=>({hex:cv.hex,name:cv.name,images:(cv.images||[]).slice()})),
       linkedCategories:(cat==='accessory')?stage.linkedCategories.slice():[],
       customSpecs:Object.assign({},stage.customSpecs||{}),
-      tryOnPng:stage.tryOnPng||null,tryOnPngSide:stage.tryOnPngSide||null,tryOnPngSide2:stage.tryOnPngSide2||null,tryOnPngSideAnchorX:50,tryOnPngSideAnchorY:50,tryOnPngSide2AnchorX:50,tryOnPngSide2AnchorY:50,frameShape:null,ftype:(cat==='sunglass'||cat==='power')?(stage.ftype||null):null,fshape:((cat==='sunglass'||cat==='power')&&gtTypeHasShapes(stage.ftype))?(stage.fshape||null):null,
+      tryOnPng:stage.tryOnPng||null,tryOnPngSide:stage.tryOnPngSide||null,tryOnPngSide2:stage.tryOnPngSide2||null,tryOnPngSideAnchorX:50,tryOnPngSideAnchorY:50,tryOnPngSide2AnchorX:50,tryOnPngSide2AnchorY:50,frameShape:null,ftype:(cat==='sunglass'||cat==='power')?(stage.ftype||null):null,
       sizes:(cat==='sunglass'||cat==='power')?{lens:stage.sizes.lens,bridge:stage.sizes.bridge,temple:stage.sizes.temple}:null,
       watchSpec:cat==='watch'?{...stage.watchSpec}:null,
       sunglassOnly:(cat==='sunglass')?!!stage.sunglassOnly:false
@@ -10937,8 +10954,8 @@ window.addEventListener('DOMContentLoaded',()=>{
         </button>
       </div>
     </div>
-    <div class="sc"><h3><svg class="is"><use href="#ic-glasses"/></svg> Rimless Shape Catalog</h3>
-      <div style="font-size:.7rem;color:var(--gray);margin-bottom:8px">Frame ও Sunglass-এর Rimless টাইপে কাস্টমার এই শেপগুলো থেকে বাছবে। নাম, স্টাইল, মাপ বদলানো ও নতুন শেপ যোগ করা যাবে।</div>
+    <div class="sc"><h3><svg class="is"><use href="#ic-glasses"/></svg> Lens Shape (Rimless)</h3>
+      <div style="font-size:.7rem;color:var(--gray);margin-bottom:8px">Rimless টাইপের প্রোডাক্টে গ্লাস বাছার পরে কাস্টমার এখান থেকে লেন্সের শেপ বাছবে। প্রতিটা শেপের ছবি আপলোড করুন — ছবি না থাকলে শেপটা দেখাবে না, আর কোনো শেপে ছবি না থাকলে ধাপটাই আসবে না।</div>
       <div id="shape-admin-body"></div>
     </div>
     <div class="sc"><h3><svg class="is"><use href="#ic-delivery"/></svg> Delivery</h3>
@@ -11724,7 +11741,7 @@ function posFinish(){
   const gp=(ST.settings&&ST.settings.glassPrices)||{};
   const acc=(typeof getSelectedAccessories==='function')?getSelectedAccessories():[];
   const g=(o.glass&&o.glass!=='none')?lensPriceFor(o,o.glass):0;
-  const it={glassType:o.glassType||'',glass:o.glass||'none',glassPrice:g,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,hiIndex:o.hiIndex||null,hiIndexPrice:+o.hiIndexPrice||0,accessories:acc};
+  const it={glassType:o.glassType||'',glass:o.glass||'none',glassPrice:g,color:o.color||null,variant:o.selVar||null,colorVariant:o.selColor||null,rx:o.rx||null,rxImageUrl:o._rxImageUrl||null,lensShape:o.lensShape||null,hiIndex:o.hiIndex||null,hiIndexPrice:+o.hiIndexPrice||0,accessories:acc};
   P.lines.push({k:uid(),pid:p.id,name:window.dpName(o),price:unit(p),qty:o.qty||1,lens:'none',color:'',cat:p.category,sub:p.subCategory||null,it});
   // close the flow screens
   const dp=document.getElementById('dp'),pm=document.getElementById('pm');
@@ -11762,7 +11779,7 @@ W.posComplete=async function(){
   }else if(P.pay==='Cash'&&(+P.received||0)&&t.short>0){showToast('Cash received is less than the total','warn');return;}
   P.busy=true;renderSum();
   try{
-    const items=P.lines.map(l=>{const it=l.it;if(it)return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glassType:it.glassType||null,glass:it.glass||'none',glassPrice:+it.glassPrice||0,hiIndex:it.hiIndex||null,hiIndexPrice:+it.hiIndexPrice||0,variant:it.variant||null,color:it.color||null,colorVariant:it.colorVariant||null,lensVariant:(it.rx&&it.rx.lensVariant)||null,rx:it.rx||null,rxImageUrl:it.rxImageUrl||null,qty:l.qty||1,accessories:it.accessories||[],total:lineTot(l),productId:l.pid||null,freeGifts:giftsFor(l.pid)};const gp=lensOf(l);return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glass:l.lens||'none',glassPrice:gp,hiIndex:null,hiIndexPrice:0,variant:null,color:l.color||null,colorVariant:null,lensVariant:null,rx:null,rxImageUrl:null,qty:l.qty||1,accessories:[],total:lineTot(l),productId:l.pid||null,freeGifts:giftsFor(l.pid)};});
+    const items=P.lines.map(l=>{const it=l.it;if(it)return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glassType:it.glassType||null,glass:it.glass||'none',glassPrice:+it.glassPrice||0,lensShape:it.lensShape||null,hiIndex:it.hiIndex||null,hiIndexPrice:+it.hiIndexPrice||0,variant:it.variant||null,color:it.color||null,colorVariant:it.colorVariant||null,lensVariant:(it.rx&&it.rx.lensVariant)||null,rx:it.rx||null,rxImageUrl:it.rxImageUrl||null,qty:l.qty||1,accessories:it.accessories||[],total:lineTot(l),productId:l.pid||null,freeGifts:giftsFor(l.pid)};const gp=lensOf(l);return{name:l.name,price:l.price,category:l.cat||null,subCategory:l.sub||null,glass:l.lens||'none',glassPrice:gp,hiIndex:null,hiIndexPrice:0,variant:null,color:l.color||null,colorVariant:null,lensVariant:null,rx:null,rxImageUrl:null,qty:l.qty||1,accessories:[],total:lineTot(l),productId:l.pid||null,freeGifts:giftsFor(l.pid)};});
     const id=await (window.nextOrderId?window.nextOrderId():Promise.resolve('GT-'+new Date(Date.now()+216e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+String(Date.now()%10000).padStart(4,'0')));
     const isO=P.mode==='order',adv=isO?(+P.advance||0):0;
     const ord={id,customerName:P.name.trim()||'Walk-in Customer',customerPhone:isO?P.phone:(P.phone||''),address:'In-store',district:'Counter',items,product:{name:items.map(i=>i.name).join(', '),price:t.total},multi:true,deliveryCharge:0,promoCode:t.disc?'COUNTER':null,promoDiscount:t.disc,subtotal:t.sub,
@@ -11968,7 +11985,7 @@ W.posOpen=()=>{
     closeCart();
     var accQty={};(item.accessories||[]).forEach(function(a){accQty[a.id]=a.qty;});
     ST.cur={product:p,selVar:item.variant,selColor:item.colorVariant||null,qty:item.qty||1,accQty:accQty,
-      glassType:t,glass:item.glass||'',color:item.color||null,hiIndex:item.hiIndex||null,hiIndexPrice:item.hiIndexPrice||0,
+      glassType:t,glass:item.glass||'',color:item.color||null,lensShape:item.lensShape||null,hiIndex:item.hiIndex||null,hiIndexPrice:item.hiIndexPrice||0,
       rx:item.rx||null,_rxImageUrl:item.rxImageUrl||null,_fromCart:id,_editCart:true};
     renderPM(p);
     document.getElementById('pm').style.display='none';
@@ -11978,120 +11995,97 @@ W.posOpen=()=>{
 </script>
 
 <script>
-/* ── Frame type + Rimless shape catalog (storefront + admin) ── */
+/* ── Frame types (Metal / Cell / Rimless) + Rimless LENS SHAPE step (admin-uploaded images) ── */
 (function(){
-var NS='http://www.w3.org/2000/svg';
-var PATHS={
-'soft-drop':'M8 14C14 8 46 8 52 14C56 22 54 36 46 44C38 50 24 50 16 44C8 36 4 22 8 14Z',
-'cushion':'M11 10H49Q56 10 55 18L53 39Q52 47 44 47H16Q8 47 7 39L5 18Q4 10 11 10Z',
-'panto-cut':'M7 15Q7 9 14 9H46Q53 9 53 15V30Q53 48 30 48Q7 48 7 30Z',
-'arch-brow':'M5 25Q9 8 30 8Q51 8 55 25L52 38Q50 47 40 47H20Q10 47 8 38Z',
-'hexa-edge':'M17 9H43L55 26L45 46H17L5 27Z',
-'sky-tilt':'M5 22C8 10 30 5 49 12C59 18 56 37 44 45C30 52 8 47 5 22Z',
-'wing-tip':'M5 12L52 6Q57 7 55 14L52 36Q50 46 38 47H20Q8 46 6 34Z',
-'rhombus':'M30 6L56 28L30 50L4 28Z',
-'teardrop':'M30 8C48 8 55 20 54 30C52 44 40 49 28 48C14 47 6 38 6 26C6 15 16 8 30 8Z',
-'octa-soft':'M18 8H42L54 18V38L42 48H18L6 38V18Z',
-'flare':'M4 12Q30 3 56 12Q56 34 46 44Q38 50 30 48Q16 48 8 38Q2 26 4 12Z',
-'slim-trapeze':'M9 11H51Q55 11 54 15L48 42Q47 47 42 47H18Q13 47 12 42L6 15Q5 11 9 11Z'};
 var DT=[{key:'metal',label:'Metal Frame'},{key:'cell',label:'Cell Frame'},{key:'rimless',label:'Rimless Frame',shapes:true}];
-function S(k,n,st,f,l,h,b){return{key:k,name:n,style:st,faces:f,lens:l,height:h,bridge:b,path:k,on:true};}
-var DS=[S('soft-drop','Soft Drop','Classic',['Round','Oval'],52,42,18),S('cushion','Cushion','Classic',['Round','Oval'],50,40,20),S('panto-cut','Panto Cut','Classic',['Round','Oval'],49,41,19),
-S('arch-brow','Arch Brow','Stylish',['Square','Oval'],53,40,18),S('hexa-edge','Hexa Edge','Trendy',['Round','Heart'],51,43,17),S('sky-tilt','Sky Tilt','Stylish',['Square','Oval'],54,41,17),
-S('wing-tip','Wing Tip','Statement',['Oval','Square'],53,38,18),S('rhombus','Rhombus','Trendy',['Round','Heart'],50,44,18),S('teardrop','Teardrop','Stylish',['Square','Oval'],52,44,18),
-S('octa-soft','Octa Soft','Trendy',['Round','Heart'],50,42,19),S('flare','Flare','Statement',['Oval','Square'],54,43,17),S('slim-trapeze','Slim Trapeze','Minimal',['Round','Oval','Square','Heart'],51,39,20)];
-window.GT_SHAPE_PATHS=PATHS;window.GT_STYLES=['Classic','Stylish','Trendy','Statement','Minimal'];window.GT_FACES=['Round','Oval','Square','Heart'];
+var GROUPS=[{key:'office',label:'Office'},{key:'daily',label:'Daily'},{key:'night',label:'Night Out'}];
+var DEF={office:['Slate','Ledger','Crest','Meridian','Anchor','Harbor','Cameo','Lintel'],daily:['Breeze','Loop','Willow','Ripple','Pebble','Orbit','Dune','Bloom'],night:['Vixen','Lotus','Mirage','Halo','Noir','Comet','Siren','Velvet']};
+window.GT_SHAPE_GROUPS=GROUPS;
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function defShapes(){var a=[];GROUPS.forEach(function(g){DEF[g.key].forEach(function(n){a.push({key:g.key+'-'+n.toLowerCase(),name:n,group:g.key,img:null,on:true});});});return a;}
 window.gtHasTypes=function(cat){return cat==='sunglass'||cat==='power';};
 window.gtTypes=function(){var t=ST.settings&&ST.settings.frameTypes;return(t&&t.length)?t:DT;};
-window.gtAllShapes=function(){var s=ST.settings&&ST.settings.frameShapes;return(s&&s.length)?s:DS;};
-window.gtShapes=function(){return gtAllShapes().filter(function(x){return x.on!==false;});};
-var bbc={};
-function bbox(d){if(bbc[d])return bbc[d];
-  var svg=document.getElementById('gt-bb');if(!svg){svg=document.createElementNS(NS,'svg');svg.id='gt-bb';svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.cssText='position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';document.body.appendChild(svg);}
-  var p=document.createElementNS(NS,'path');p.setAttribute('d',d);svg.appendChild(p);var b=p.getBBox();svg.removeChild(p);
-  return bbc[d]={x:b.x,y:b.y,width:b.width||1,height:b.height||1};}
-/* true-to-scale front view (4 px per mm), rimless hardware, optional mm dimension lines */
-window.gtShapeSVG=function(s,uid,dims){
-  var d=PATHS[s.path]||PATHS['soft-drop'],bb=bbox(d),K=4,W=+s.lens||52,H=+s.height||42,B=+s.bridge||18,i=uid;
-  var sx=W*K/bb.width,sy=H*K/bb.height,tot=W*2+B,vw=(tot+16)*K,vh=(H+(dims?26:12))*K,x0=8*K,y0=(dims?8:6)*K,rx=x0+(W+B)*K,cy=y0+H*K*.30,midx=x0+(W+B/2)*K;
-  var T=function(ox,mir){return mir?'translate('+(ox+W*K)+' '+y0+') scale('+(-sx)+' '+sy+') translate('+(-bb.x)+' '+(-bb.y)+')':'translate('+ox+' '+y0+') scale('+sx+' '+sy+') translate('+(-bb.x)+' '+(-bb.y)+')';};
-  var lens=function(ox,mir){return '<g transform="'+T(ox,mir)+'"><use href="#P'+i+'" fill="#5A6577" transform="translate(.8 2.2)" opacity=".35"/><use href="#P'+i+'" fill="url(#G'+i+')" stroke="#9FB3CC" stroke-width="'+(3.2/sx)+'" stroke-linejoin="round"/><use href="#P'+i+'" fill="none" stroke="#3B4658" stroke-width="'+(1.1/sx)+'" stroke-linejoin="round"/><g clip-path="url(#C'+i+')"><path d="M'+(bb.x+bb.width*.12)+' '+bb.y+' L'+(bb.x+bb.width*.34)+' '+bb.y+' L'+(bb.x+bb.width*.08)+' '+(bb.y+bb.height)+' L'+(bb.x-bb.width*.14)+' '+(bb.y+bb.height)+'Z" fill="#fff" opacity=".55"/><path d="M'+(bb.x+bb.width*.42)+' '+bb.y+' L'+(bb.x+bb.width*.5)+' '+bb.y+' L'+(bb.x+bb.width*.26)+' '+(bb.y+bb.height)+' L'+(bb.x+bb.width*.18)+' '+(bb.y+bb.height)+'Z" fill="#fff" opacity=".28"/><ellipse cx="'+(bb.x+bb.width*.74)+'" cy="'+(bb.y+bb.height*.78)+'" rx="'+(bb.width*.12)+'" ry="'+(bb.height*.05)+'" fill="#fff" opacity=".3"/></g></g>';};
-  var hole=function(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="'+(.9*K/2)+'" fill="#EEF2F7" stroke="#6B7788" stroke-width=".8"/>';};
-  var ay=y0+H*K*.62,ax=B*K*.3,xe=x0+(2*W+B)*K;
-  var hw='<path d="M'+(x0+W*K-3)+' '+cy+' Q'+midx+' '+(cy-9*K*.55)+' '+(rx+3)+' '+cy+'" fill="none" stroke="#6F7B8D" stroke-width="'+(1.9*K/2)+'" stroke-linecap="round"/><path d="M'+(x0+W*K-3)+' '+(cy-1)+' Q'+midx+' '+(cy-9*K*.55-1.2)+' '+(rx+3)+' '+(cy-1)+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>'+hole(x0+W*K-5,cy)+hole(rx+5,cy)
-   +'<path d="M'+(x0+W*K-4)+' '+(cy+3)+' L'+(midx-ax)+' '+ay+'" stroke="#8C97A8" stroke-width="1.2" fill="none"/><path d="M'+(rx+4)+' '+(cy+3)+' L'+(midx+ax)+' '+ay+'" stroke="#8C97A8" stroke-width="1.2" fill="none"/>'
-   +'<ellipse cx="'+(midx-ax)+'" cy="'+(ay+K*.6)+'" rx="'+(1.6*K/2)+'" ry="'+(4.2*K/2)+'" fill="#E4EAF3" stroke="#7B8798" stroke-width=".8" transform="rotate(14 '+(midx-ax)+' '+(ay+K*.6)+')"/><ellipse cx="'+(midx+ax)+'" cy="'+(ay+K*.6)+'" rx="'+(1.6*K/2)+'" ry="'+(4.2*K/2)+'" fill="#E4EAF3" stroke="#7B8798" stroke-width=".8" transform="rotate(-14 '+(midx+ax)+' '+(ay+K*.6)+')"/>'
-   +'<rect x="'+(x0-3)+'" y="'+(cy-3.2)+'" width="7" height="6.4" rx="1.6" fill="#AEB8C7" stroke="#5F6B7C" stroke-width=".8"/>'+hole(x0+.4,cy)+'<rect x="'+(xe-4)+'" y="'+(cy-3.2)+'" width="7" height="6.4" rx="1.6" fill="#AEB8C7" stroke="#5F6B7C" stroke-width=".8"/>'+hole(xe-.6,cy);
-  var dm='';
-  if(dims){var yb=y0+H*K+7*K,fs=3.1*K,ty=yb+3.4*K+1;
-    dm='<g stroke="#2563EB" stroke-width="1" fill="#2563EB" font-size="'+fs+'" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif"><path d="M'+x0+' '+yb+'H'+(x0+W*K)+'M'+x0+' '+(yb-5)+'v10M'+(x0+W*K)+' '+(yb-5)+'v10" fill="none"/><text x="'+(x0+W*K/2)+'" y="'+ty+'" stroke="none">'+W+'</text>'
-     +'<path d="M'+(x0+W*K)+' '+yb+'H'+rx+'M'+rx+' '+(yb-5)+'v10" fill="none" stroke="#F59E0B"/><text x="'+midx+'" y="'+ty+'" stroke="none" fill="#F59E0B">'+B+'</text>'
-     +'<path d="M'+rx+' '+yb+'H'+(rx+W*K)+'M'+(rx+W*K)+' '+(yb-5)+'v10" fill="none"/><text x="'+(rx+W*K/2)+'" y="'+ty+'" stroke="none">'+W+'</text>'
-     +'<path d="M'+(x0-7)+' '+y0+'V'+(y0+H*K)+'M'+(x0-12)+' '+y0+'h10M'+(x0-12)+' '+(y0+H*K)+'h10" fill="none" stroke="#10B981"/><text x="'+(x0-15)+'" y="'+(y0+H*K/2+4)+'" stroke="none" fill="#10B981" transform="rotate(-90 '+(x0-15)+' '+(y0+H*K/2)+')">'+H+'</text></g>';}
-  var defs='<defs><path id="P'+i+'" d="'+d+'"/><clipPath id="C'+i+'"><use href="#P'+i+'"/></clipPath><linearGradient id="G'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF3FF" stop-opacity=".95"/><stop offset=".55" stop-color="#C5DCF5" stop-opacity=".9"/><stop offset="1" stop-color="#A4C2E6" stop-opacity=".95"/></linearGradient><filter id="B'+i+'"><feGaussianBlur stdDeviation="5"/></filter></defs>';
-  return '<svg viewBox="0 0 '+vw+' '+vh+'" role="img" aria-label="'+String(s.name).replace(/"/g,'')+'">'+defs+'<ellipse cx="'+midx+'" cy="'+(y0+H*K+6)+'" rx="'+(tot*K*.42)+'" ry="7" fill="#0F172A" opacity=".16" filter="url(#B'+i+')"/>'+lens(x0,false)+lens(rx,true)+hw+dm+'</svg>';
+window.gtTypeHasShapes=function(k){var t=gtTypes().filter(function(x){return x.key===k;})[0];return !!(t&&t.shapes);};
+window.gtLensShapes=function(){var s=ST.settings&&ST.settings.lensShapes;return(s&&s.length)?s:defShapes();};
+window.gtLensShapesLive=function(){return gtLensShapes().filter(function(x){return x.on!==false&&x.img;});};
+/* the step only exists for Rimless products with a lens, and only when the admin has uploaded at least one shape image */
+window.gtNeedShape=function(o){
+  if(!o||!o.product||o.product.ftype!=='rimless')return false;
+  if(!o.glass||o.glass==='none')return false;
+  if(o.glassType==='none'||o.glassType==='without_power'||o.glassType==='power_lens')return false;
+  return gtLensShapesLive().length>0;
 };
-function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* ── category page: frame-type chips only (product filter) ── */
+function cnt(f){return ST.products.filter(function(p){return p.category===f.cat&&p.subCategory===f.sub&&(!f.ftype||p.ftype===f.ftype);}).length;}
 function base(){var f=(ST._lastProdFilter||{}).filter||{};return{cat:f.cat,sub:f.sub};}
-function cnt(f){return ST.products.filter(function(p){return p.category===f.cat&&p.subCategory===f.sub&&(!f.ftype||p.ftype===f.ftype)&&(!f.fshape||p.fshape===f.fshape);}).length;}
 window.gtSetType=function(k){var b=base();renderProducts(k?{cat:b.cat,sub:b.sub,ftype:k}:{cat:b.cat,sub:b.sub});};
-window.gtSetShape=function(k){var b=base(),f=(ST._lastProdFilter||{}).filter||{};renderProducts(k?{cat:b.cat,sub:b.sub,ftype:f.ftype||'rimless',fshape:k}:{cat:b.cat,sub:b.sub,ftype:f.ftype||'rimless'});var h=document.getElementById('ps-types');if(h&&k)h.scrollIntoView({behavior:'smooth',block:'start'});};
-window.gtShapeFilt=function(kind,v){if(kind==='style')ST._shStyle=(ST._shStyle===v?'':v);else ST._shFace=(ST._shFace===v?'':v);var l=ST._lastProdFilter||{};renderProducts(l.filter,l.search||'',true);};
 window.gtRenderTypeBar=function(filter){
   var host=document.getElementById('ps-types');if(!host)return;
   if(!(filter&&gtHasTypes(filter.cat)&&filter.sub&&filter.sub!=='all')){host.innerHTML='';host.style.display='none';return;}
-  var types=gtTypes(),cur=filter.ftype||'',curT=types.filter(function(t){return t.key===cur;})[0];
-  var h='<div class="ft-chips"><button class="ft-c'+(cur?'':' on')+'" onclick="gtSetType(\'\')">All <i>'+cnt({cat:filter.cat,sub:filter.sub})+'</i></button>';
-  types.forEach(function(t){h+='<button class="ft-c'+(cur===t.key?' on':'')+'" onclick="gtSetType(\''+t.key+'\')">'+esc(t.label)+' <i>'+cnt({cat:filter.cat,sub:filter.sub,ftype:t.key})+'</i></button>';});
-  h+='</div>';
-  if(curT&&curT.shapes){
-    var shapes=gtShapes(),sel=filter.fshape?shapes.filter(function(s){return s.key===filter.fshape;})[0]:null;
-    if(sel){
-      h+='<div class="ft-sel"><div class="ft-sel-svg">'+gtShapeSVG(sel,'sel',false)+'</div><div class="ft-sel-t"><b>'+esc(sel.name)+'</b><span>'+esc(sel.style)+' · Lens '+sel.lens+' × '+sel.height+' · Bridge '+sel.bridge+' mm</span></div><button class="ft-chg" onclick="gtSetShape(\'\')">Change shape</button></div>';
-    }else{
-      var st=ST._shStyle||'',fc=ST._shFace||'';
-      h+='<div class="ft-cat"><div class="ft-h">Choose your shape</div><div class="ft-fr"><span>Style</span>'+GT_STYLES.map(function(x){return '<button class="ft-f'+(st===x?' on':'')+'" onclick="gtShapeFilt(\'style\',\''+x+'\')">'+x+'</button>';}).join('')+'</div><div class="ft-fr"><span>Best for face</span>'+GT_FACES.map(function(x){return '<button class="ft-f'+(fc===x?' on':'')+'" onclick="gtShapeFilt(\'face\',\''+x+'\')">'+x+'</button>';}).join('')+'</div><div class="ft-grid">';
-      var n=0;
-      shapes.forEach(function(s,ix){
-        if(st&&s.style!==st)return;if(fc&&(s.faces||[]).indexOf(fc)<0)return;n++;
-        var c=cnt({cat:filter.cat,sub:filter.sub,ftype:curT.key,fshape:s.key});
-        h+='<button class="ft-card'+(c?'':' zero')+'" onclick="gtSetShape(\''+s.key+'\')"><div class="ft-svg">'+gtShapeSVG(s,'c'+ix,true)+'</div><b>'+esc(s.name)+'</b><span class="ft-tag">'+esc(s.style)+'</span><small>Lens '+s.lens+' · Bridge '+s.bridge+' mm</small><small>Best for '+esc((s.faces||[]).join(' · '))+'</small><em>'+(c?c+' product'+(c>1?'s':''):'No products yet')+'</em></button>';
-      });
-      if(!n)h+='<div class="ft-none">No shape matches these filters.</div>';
-      h+='</div></div>';
-    }
-  }
-  host.innerHTML=h;host.style.display='block';
+  var cur=filter.ftype||'',h='<div class="ft-chips"><button class="ft-c'+(cur?'':' on')+'" onclick="gtSetType(\'\')">All <i>'+cnt({cat:filter.cat,sub:filter.sub})+'</i></button>';
+  gtTypes().forEach(function(t){h+='<button class="ft-c'+(cur===t.key?' on':'')+'" onclick="gtSetType(\''+t.key+'\')">'+esc(t.label)+' <i>'+cnt({cat:filter.cat,sub:filter.sub,ftype:t.key})+'</i></button>';});
+  host.innerHTML=h+'</div>';host.style.display='block';
 };
-/* ── admin: product type / shape selects + shape list editor ── */
+/* ── order step: choose lens shape ── */
+window.shapePage=function(){
+  var o=ST.cur,live=gtLensShapesLive(),groups=GROUPS.filter(function(g){return live.some(function(s){return s.group===g.key;});});
+  if(!groups.length){lensNext('shape');return;}
+  var cur=o.lensShape&&o.lensShape.key,fg=ST._shapeGroup||(o.lensShape&&o.lensShape.group)||groups[0].key;
+  if(!groups.some(function(g){return g.key===fg;}))fg=groups[0].key;ST._shapeGroup=fg;
+  var list=live.filter(function(s){return s.group===fg;});
+  var chips=groups.length>1?'<div class="ft-chips" style="margin:12px 0 2px">'+groups.map(function(g){return '<button class="ft-c'+(g.key===fg?' on':'')+'" onclick="pshapeGroup(\''+g.key+'\')">'+esc(g.label)+'</button>';}).join('')+'</div>':'';
+  setDP(dpTop('shape')+'<div class="dbody"><div class="dph">Choose Lens Shape</div><div class="dpsub">Rimless frames have no rim, so we cut your lenses to the shape you choose.</div>'+chips
+   +'<div class="ls-grid">'+list.map(function(s){var u=window.cldUrl?window.cldUrl(s.img,420):s.img;return '<button type="button" class="ls-card'+(cur===s.key?' on':'')+'" data-k="'+esc(s.key)+'" onclick="pshape(\''+esc(s.key)+'\')"><img src="'+esc(u)+'" alt="'+esc(s.name)+'" loading="lazy"><b>'+esc(s.name)+'</b></button>';}).join('')+'</div></div>'
+   +dpBar('Continue','shapeNext()',!!cur));
+};
+window.pshapeGroup=function(g){ST._shapeGroup=g;shapePage();};
+window.pshape=function(k){
+  var s=gtLensShapesLive().filter(function(x){return x.key===k;})[0];if(!s)return;
+  ST.cur.lensShape={key:s.key,name:s.name,group:s.group};
+  document.querySelectorAll('.ls-card').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-k')===k);});
+  dpBarUpdate('Continue',true);
+};
+window.shapeNext=function(){if(!ST.cur.lensShape)return;lensNext('shape');};
+window.gtShapeLabel=function(s){if(!s)return '';var g=GROUPS.filter(function(x){return x.key===s.group;})[0];return s.name+(g?' ('+g.label+')':'');};
+/* ── admin ── */
 window.gtFtOpts=function(cur){return '<option value="">Frame type — none</option>'+gtTypes().map(function(t){return '<option value="'+t.key+'"'+(cur===t.key?' selected':'')+'>'+esc(t.label)+'</option>';}).join('');};
-window.gtFsOpts=function(cur){return '<option value="">Shape — none</option>'+gtAllShapes().map(function(s){return '<option value="'+s.key+'"'+(cur===s.key?' selected':'')+'>'+esc(s.name)+'</option>';}).join('');};
-window.gtTypeHasShapes=function(k){var t=gtTypes().filter(function(x){return x.key===k;})[0];return !!(t&&t.shapes);};
-window.gtStageFT=function(id,v){stageProdEdit(id,'ftype',v||null);var fs=document.getElementById('ap-fs-'+id);if(fs){fs.disabled=!gtTypeHasShapes(v);if(fs.disabled){fs.value='';stageProdEdit(id,'fshape',null);}}};
+window.gtStageFT=function(id,v){stageProdEdit(id,'ftype',v||null);};
 window.laShapeAdmin=function(){
   var host=document.getElementById('shape-admin-body');if(!host)return;
-  if(!window._shStage)window._shStage=JSON.parse(JSON.stringify(gtAllShapes()));
-  var L=window._shStage,h='';
-  L.forEach(function(s,i){
-    h+='<div class="sha-row"><div class="sha-pv">'+gtShapeSVG(s,'a'+i,false)+'</div><div class="sha-f">'
-     +'<input class="aoi" value="'+esc(s.name)+'" placeholder="Shape name" oninput="_shStage['+i+'].name=this.value">'
-     +'<div class="sha-2"><select class="asel2" onchange="_shStage['+i+'].style=this.value">'+GT_STYLES.map(function(x){return '<option'+(s.style===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'
-     +'<select class="asel2" onchange="_shStage['+i+'].path=this.value;laShapeAdmin()">'+Object.keys(PATHS).map(function(k){return '<option value="'+k+'"'+(s.path===k?' selected':'')+'>Outline: '+k+'</option>';}).join('')+'</select></div>'
-     +'<div class="sha-faces">'+GT_FACES.map(function(x){return '<label><input type="checkbox"'+((s.faces||[]).indexOf(x)>=0?' checked':'')+' onchange="gtShFace('+i+',\''+x+'\',this.checked)"> '+x+'</label>';}).join('')+'</div>'
-     +'<div class="sha-2"><label>Lens<input class="aoi" type="number" value="'+s.lens+'" oninput="_shStage['+i+'].lens=+this.value"></label><label>Height<input class="aoi" type="number" value="'+s.height+'" oninput="_shStage['+i+'].height=+this.value"></label><label>Bridge<input class="aoi" type="number" value="'+s.bridge+'" oninput="_shStage['+i+'].bridge=+this.value"></label></div>'
-     +'<div class="sha-2"><label class="sha-on"><input type="checkbox"'+(s.on!==false?' checked':'')+' onchange="_shStage['+i+'].on=this.checked"> Show on site</label><button class="sha-del" onclick="gtShDel('+i+')">Delete</button></div></div></div>';
+  if(!window._shStage)window._shStage=JSON.parse(JSON.stringify(gtLensShapes()));
+  var L=window._shStage,h='',n=L.filter(function(s){return s.img&&s.on!==false;}).length;
+  h+='<div class="sha-note">'+(n?'সাইটে দেখাচ্ছে: <b>'+n+'টি</b> শেপ (ছবি আপলোড করা + চালু)।':'<b>কোনো শেপে ছবি নেই</b> — তাই Rimless প্রোডাক্টে শেপের ধাপ আসছে না।')+' ছবি ছাড়া শেপ কাস্টমার দেখবে না।</div>';
+  GROUPS.forEach(function(g){
+    h+='<div class="sha-g">'+g.label+'</div>';
+    L.forEach(function(s,i){if(s.group!==g.key)return;
+      h+='<div class="sha-row"><div class="sha-pv">'+(s.img?'<img src="'+esc(window.cldUrl?cldUrl(s.img,240):s.img)+'" alt="">':'<span>No image</span>')+'</div><div class="sha-f">'
+       +'<input class="aoi" value="'+esc(s.name)+'" placeholder="Shape name" oninput="_shStage['+i+'].name=this.value">'
+       +'<div class="sha-2"><select class="asel2" onchange="_shStage['+i+'].group=this.value;laShapeAdmin()">'+GROUPS.map(function(x){return '<option value="'+x.key+'"'+(s.group===x.key?' selected':'')+'>'+x.label+'</option>';}).join('')+'</select>'
+       +'<label class="sha-up">'+(s.img?'Change image':'Upload image')+'<input type="file" accept="image/*" hidden onchange="gtShUp('+i+',this)"></label></div>'
+       +'<div class="sha-2"><label class="sha-on"><input type="checkbox"'+(s.on!==false?' checked':'')+' onchange="_shStage['+i+'].on=this.checked;laShapeAdmin()"> Show on site</label>'
+       +(s.img?'<button class="sha-del" onclick="gtShRmImg('+i+')">Remove image</button>':'')+'<button class="sha-del" onclick="gtShDel('+i+')">Delete</button></div></div></div>';
+    });
   });
   h+='<div style="display:flex;gap:8px;margin-top:10px"><button class="sha-btn" onclick="gtShAdd()">+ Add shape</button><button class="sha-btn pri" onclick="gtShSave()">Save shapes</button></div>';
   host.innerHTML=h;
 };
-window.gtShFace=function(i,f,on){var a=_shStage[i].faces=_shStage[i].faces||[];var ix=a.indexOf(f);if(on&&ix<0)a.push(f);if(!on&&ix>=0)a.splice(ix,1);};
-window.gtShAdd=function(){_shStage.push({key:'shape-'+Date.now().toString(36),name:'New Shape',style:'Classic',faces:['Oval'],lens:52,height:42,bridge:18,path:'soft-drop',on:true});laShapeAdmin();};
-window.gtShDel=function(i){if(!confirm('এই শেপটা মুছে ফেলবেন? (এই শেপের প্রোডাক্টগুলোর শেপ ট্যাগ খালি দেখাবে)'))return;_shStage.splice(i,1);laShapeAdmin();};
+window.gtShUp=async function(i,inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  if(!window.uploadToCloudinary){showToast('আপলোড সার্ভিস পাওয়া যায়নি','warn');return;}
+  showToast('ছবি আপলোড হচ্ছে...','ok');
+  var url=null;try{url=await window.uploadToCloudinary(f,'glastime/lensshapes');}catch(e){}
+  if(!url){showToast('আপলোড ব্যর্থ — আবার চেষ্টা করুন','warn');return;}
+  var old=_shStage[i].img;_shStage[i].img=url;if(old&&window.logDeletedMedia)window.logDeletedMedia(old);
+  laShapeAdmin();showToast('ছবি আপলোড হয়েছে — "Save shapes" চাপুন','ok');
+};
+window.gtShRmImg=function(i){var old=_shStage[i].img;_shStage[i].img=null;if(old&&window.logDeletedMedia)window.logDeletedMedia(old);laShapeAdmin();};
+window.gtShAdd=function(){var g=(GROUPS[0]||{}).key;_shStage.push({key:'shape-'+Date.now().toString(36),name:'New Shape',group:g,img:null,on:true});laShapeAdmin();};
+window.gtShDel=function(i){if(!confirm('এই শেপটা মুছে ফেলবেন?'))return;var old=_shStage[i].img;_shStage.splice(i,1);if(old&&window.logDeletedMedia)window.logDeletedMedia(old);laShapeAdmin();};
 window.gtShSave=async function(){
-  var keys={};for(var i=0;i<_shStage.length;i++){var s=_shStage[i];if(!String(s.name||'').trim()){showToast('প্রতিটা শেপের নাম দিন','warn');return;}if(keys[s.key]){showToast('একই key দুইবার','warn');return;}keys[s.key]=1;}
-  ST.settings.frameShapes=JSON.parse(JSON.stringify(_shStage));
+  for(var i=0;i<_shStage.length;i++){if(!String(_shStage[i].name||'').trim()){showToast('প্রতিটা শেপের নাম দিন','warn');return;}}
+  ST.settings.lensShapes=JSON.parse(JSON.stringify(_shStage));
   var ok=true;if(window.saveSettingsToFirebase)ok=await window.saveSettingsToFirebase(ST.settings);
-  showToast(ok?'শেপ সেভ হয়েছে':'সেভ ব্যর্থ — ইন্টারনেট চেক করুন',ok?'ok':'warn');
+  showToast(ok?'শেপ সেভ হয়েছে':'সেভ ব্যর্থ — ইন্টারনেট চেক করুন',ok?'ok':'warn');laShapeAdmin();
 };
 })();
 </script>
@@ -12115,7 +12109,7 @@ window.gtShSave=async function(){
     var ps=document.getElementById('ps');
     if(window._lstOpen&&ps&&ps.style.display==='block'){
       if(window._gtLastBrand)return '#/brand/'+enc(window._gtLastBrand);
-      if(window._gtLastCat){var c=window._gtLastCat,lf=((ST._lastProdFilter||{}).filter)||{};return '#/category/'+enc(c[0])+((c[1]&&c[1]!=='all')?'/'+enc(c[1]):'')+((lf.ftype&&lf.cat===c[0])?'/'+enc(lf.ftype)+(lf.fshape?'/'+enc(lf.fshape):''):'');}
+      if(window._gtLastCat){var c=window._gtLastCat,lf=((ST._lastProdFilter||{}).filter)||{};return '#/category/'+enc(c[0])+((c[1]&&c[1]!=='all')?'/'+enc(c[1]):'')+((lf.ftype&&lf.cat===c[0])?'/'+enc(lf.ftype):'');}
     }
     return '';
   }
@@ -12142,7 +12136,7 @@ window.gtShSave=async function(){
     if(!d||Date.now()-d.at>24*3600*1000)return false;
     if(pid!=='cart'&&d.pid!==pid)return false;
     if(pid==='cart'&&d.origin!=='cartsummary')return false;
-    if(['rx','rxc','gs','hi','cs','rv','addr'].indexOf(step)<0)return false;
+    if(['rx','rxc','gs','shape','hi','cs','rv','addr'].indexOf(step)<0)return false;
     var p=ST.products.filter(function(x){return x.id===d.pid;})[0];if(!p)return false;
     ST.cur=Object.assign({},d.cur,{product:p});
     if(d.origin!=='cartsummary')navPush('pm');
@@ -12162,7 +12156,7 @@ window.gtShSave=async function(){
       case 'cart':openCart();return true;
       case 'account':openAcc();return true;
       case 'track':openTrackOrder(false);if(a[1]){setTimeout(function(){var i=document.getElementById('track-oid');if(i)i.value=a[1];var p=document.getElementById('track-phone');if(p)p.focus();},60);}return true;
-      case 'category':if(a[1]){var k=a[1],sb=a[2]||'all',ft=a[3],fsh=a[4];var go=function(){filterCat(k,sb);if(ft&&window.gtSetType){gtSetType(ft);if(fsh)gtSetShape(fsh);}};go();setTimeout(function(){if(window._gtLastCat&&_gtLastCat[0]===k)go();},2500);return true;}return false;
+      case 'category':if(a[1]){var k=a[1],sb=a[2]||'all',ft=a[3];var go=function(){filterCat(k,sb);if(ft&&window.gtSetType)gtSetType(ft);};go();setTimeout(function(){if(window._gtLastCat&&_gtLastCat[0]===k)go();},2500);return true;}return false;
       case 'brand':if(a[1]){filterBrand(a[1]);return true;}return false;
       case 'checkout':
         if(restoreDraft(a[1],a[2]))return true;
