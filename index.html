@@ -406,6 +406,13 @@
     }
     return Array.from(set);
   }
+  window.loadOrderByFbId = async function(id) {
+    try {
+      if(!id || !/^[A-Za-z0-9]{10,40}$/.test(id)) return null;
+      const s = await getDoc(doc(db, 'orders', id));
+      return s.exists() ? { fbId: s.id, ...s.data() } : null;
+    } catch(e) { console.error('order-by-id error:', e); return null; }
+  };
   window.loadOrdersByPhoneFromFirebase = async function(phone) {
     try {
       const variants = phoneVariants(phone);
@@ -6217,6 +6224,8 @@ function stickerOpenWin(html){
 /* ── Shared helpers for every printed document: tracking link, barcode, QR, item lines ── */
 function gtTrackURL(o){
   const base=/^https?:$/.test(location.protocol)?(location.origin+location.pathname):'https://glastimebd-boop.github.io/glastime-site/';
+  /* fbId is the order's random 20-character database id: it cannot be guessed, so a QR that carries it can open the order directly (no phone number needed) */
+  if(o.fbId&&/^[A-Za-z0-9]{10,40}$/.test(o.fbId))return base+'#/t/'+o.fbId;
   return base+'#/track/'+encodeURIComponent(o.id);
 }
 function gtQR(o,px){try{return window.gtQRSVG(gtTrackURL(o),px);}catch(e){return '';}}
@@ -6306,61 +6315,10 @@ function stickerThermalDoc(title,orders){
 <div class="k-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button><span>Thermal label · 100×150 mm · one label per page</span></div>
 ${orders.map(stickerThermalHTML).join('')}</body></html>`;
 }
-/* ── ORDER SHEET: compact colour cards (A4, 2 columns) or 80 mm thermal receipt ── */
-const SHEET_CSS=`
-:root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
---navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
---red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
-@page{size:A4 portrait;margin:8mm;}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter',system-ui,sans-serif;padding:12px;color:var(--black);background:#fff;}
-.sheet-grid{column-count:2;column-gap:5mm;column-fill:auto;max-width:920px;margin:0 auto;}
-.sheet-card{border:1px solid var(--border2);border-radius:8px;padding:8px;break-inside:avoid;page-break-inside:avoid;margin-bottom:5mm;}
-.sc-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid var(--navy);padding-bottom:6px;margin-bottom:6px;}
-.sc-brand{display:flex;align-items:center;min-height:22px;}
-.sc-oid{text-align:right;font-size:.6rem;color:var(--gray);line-height:1.35;}
-.sc-oid b{color:#000;font-size:.68rem;}
-.sc-oid svg{display:block;margin:3px 0 0 auto;}
-.sc-cust{background:var(--bg);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:.64rem;display:flex;gap:8px;}
-.sc-cust-col{flex:1;}
-.sc-cust-col div{margin-bottom:2px;}
-.sc-cust-div{width:1px;background:var(--border2);align-self:stretch;}
-.sc-ft{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--border2);font-size:.58rem;color:var(--gray);}
-.sc-ft svg{width:54px;height:54px;flex:none;}
-table{border-collapse:collapse;width:100%;}
-.bulk-actions{margin:18px auto;text-align:center;max-width:920px;}
-.bulk-actions button{padding:10px 24px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media print{ body{padding:0;} .bulk-actions{display:none;} }
-`;
-function sheetCardHTML(o){
-  const E=escHtml;
-  return `<div class="sheet-card">
-    <div class="sc-hdr">
-      <div class="sc-brand">${printLogoHTML(22)}</div>
-      <div class="sc-oid">Order ID: <b>${E(o.id)}</b><br>${E(formatDateTime(o.createdAt))}${gtBC(o,120,22)}</div>
-    </div>
-    <div class="sc-cust">
-      <div class="sc-cust-col"><div><b>Name:</b> ${E(o.customerName||'-')}</div><div><b>Phone:</b> ${E(o.customerPhone||'-')}</div>${(o.courier||o.consignmentId)?`<div><b>Courier:</b> ${E(o.courier||'-')}${o.consignmentId?' · CN '+E(o.consignmentId):''}</div>`:''}</div>
-      <div class="sc-cust-div"></div>
-      <div class="sc-cust-col"><div><b>Address:</b> ${E(gtAddr(o))}</div></div>
-    </div>
-    ${orderDetailHTML(o,false,true)}
-    ${printAdvancePaymentHTML(o)}
-    <div class="sc-ft">${gtQR(o,120)}<div>Scan to open order tracking.<br>Printed from Glastime admin panel.</div></div>
-  </div>`;
-}
-function sheetColourDoc(orders){
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Sheets (${orders.length}) — GLASTIME</title><style>${SHEET_CSS}</style></head><body>
-  <div class="sheet-grid">${orders.map(sheetCardHTML).join('')}</div>
-  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
-</body></html>`;
-}
-const SHEET_THERMAL_CSS=`
-@page{margin:0;}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{font-family:'Inter','Noto Sans Bengali',Arial,sans-serif;color:#000;background:#fff;font-size:8.5pt;}
-.rc{width:80mm;padding:4mm 4mm 6mm;page-break-after:always;break-after:page;background:#fff;}
-.rc:last-of-type{page-break-after:auto;break-after:auto;}
+/* ── ORDER SHEET: thermal-style receipt. Printed either on an 80 mm roll (one per page) or
+   on A4 paper as many 80 mm receipts per page (2 columns, dashed cut lines). ── */
+const SHEET_RC_CSS=`
+.rc{font-family:'Inter','Noto Sans Bengali',Arial,sans-serif;color:#000;background:#fff;font-size:8.5pt;}
 .rc .lg{display:flex;justify-content:center;align-items:center;min-height:10mm;margin-bottom:1mm;}
 .rc .ti{text-align:center;font-size:7pt;font-weight:800;letter-spacing:.2em;border-top:.5mm solid #000;border-bottom:.5mm solid #000;padding:1mm 0;margin:1.5mm 0;}
 .rc .id{text-align:center;font-size:12.5pt;font-weight:900;margin-top:1mm;}
@@ -6370,69 +6328,140 @@ body{font-family:'Inter','Noto Sans Bengali',Arial,sans-serif;color:#000;backgro
 .rc .sec .h{font-size:6.5pt;font-weight:800;letter-spacing:.16em;margin-bottom:1mm;}
 .rc .cu b{font-weight:900;}
 .rc .cu div{line-height:1.35;margin-bottom:.6mm;word-break:break-word;}
-.rc .ln{display:flex;justify-content:space-between;gap:3mm;line-height:1.3;}
+.rc .ln{display:flex;justify-content:space-between;gap:3mm;line-height:1.35;padding:.4mm 0;}
 .rc .ln span:last-child{font-weight:800;white-space:nowrap;}
-.rc .it{margin-bottom:2mm;}
-.rc .it .nm{font-weight:900;}
-.rc .it .sub{padding-left:2.5mm;font-size:7.5pt;line-height:1.3;}
-.rc .it .rx{margin:1mm 0 0 2.5mm;font-size:7.5pt;border:.3mm solid #000;padding:1mm 1.5mm;line-height:1.4;}
-.rc .it .rx b{font-weight:900;}
+.rc table{border-collapse:collapse;width:100%;}
+.rc .itb th{font-size:6.3pt;letter-spacing:.14em;font-weight:800;text-align:left;border-top:.4mm solid #000;border-bottom:.4mm solid #000;padding:1mm 0;}
+.rc .itb th:last-child{text-align:right;}
+.rc .itb>tbody>tr>td{padding:.8mm 0;vertical-align:top;line-height:1.3;word-break:break-word;}
+.rc .itb>tbody>tr>td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:3mm;}
+.rc .itb>tbody>tr.fr>td{padding-top:2.2mm;font-weight:900;font-size:9pt;}
+.rc .itb>tbody>tr.fr>td:last-child{font-weight:900;}
+.rc .itb>tbody>tr.d>td{font-size:7.7pt;border-bottom:.2mm dotted #666;}
+.rc .itb>tbody>tr.d>td:first-child{padding-left:2.5mm;}
+.rc .itb>tbody>tr.it-t>td{border-top:.3mm solid #000;font-weight:900;font-size:8pt;padding-top:1mm;}
+.rc .itb>tbody>tr.rxr>td{padding:1mm 0 1mm 2.5mm;border-bottom:.2mm dotted #666;text-align:left;font-weight:600;white-space:normal;}
+.rc .rxt{font-size:7.4pt;text-align:center;border:.3mm solid #000;}
+.rc .rxt th,.rc .rxt td{border:.2mm solid #000;padding:.6mm .8mm;font-weight:700;text-align:center;white-space:normal;}
+.rc .rxt th{background:#000;color:#fff;font-size:6.4pt;letter-spacing:.08em;border-top:none;border-bottom:none;}
+.rc .rxt td:first-child{font-weight:900;}
+.rc .rxpd{font-size:7.4pt;margin-top:.8mm;}
+.rc .sub{display:flex;justify-content:space-between;align-items:center;margin-top:1.2mm;padding:1mm 0;border-top:.4mm solid #000;border-bottom:.2mm solid #000;font-weight:900;font-size:9pt;}
 .rc .tt{display:flex;justify-content:space-between;align-items:center;margin-top:1.5mm;padding:1.5mm 2mm;background:#000;color:#fff;font-weight:900;font-size:10.5pt;}
 .rc .qr{display:flex;gap:3mm;align-items:center;margin-top:3mm;font-size:7pt;font-weight:600;line-height:1.35;}
 .rc .qr svg{width:22mm;height:22mm;flex:none;}
 .rc .ft{text-align:center;font-size:6.5pt;margin-top:3mm;font-weight:600;}
 .bulk-actions{margin:18px auto;text-align:center;}
 .bulk-actions button{padding:10px 24px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
-@media screen{body{background:#CBD5E1;padding:14px 0;}.rc{margin:0 auto 14px;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
 @media print{.bulk-actions{display:none;}}
 `;
-function sheetReceiptHTML(o){
+const SHEET_THERMAL_CSS=`
+@page{margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{background:#fff;}
+.rc{width:80mm;padding:4mm 4mm 6mm;page-break-after:always;break-after:page;}
+.rc:last-of-type{page-break-after:auto;break-after:auto;}
+@media screen{body{background:#CBD5E1;padding:14px 0;}.rc{margin:0 auto 14px;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
+`+SHEET_RC_CSS;
+const SHEET_CSS=`
+@page{size:A4 portrait;margin:8mm;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{background:#fff;}
+.sheet-grid{width:166mm;margin:0 auto;column-count:2;column-gap:6mm;column-fill:auto;}
+
+@media screen{body{background:#CBD5E1;padding:14px 0;}.rc{box-shadow:0 4px 14px rgba(15,23,42,.15);}}
+`+SHEET_RC_CSS+`
+.rc{width:100%;padding:3mm 3.5mm;border:.3mm dashed #000;margin-bottom:4mm;break-inside:avoid;page-break-inside:avoid;font-size:7.8pt;}
+.rc .lg{min-height:7mm;margin-bottom:.5mm;}
+.rc .ti{margin:1mm 0;padding:.7mm 0;}
+.rc .id{font-size:11pt;margin-top:.5mm;}
+.rc .dt{margin-bottom:1mm;}
+.rc .bc svg{height:7mm;}
+.rc .sec{margin-top:1.6mm;padding-top:1.3mm;}
+.rc .itb>tbody>tr>td{padding:.45mm 0;}
+.rc .itb>tbody>tr.fr>td{padding-top:1.3mm;font-size:8.5pt;}
+.rc .itb>tbody>tr.d>td{font-size:7.3pt;}
+.rc .itb>tbody>tr.rxr>td{padding:.7mm 0 .7mm 2.5mm;}
+.rc .rxt{font-size:7pt;}
+.rc .rxt th,.rc .rxt td{padding:.35mm .6mm;}
+.rc .sub{margin-top:.8mm;padding:.7mm 0;font-size:8.5pt;}
+.rc .tt{margin-top:1mm;padding:1.1mm 2mm;font-size:10pt;}
+.rc .qr{margin-top:1.8mm;font-size:6.6pt;}
+.rc .qr svg{width:16mm;height:16mm;}
+.rc .ft{margin-top:1.2mm;}
+@media screen{.rc{box-shadow:0 4px 14px rgba(15,23,42,.15);}}
+`;
+function sheetReceiptHTML(o,compact){
   const E=escHtml,items=gtOrderItems(o);
   const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
   const lv={'single':'Single Vision','moon':'Bifocal Moon','progressive':'Progressive'};
   const ix={'i156':'1.56','i161':'1.61','i167':'1.67','i174':'1.74'};
   const f=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
-  const itHTML=items.map((it,n)=>{
-    const sub=[];
+  const money=v=>(Number(v)<0?'− '+gtFmt(-Number(v)):gtFmt(v));
+  let subtotal=0;
+  const rowsHTML=items.map((it,n)=>{
+    const qty=Number(it.qty)||1;
+    const lineTotal=Number(it.total)||0;
+    const glassAmt=(it.glass&&it.glass!=='none')?(Number(it.glassPrice)||0):0;
+    const idxAmt=it.hiIndex?(Number(it.hiIndexPrice)||0):0;
+    const acc=(it.accessories||[]);
+    const accAmt=acc.reduce((s,a)=>s+(Number(a.total)||0),0);
+    const hasPrice=f(it.price)&&!isNaN(Number(it.price));
+    const frameAmt=hasPrice?Number(it.price)*qty:Math.max(0,lineTotal-glassAmt-idxAmt-accAmt);
+    const diff=lineTotal-(frameAmt+glassAmt+idxAmt+accAmt);
+    subtotal+=lineTotal;
+    const R=[];
+    R.push(`<tr class="fr"><td>${items.length>1?(n+1)+'. ':''}${E(it.name||'-')}${qty>1?' × '+qty:''}</td><td>${money(frameAmt)}</td></tr>`);
+    const d=(label,amt,bold)=>R.push(`<tr class="d"><td>${bold?'<b>'+label+'</b>':label}</td><td>${amt?money(amt):''}</td></tr>`);
     const col=(it.colorVariant&&it.colorVariant.name)||(it.variant&&it.variant.l)||(typeof it.variant==='string'?it.variant:'');
-    if(col)sub.push('Frame color: '+E(col));
-    if(it.glass&&it.glass!=='none')sub.push('Glass: '+E(gl[it.glass]||it.glass)+(it.glassPrice?' ('+gtFmt(it.glassPrice)+')':''));
-    if(it.color)sub.push('Lens color: '+E(it.color.name||it.color)+(it.color.code?' ('+E(it.color.code)+')':''));
-    if(it.lensShape)sub.push('<b>Lens shape: '+E(gtShapeLabel(it.lensShape))+'</b>');
-    if(it.hiIndex)sub.push('Index: '+E(ix[it.hiIndex]||it.hiIndex)+(it.hiIndexPrice?' ('+gtFmt(it.hiIndexPrice)+')':''));
-    if(it.lensVariant)sub.push('Lens type: '+E(lv[it.lensVariant]||it.lensVariant));
-    if(it.accessories&&it.accessories.length)sub.push('Accessories: '+it.accessories.map(a=>E(a.name)+' × '+a.qty).join(', '));
-    if(it.freeGifts&&it.freeGifts.length)sub.push('<b>FREE GIFT (pack with order):</b> '+it.freeGifts.map(E).join(', '));
-    let rx='';
+    if(col)d('Frame color: '+E(col),0);
+    if(it.glass&&it.glass!=='none')d('Glass: '+E(gl[it.glass]||it.glass),glassAmt);
+    if(it.color)d('Lens color: '+E(it.color.name||it.color)+(it.color.code?' ('+E(it.color.code)+')':''),0);
+    if(it.lensShape)d('Lens shape: '+E(gtShapeLabel(it.lensShape)),0,true);
+    if(it.hiIndex)d('Index: '+E(ix[it.hiIndex]||it.hiIndex),idxAmt);
+    if(it.lensVariant)d('Lens type: '+E(lv[it.lensVariant]||it.lensVariant),0);
+    acc.forEach(a=>d('Accessory: '+E(a.name)+' × '+(a.qty||1),Number(a.total)||0));
+    if(it.freeGifts&&it.freeGifts.length)d('FREE GIFT (pack with order): '+it.freeGifts.map(E).join(', '),0,true);
+    if(diff)d('Adjustment',diff);
     const r=it.rx;
     if(r&&(f(r.r&&r.r.sph)||f(r.r&&r.r.cyl)||f(r.r&&r.r.axis)||f(r.r&&r.r.add)||f(r.l&&r.l.sph)||f(r.l&&r.l.cyl)||f(r.l&&r.l.axis)||f(r.l&&r.l.add)||f(r.pd))){
-      const side=(l,s)=>'<b>'+l+'</b> SPH '+E((s&&s.sph)||'—')+' · CYL '+E((s&&s.cyl)||'—')+' · AXIS '+E((s&&s.axis)||'—')+' · ADD '+E((s&&s.add)||'—');
-      rx=`<div class="rx"><b>PRESCRIPTION</b><br>${side('R',r.r)}<br>${side('L',r.l)}${r.pd?'<br><b>PD</b> '+E(r.pd)+' mm'+(r.pdSplit?' (R '+E(r.pdSplit.r)+' / L '+E(r.pdSplit.l)+')':''):''}</div>`;
+      const side=(l,s)=>`<tr><td>${l}</td><td>${E((s&&s.sph)||'—')}</td><td>${E((s&&s.cyl)||'—')}</td><td>${E((s&&s.axis)||'—')}</td><td>${E((s&&s.add)||'—')}</td></tr>`;
+      R.push(`<tr class="rxr"><td colspan="2"><table class="rxt"><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th></tr>${side('R',r.r)}${side('L',r.l)}</table>${r.pd?`<div class="rxpd"><b>PD</b> ${E(r.pd)} mm${r.pdSplit?' (R '+E(r.pdSplit.r)+' / L '+E(r.pdSplit.l)+')':''}</div>`:''}</td></tr>`);
     }
-    if(it.rxImageUrl)rx+=`<div class="rx"><b>Prescription photo attached</b> — view it in the admin panel.</div>`;
-    return `<div class="it"><div class="ln nm"><span>${items.length>1?(n+1)+'. ':''}${E(it.name||'-')}${it.qty>1?' × '+it.qty:''}</span><span>${gtFmt(it.total)}</span></div>${sub.map(s=>'<div class="sub">'+s+'</div>').join('')}${rx}</div>`;
+    if(it.rxImageUrl)R.push(`<tr class="rxr"><td colspan="2"><b>Prescription photo attached</b> — view it in the admin panel.</td></tr>`);
+    if(items.length>1)R.push(`<tr class="it-t"><td>Item ${n+1} total</td><td>${money(lineTotal)}</td></tr>`);
+    return R.join('');
   }).join('');
   const m=gtMoney(o);
   let pay='';
   if(o.advancePayment){
-    pay=`<div class="ln"><span>Advance (${E(o.advancePayment.method||'')})</span><span>− ${gtFmt(m.adv)}</span></div><div class="ln" style="font-weight:900"><span>${m.due>0?'DUE ON DELIVERY':'FULLY PAID'}</span><span>${gtFmt(m.due)}</span></div>`;
+    pay=`<div class="ln"><span>Advance (${E(o.advancePayment.method||'')})</span><span>− ${money(m.adv)}</span></div><div class="ln" style="font-weight:900;font-size:9.5pt"><span>${m.due>0?'DUE ON DELIVERY':'FULLY PAID'}</span><span>${money(m.due)}</span></div>`;
   }
   return `<div class="rc">
-    <div class="lg">${printLogoHTML(34)}</div>
+    <div class="lg">${printLogoHTML(compact?24:34)}</div>
     <div class="ti">ORDER SHEET</div>
     <div class="id">${E(o.id)}</div><div class="dt">${E(formatDateTime(o.createdAt))}</div>
     <div class="bc">${gtBC(o,300,50)}</div>
     <div class="sec cu"><div class="h">CUSTOMER</div><div><b>${E(o.customerName||'-')}</b></div><div>${E(o.customerPhone||'-')}</div><div>${E(gtAddr(o))}</div>${(o.courier||o.consignmentId)?`<div>Courier: <b>${E(o.courier||'-')}</b>${o.consignmentId?' · CN '+E(o.consignmentId):''}</div>`:''}</div>
-    <div class="sec"><div class="h">ITEMS${items.length>1?' ('+items.length+')':''}</div>${itHTML}</div>
-    <div class="sec">${o.deliveryCharge?`<div class="ln"><span>Delivery</span><span>${gtFmt(o.deliveryCharge)}</span></div>`:''}${o.promoDiscount?`<div class="ln"><span>Promo${o.promoCode?' ('+E(o.promoCode)+')':''}</span><span>− ${gtFmt(o.promoDiscount)}</span></div>`:''}<div class="tt"><span>TOTAL</span><span>${gtFmt(o.total)}</span></div>${pay}</div>
+    <div class="sec"><table class="itb"><thead><tr><th>ITEMS${items.length>1?' ('+items.length+')':''}</th><th>AMOUNT</th></tr></thead><tbody>${rowsHTML}</tbody></table>
+      <div class="sub"><span>SUBTOTAL</span><span>${money(subtotal)}</span></div>
+      ${o.deliveryCharge?`<div class="ln"><span>Delivery</span><span>${money(o.deliveryCharge)}</span></div>`:''}${o.promoDiscount?`<div class="ln"><span>Promo${o.promoCode?' ('+E(o.promoCode)+')':''}</span><span>− ${money(o.promoDiscount)}</span></div>`:''}
+      <div class="tt"><span>TOTAL</span><span>${money(o.total)}</span></div>${pay}</div>
     <div class="qr">${gtQR(o,200)}<div><b>Scan to track the order</b><br>Printed from Glastime admin panel.</div></div>
     <div class="ft">— Thank you —</div>
   </div>`;
 }
+function sheetColourDoc(orders){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Sheets (${orders.length}) — GLASTIME</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet"><style>${SHEET_CSS}</style></head><body>
+  <div class="sheet-grid">${orders.map(o=>sheetReceiptHTML(o,true)).join('')}</div>
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
+</body></html>`;
+}
 function sheetThermalDoc(orders){
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Receipts (${orders.length}) — GLASTIME</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet"><style>${SHEET_THERMAL_CSS}</style></head><body>
-  ${orders.map(sheetReceiptHTML).join('')}
+  ${orders.map(o=>sheetReceiptHTML(o,false)).join('')}
   <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
 </body></html>`;
 }
@@ -12289,6 +12318,7 @@ window.gtOpenRimless=function(){
       case 'cart':openCart();return true;
       case 'account':openAcc();return true;
       case 'track':openTrackOrder(false);if(a[1]){setTimeout(function(){var i=document.getElementById('track-oid');if(i)i.value=a[1];var p=document.getElementById('track-phone');if(p)p.focus();},60);}return true;
+      case 't':openTrackOrder(false);if(a[1]){setTimeout(async function(){var res=document.getElementById('track-results');if(!res)return;res.innerHTML='<div style="text-align:center;padding:30px;color:var(--gray);font-size:.84rem">Loading your order...</div>';var o=null;try{o=window.loadOrderByFbId?await window.loadOrderByFbId(a[1]):null;}catch(e){}if(!o){res.innerHTML='<div class="tk-card" style="text-align:center;padding:26px 14px"><svg class="il" style="color:var(--blue)"><use href="#ic-package"/></svg><p style="margin-top:10px;font-size:.86rem;color:var(--navy);font-weight:700">Order not found</p><p style="margin-top:4px;font-size:.76rem;color:var(--gray)">Enter your order number and mobile number above to track it.</p></div>';return;}var i=document.getElementById('track-oid');if(i)i.value=o.id||'';res.innerHTML=trackCardHTML(o);},60);}return true;
       case 'category':if(a[1]){var k=a[1],sb=a[2]||'all',ft=a[3];var go=function(){filterCat(k,sb);if(ft&&window.gtSetType)gtSetType(ft);};go();setTimeout(function(){if(window._gtLastCat&&_gtLastCat[0]===k)go();},2500);return true;}return false;
       case 'brand':if(a[1]){filterBrand(a[1]);return true;}return false;
       case 'checkout':
