@@ -2499,6 +2499,15 @@ body.gt-fsm-lock{width:100%;}
 .ls-hc-m{display:flex;justify-content:space-between;gap:8px;font-size:.68rem;border-top:1px dashed var(--border);padding:5px 0 0;margin-top:5px}
 .ls-hc-m span{color:var(--gray2);font-weight:700}.ls-hc-m b{color:var(--navy);text-align:right}
 .ls-h-cta{text-align:center;margin-top:18px}.ls-h-cta button{background:var(--navy);color:#fff;border:0;border-radius:99px;padding:12px 28px;font-family:var(--ff);font-weight:800;font-size:.82rem;cursor:pointer}
+.lsx{position:relative;display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid transparent;border-radius:12px;padding:12px 14px 12px 12px;margin-bottom:12px;cursor:pointer;transition:var(--ease);-webkit-tap-highlight-color:transparent}
+.lsx.on{border-color:var(--blue);background:var(--blue3)}
+.lsx-g{flex:none;width:112px;aspect-ratio:3/2;border-radius:10px;background:linear-gradient(#F7F9FC,#EDF2F8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lsx.on .lsx-g{background:linear-gradient(#fff,#E8F0FE)}
+.lsx-g img{width:100%;height:100%;object-fit:contain;display:block}
+.lsx-b{flex:1;min-width:0}
+.lsx-t{font-weight:800;font-size:.95rem;color:var(--navy);margin-bottom:4px}
+.lsx-l{margin:0;padding:0;list-style:none;font-size:.72rem;color:var(--gray);line-height:1.55}
+.lsx-l li:before{content:"\2022";margin-right:6px}
 .ls-card small{display:block;font-size:.62rem;color:var(--gray);margin-top:2px}
 .sha-f textarea.aoi{resize:vertical;font-family:inherit}
 </style>
@@ -3688,7 +3697,7 @@ function rxPage(){setDP(`${dpTop('rx')}
       <tr><td class="rxe">Right<small>OD/RE</small></td><td><input class="rxi" id="rs" placeholder="-1.50"></td><td><input class="rxi" id="rc" placeholder="-0.75"></td><td><input class="rxi" id="ra" placeholder="180"></td><td><input class="rxi" id="rd" placeholder="+1.00"></td></tr>
       <tr><td class="rxe">Left<small>OS/LE</small></td><td><input class="rxi" id="ls" placeholder="-1.00"></td><td><input class="rxi" id="lc" placeholder="-0.50"></td><td><input class="rxi" id="la" placeholder="170"></td><td><input class="rxi" id="ld" placeholder="+1.00"></td></tr>
     </tbody>
-  </table></div><div id="rxw-extra"></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="62 mm" oninput="pdClr()"></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
+  </table></div><div id="rxw-extra"></div><div class="pdr"><label>PD (Pupillary Distance)</label><input class="rxi pdi" id="pd" placeholder="Select" oninput="pdClr()"></div><div class="rx-err" id="pd-err"></div><button type="button" class="pd-cam-btn" onclick="pdOpen()"><span class="pd-cb-ic"><svg width="18" height="18"><use href="#ic-camera"/></svg></span><span><b>PD জানা নেই? ক্যামেরা দিয়ে মাপুন</b><small>ছবি কোথাও আপলোড হয় না, শুধু আপনার ফোনেই থাকে</small></span></button></div>
   <button class="bcnf" onclick="svRx()">Next — Select Lens <svg class="is"><use href="#ic-chevron-right"/></svg></button>
 </div>`);
   ST.cur.lensVariant='';
@@ -3813,7 +3822,7 @@ function notes(){
   const ev=[eff('r'),eff('l')].filter(x=>x!=null);
   let h='<div class="rxw-act"><button type="button" id="rxw-copy">Copy Right eye → Left eye</button></div>';
   if(msgs.length)h+='<div class="rxw-note w show">'+msgs.join('<br>')+'</div>';
-  if(ev.length){const m=Math.max.apply(null,ev);const ix=m<=2?'1.56':m<=4?'1.61':m<=6?'1.67':'1.74';h+='<div class="rxw-note i show">আপনার পাওয়ারের জন্য সাধারণত Lens Index '+ix+' উপযুক্ত — পরের ধাপে নিজে বেছে নিতে পারবেন (এটি শুধু পরামর্শ)।</div>';}
+  if(ev.length&&Math.max.apply(null,ev)>0){const m=Math.max.apply(null,ev);const ix=m<=2?'1.56':m<=4?'1.61':m<=6?'1.67':'1.74';h+='<div class="rxw-note i show">আপনার পাওয়ারের জন্য সাধারণত Lens Index '+ix+' উপযুক্ত — পরের ধাপে নিজে বেছে নিতে পারবেন (এটি শুধু পরামর্শ)।</div>';}
   ex.innerHTML=h;
   const cp=document.getElementById('rxw-copy');if(cp)cp.onclick=()=>{['s','c','a','d'].forEach(k=>{const t=document.getElementById('l'+k),sr=document.getElementById('r'+k);if(t&&sr)t.value=sr.value;});after();showToast('Copied from right eye','ok');};
 }
@@ -3821,7 +3830,7 @@ window.rxwRender=function(){notes();};
 window.rxwInit=function(){
   ['rs','rc','ra','rd','ls','lc','la','ld','pd'].forEach(id=>{const e=document.getElementById(id);if(!e)return;
     e.readOnly=true;e.classList.add('rxsel');e.setAttribute('inputmode','none');e.setAttribute('autocomplete','off');
-    if(id!=='pd')e.placeholder='—';
+    e.placeholder=id==='pd'?'Select':'—';
     e.addEventListener('click',()=>{if(id==='pd'&&!e.readOnly)return;open(id);});
     e.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&e.readOnly){ev.preventDefault();open(id);}});
   });
@@ -3832,10 +3841,12 @@ window.svRx=function(){
   if(!ST.cur.lensVariant){showToast('Please choose a lens type first','warn');const ls=document.getElementById('lens-type-sel');if(ls&&ls.scrollIntoView)ls.scrollIntoView({block:'center',behavior:'smooth'});return;}
   if((parseFloat(gv('rc')||'0')&&!gv('ra'))||(parseFloat(gv('lc')||'0')&&!gv('la'))){showToast('CYL দিলে AXIS সিলেক্ট করতে হবে','warn');return;}
   const rs=parseFloat(gv('rs')||'0'),ls=parseFloat(gv('ls')||'0');
-  const hasManual=(rs!==0||ls!==0||gv('rc')!==''||gv('lc')!=='');
+  const nz=id=>{const n=parseFloat(gv(id));return !isNaN(n)&&n!==0;};
+  const hasManual=(nz('rs')||nz('ls')||nz('rc')||nz('lc')||nz('rd')||nz('ld'));
+  const planoPicked=!hasManual&&['rs','ls','rc','lc'].some(id=>gv(id)!=='');
   const hasPhoto=document.getElementById('rxp')&&document.getElementById('rxp').style.display!=='none';
   if(!hasManual&&!hasPhoto){
-    showToast('Please upload your prescription photo or enter power manually','warn');
+    showToast(planoPicked?'পাওয়ার 0.00 (Plano) — কমপক্ষে একটি চোখের পাওয়ার দিন, অথবা প্রেসক্রিপশনের ছবি আপলোড করুন':'Please upload your prescription photo or enter power manually','warn');
     return;
   }
   const pdMsg=pdCheck(gv('pd'),hasManual&&!hasPhoto);
@@ -3856,7 +3867,7 @@ window.svRx=function(){
 function rxcPage(){setDP(`${dpTop('')}
 <div class="dbody">
   <div class="dph">Contact Lens Power</div>
-  <div class="ib"><svg class="is"><use href="#ic-info"/></svg> Only Spherical (SPH) Power applies for Contact Lens.</div>
+  <div class="ib"><svg class="is"><use href="#ic-info"/></svg> Contact Lens-এ শুধু Spherical (SPH) পাওয়ার প্রযোজ্য।</div>
   <div class="rxcard"><h3 style="font-weight:700">Contact Lens Power</h3><div class="rxtw"><table class="rxt">
     <thead><tr><th></th><th>SPH</th></tr></thead>
     <tbody>
@@ -3909,7 +3920,6 @@ function hiPage(){
     <div><div style="font-size:.74rem;font-weight:600;opacity:.8">Your Power</div><div style="font-size:1.4rem;font-weight:800">±${mp.toFixed(2)}</div></div>
     ${rec?`<div style="font-size:.72rem;opacity:.85;text-align:right">Recommended<br><strong style="font-size:.86rem">${recLabel[rec]}</strong></div>`:''}
   </div>`:ST.cur.hasPhotoRx?'<div style="background:var(--greens);border:1.5px solid var(--green);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:.78rem;color:#14532d;display:flex;gap:7px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Prescription photo uploaded — choose an Index below or Skip.</div>':'<div style="background:var(--blue3);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:.78rem;color:var(--gray)"><svg class="is" style="color:var(--blue);vertical-align:middle;margin-right:5px"><use href="#ic-info"/></svg>No power entered — choose an Index below or Skip.</div>'}
-  ${advanceNoticeHTML()}
   ${idxData.map((idx,i)=>`
   <div class="hix${sel===idx.id?' on':''}" data-id="${idx.id}" onclick="selHiIndex('${idx.id}',${idx.price})">
     ${rec===idx.id?'<span class="hix-rec">Recommended</span>':''}
@@ -3947,7 +3957,6 @@ function gsPage(){
   <div class="dph">Choose Your Lens</div>
   ${lensIncHTML()}
   ${ST.cur.glassType==='power'?`<div class="ib"><svg class="is"><use href="#ic-info"/></svg> সাধারণ পাওয়ারের মূল্য প্রদর্শিত হচ্ছে। হাই-পাওয়ারের ক্ষেত্রে অর্ডার কনফার্মের পর আমাদের প্রতিনিধি সঠিক মূল্য জানিয়ে দেবেন।</div>`:''}
-  ${advanceNoticeHTML()}
   <div class="gg gg2">
     ${card('white','White Lens','wg')}
     ${card('bluecut','Blue Cut','bg2c')}
@@ -3967,7 +3976,7 @@ window.pglass=function(t,el){
 };
 function lensNext(from){
   const o=ST.cur;
-  if(from!=='shape'&&window.gtNeedShape&&gtNeedShape(o)&&!(o._fromRv&&o.lensShape)){showDP('shape',from);return;}
+  if(from!=='shape'&&window.gtNeedShape&&gtNeedShape(o)&&!(o._fromRv&&(o.lensShape||o._shapeSkipped))){showDP('shape',from);return;}
   if(!(window.gtNeedShape&&gtNeedShape(o)))o.lensShape=null;
   const power=o.glassType==='power'&&o.glass&&o.glass!=='none';
   if(power&&!(o._fromRv&&o._hiSel))showDP('hi',from);
@@ -12100,6 +12109,7 @@ window.gtRenderTypeBar=function(filter){
 };
 /* ── order step: choose lens shape ── */
 window.shapePage=function(){
+  var SQ='<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="vertical-align:-1px;margin:0 2px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>';
   var o=ST.cur,live=gtLensShapesLive(),groups=GROUPS.filter(function(g){return live.some(function(s){return s.group===g.key;});});
   if(!groups.length){lensNext('shape');return;}
   var cur=o.lensShape&&o.lensShape.key,fg=ST._shapeGroup||(o.lensShape&&o.lensShape.group)||groups[0].key;
@@ -12107,17 +12117,20 @@ window.shapePage=function(){
   var list=live.filter(function(s){return s.group===fg;});
   var chips=groups.length>1?'<div class="ft-chips" style="margin:12px 0 2px">'+groups.map(function(g){return '<button class="ft-c'+(g.key===fg?' on':'')+'" onclick="pshapeGroup(\''+g.key+'\')">'+esc(g.label)+'</button>';}).join('')+'</div>':'';
   setDP(dpTop('shape')+'<div class="dbody"><div class="dph">Choose Lens Shape</div><div class="dpsub">Rimless frames have no rim, so we cut your lenses to the shape you choose.</div>'+chips
-   +'<div class="ls-grid">'+list.map(function(s){var u=window.cldUrl?window.cldUrl(s.img,420):s.img;return '<button type="button" class="ls-card'+(cur===s.key?' on':'')+'" data-k="'+esc(s.key)+'" onclick="pshape(\''+esc(s.key)+'\')"><img src="'+esc(u)+'" alt="'+esc(s.name)+'" loading="lazy"><b>'+esc(s.name)+'</b></button>';}).join('')+'</div></div>'
-   +dpBar('Continue','shapeNext()',!!cur));
+   +list.map(function(s){var u=window.cldUrl?window.cldUrl(s.img,420):s.img;var sz=o.product&&o.product.sizes;
+      var szt=sz?'Frame size: '+(sz.lens||52)+SQ+(sz.bridge||18)+'-'+(sz.temple||140)+' mm':'';
+      var d1=(s.desc||'').match(/^.*?[.!?](?=\s|$)/);var li=[s.desc?esc(d1?d1[0]:s.desc):'',s.faces?'Best for: '+esc(s.faces):'',szt].filter(Boolean).map(function(t){return '<li>'+t+'</li>';}).join('');
+      return '<div role="button" tabindex="0" class="lsx'+(cur===s.key?' on':'')+'" data-k="'+esc(s.key)+'" onclick="pshape(\''+esc(s.key)+'\')"><div class="lsx-g"><img src="'+esc(u)+'" alt="'+esc(s.name)+'" loading="lazy"></div><div class="lsx-b"><div class="lsx-t">'+esc(s.name)+'</div><ul class="lsx-l">'+li+'</ul></div></div>';}).join('')+'</div>'
+   +dpBar(cur?'Continue':'Skip','shapeNext()',true));
 };
 window.pshapeGroup=function(g){ST._shapeGroup=g;shapePage();};
 window.pshape=function(k){
   var s=gtLensShapesLive().filter(function(x){return x.key===k;})[0];if(!s)return;
-  ST.cur.lensShape={key:s.key,name:s.name,group:s.group};
-  document.querySelectorAll('.ls-card').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-k')===k);});
+  ST.cur.lensShape={key:s.key,name:s.name,group:s.group};ST.cur._shapeSkipped=false;
+  document.querySelectorAll('.lsx').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-k')===k);});
   dpBarUpdate('Continue',true);
 };
-window.shapeNext=function(){if(!ST.cur.lensShape)return;lensNext('shape');};
+window.shapeNext=function(){ST.cur._shapeSkipped=!ST.cur.lensShape;lensNext('shape');};
 window.gtShapeLabel=function(s){if(!s)return '';var g=GROUPS.filter(function(x){return x.key===s.group;})[0];return s.name+(g?' ('+g.label+')':'');};
 /* ── admin ── */
 window.gtFtOpts=function(cur){return '<option value="">Frame type — none</option>'+gtTypes().map(function(t){return '<option value="'+t.key+'"'+(cur===t.key?' selected':'')+'>'+esc(t.label)+'</option>';}).join('');};
@@ -12133,7 +12146,7 @@ window.laShapeAdmin=function(){
       h+='<div class="sha-row"><div class="sha-pv">'+(s.img?'<img src="'+esc(window.cldUrl?cldUrl(s.img,240):s.img)+'" alt="">':'<span>No image</span>')+'</div><div class="sha-f">'
        +'<input class="aoi" value="'+esc(s.name)+'" placeholder="Shape name" oninput="_shStage['+i+'].name=this.value">'
        +'<textarea class="aoi" rows="3" placeholder="Description (English)" oninput="_shStage['+i+'].desc=this.value">'+esc(s.desc)+'</textarea>'
-       +'<div class="sha-2"><input class="aoi" value="'+esc(s.faces)+'" placeholder="Best for (e.g. Oval &amp; Round faces)" oninput="_shStage['+i+'].faces=this.value"><input class="aoi" value="'+esc(s.size)+'" placeholder="Size (e.g. Lens 52 × 40 mm)" oninput="_shStage['+i+'].size=this.value"></div>'
+       +'<div class="sha-2"><input class="aoi" value="'+esc(s.faces)+'" placeholder="Best for (e.g. Oval &amp; Round faces)" oninput="_shStage['+i+'].faces=this.value"></div>'
        +'<div class="sha-2"><label class="sha-up">'+(s.img?'Change image':'Upload image')+'<input type="file" accept="image/*" hidden onchange="gtShUp('+i+',this)"></label>'+(s.img?'<button class="sha-del" onclick="gtShRmImg('+i+')">Remove image</button>':'')+'</div>'
        +'<label class="sha-on"><input type="checkbox"'+(s.on!==false?' checked':'')+' onchange="_shStage['+i+'].on=this.checked;laShapeAdmin()"> Show on site</label></div></div>';
     });
@@ -12168,7 +12181,7 @@ window.gtRenderShapeHome=function(){
   document.getElementById('lsHomeGrid').innerHTML=live.filter(function(s){return s.group===fg;}).map(function(s){
     var u=window.cldUrl?window.cldUrl(s.img,700):s.img;
     return '<article class="ls-hc"><div class="ls-hc-i"><img src="'+esc(u)+'" alt="'+esc(s.name)+' rimless lens shape" loading="lazy"></div><div class="ls-hc-b"><span class="ls-hc-t">'+esc(gl.label)+'</span><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc||'')+'</p>'
-     +(s.faces?'<div class="ls-hc-m"><span>Best for</span><b>'+esc(s.faces)+'</b></div>':'')+(s.size?'<div class="ls-hc-m"><span>Size</span><b>'+esc(s.size)+'</b></div>':'')+'</div></article>';}).join('');
+     +(s.faces?'<div class="ls-hc-m"><span>Best for</span><b>'+esc(s.faces)+'</b></div>':'')+'</div></article>';}).join('');
   sec.style.display='block';
 };
 window.gtShapeHomeTab=function(k){ST._lsHome=k;gtRenderShapeHome();};
