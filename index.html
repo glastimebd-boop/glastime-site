@@ -6364,33 +6364,61 @@ body{background:#fff;}
 @media screen{body{background:#CBD5E1;padding:14px 0;}.rc{margin:0 auto 14px;box-shadow:0 8px 24px rgba(15,23,42,.2);}}
 `+SHEET_RC_CSS;
 const SHEET_CSS=`
+:root{--white:#FFFFFF;--bg:#F5F7FA;--bg2:#EEF2F7;--blue:#2563EB;--blue2:#1D4ED8;--blue3:#EAF1FF;--blue4:#C7D8FB;
+--navy:#0A0A0A;--black:#0A0A0A;--gray:#64748B;--gray2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1;
+--red:#DC2626;--reds:#FEE2E2;--green:#16A34A;--greens:#DCFCE7;--r:14px;--r2:10px;--r3:6px;--r4:50px;}
 @page{size:A4 portrait;margin:8mm;}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-body{background:#fff;}
-.sheet-grid{width:166mm;margin:0 auto;column-count:2;column-gap:6mm;column-fill:auto;}
-
-@media screen{body{background:#CBD5E1;padding:14px 0;}.rc{box-shadow:0 4px 14px rgba(15,23,42,.15);}}
-`+SHEET_RC_CSS+`
-.rc{width:100%;padding:3mm 3.5mm;border:.3mm dashed #000;margin-bottom:4mm;break-inside:avoid;page-break-inside:avoid;font-size:7.8pt;}
-.rc .lg{min-height:7mm;margin-bottom:.5mm;}
-.rc .ti{margin:1mm 0;padding:.7mm 0;}
-.rc .id{font-size:11pt;margin-top:.5mm;}
-.rc .dt{margin-bottom:1mm;}
-.rc .bc svg{height:7mm;}
-.rc .sec{margin-top:1.6mm;padding-top:1.3mm;}
-.rc .itb>tbody>tr>td{padding:.45mm 0;}
-.rc .itb>tbody>tr.fr>td{padding-top:1.3mm;font-size:8.5pt;}
-.rc .itb>tbody>tr.d>td{font-size:7.3pt;}
-.rc .itb>tbody>tr.rxr>td{padding:.7mm 0 .7mm 2.5mm;}
-.rc .rxt{font-size:7pt;}
-.rc .rxt th,.rc .rxt td{padding:.35mm .6mm;}
-.rc .sub{margin-top:.8mm;padding:.7mm 0;font-size:8.5pt;}
-.rc .tt{margin-top:1mm;padding:1.1mm 2mm;font-size:10pt;}
-.rc .qr{margin-top:1.8mm;font-size:6.6pt;}
-.rc .qr svg{width:16mm;height:16mm;}
-.rc .ft{margin-top:1.2mm;}
-@media screen{.rc{box-shadow:0 4px 14px rgba(15,23,42,.15);}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Inter',system-ui,sans-serif;padding:12px;color:var(--black);background:#fff;}
+.sheet-grid{column-count:2;column-gap:5mm;column-fill:auto;max-width:920px;margin:0 auto;}
+.sheet-card{border:1px solid var(--border2);border-radius:8px;padding:8px;break-inside:avoid;page-break-inside:avoid;margin-bottom:5mm;}
+.sc-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid var(--navy);padding-bottom:6px;margin-bottom:6px;}
+.sc-brand{display:flex;align-items:center;min-height:22px;}
+.sc-oid{text-align:right;font-size:.6rem;color:var(--gray);line-height:1.35;}
+.sc-oid b{color:#000;font-size:.68rem;}
+.sc-oid svg{display:block;margin:3px 0 0 auto;}
+.sc-cust{background:var(--bg);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:.64rem;display:flex;gap:8px;}
+.sc-cust-col{flex:1;}
+.sc-cust-col div{margin-bottom:2px;}
+.sc-cust-div{width:1px;background:var(--border2);align-self:stretch;}
+.sc-scan{background:var(--bg);border-radius:6px;padding:6px 8px 4px;margin-bottom:6px;text-align:center;}
+.sc-bc svg{display:block;width:100%;height:30px;}
+.sc-bcn{margin-top:2px;font-size:.56rem;font-weight:700;letter-spacing:.22em;color:var(--navy);}
+.sc-ft{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border2);font-size:.6rem;color:var(--gray);line-height:1.45;}
+.sc-qr{flex:none;border:1px solid var(--border2);border-radius:8px;padding:4px;background:#fff;}
+.sc-qr svg{display:block;width:68px;height:68px;}
+.sc-fx b{display:block;color:var(--navy);font-size:.72rem;font-weight:800;margin-bottom:2px;}
+.sc-fx span{font-weight:700;color:var(--navy);}
+.sc-fx em{display:block;font-style:normal;margin-top:3px;font-size:.54rem;color:var(--gray2);}
+table{border-collapse:collapse;width:100%;}
+.bulk-actions{margin:18px auto;text-align:center;max-width:920px;}
+.bulk-actions button{padding:10px 24px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;}
+@media print{ body{padding:0;} .bulk-actions{display:none;} }
 `;
+function sheetCardHTML(o){
+  const E=escHtml;
+  return `<div class="sheet-card">
+    <div class="sc-hdr">
+      <div class="sc-brand">${printLogoHTML(22)}</div>
+      <div class="sc-oid">Order ID: <b>${E(o.id)}</b><br>${E(formatDateTime(o.createdAt))}</div>
+    </div>
+    <div class="sc-scan"><div class="sc-bc">${gtBC(o,300,50)}</div><div class="sc-bcn">${E(o.id)}</div></div>
+    <div class="sc-cust">
+      <div class="sc-cust-col"><div><b>Name:</b> ${E(o.customerName||'-')}</div><div><b>Phone:</b> ${E(o.customerPhone||'-')}</div>${(o.courier||o.consignmentId)?`<div><b>Courier:</b> ${E(o.courier||'-')}${o.consignmentId?' · CN '+E(o.consignmentId):''}</div>`:''}</div>
+      <div class="sc-cust-div"></div>
+      <div class="sc-cust-col"><div><b>Address:</b> ${E(gtAddr(o))}</div></div>
+    </div>
+    ${orderDetailHTML(o,false,true)}
+    ${printAdvancePaymentHTML(o)}
+    <div class="sc-ft"><div class="sc-qr">${gtQR(o,200)}</div><div class="sc-fx"><b>Scan to track this order</b>Opens the live tracking page for <span>${E(o.id)}</span> on your phone.<em>Printed from Glastime admin panel.</em></div></div>
+  </div>`;
+}
+function sheetColourDoc(orders){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Sheets (${orders.length}) — GLASTIME</title><style>${SHEET_CSS}</style></head><body>
+  <div class="sheet-grid">${orders.map(sheetCardHTML).join('')}</div>
+  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
+</body></html>`;
+}
 function sheetReceiptHTML(o,compact){
   const E=escHtml,items=gtOrderItems(o);
   const gl={white:'White Lens',bluecut:'Blue Cut',photosun:'Photosun',bluecutPhotosun:'Blue Cut+Photosun',custom:'Custom Color',none:'No Lens'};
@@ -6450,13 +6478,6 @@ function sheetReceiptHTML(o,compact){
     <div class="qr">${gtQR(o,200)}<div><b>Scan to track the order</b><br>Printed from Glastime admin panel.</div></div>
     <div class="ft">— Thank you —</div>
   </div>`;
-}
-function sheetColourDoc(orders){
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Sheets (${orders.length}) — GLASTIME</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet"><style>${SHEET_CSS}</style></head><body>
-  <div class="sheet-grid">${orders.map(o=>sheetReceiptHTML(o,true)).join('')}</div>
-  <div class="bulk-actions"><button onclick="window.print()">${PRINT_ICON_SVG}Print (${orders.length})</button></div>
-</body></html>`;
 }
 function sheetThermalDoc(orders){
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Order Receipts (${orders.length}) — GLASTIME</title>
